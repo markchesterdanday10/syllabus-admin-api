@@ -1,0 +1,81 @@
+{
+  "name": "syllabus_enhancement_api",
+  "author": "Mark Chester Danday <mark.chester.danday@gmail.com>",
+  "description": "Custom API for Syllabus Enhancement System",
+  "version": "0.0.0",
+  "main": "index.ts",
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "npm": "Please use pnpm instead of NPM to install dependencies",
+    "yarn": "Please use pnpm instead of Yarn to install dependencies",
+    "pnpm": "12.16.1"
+  },
+  "scripts": {
+    "dev": "nodemon --exec tsx ./src/index.ts",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix",
+    "test": "vitest run",
+    "test:bench": "vitest run bench",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest watch",
+    "test:ui": "vitest --ui",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "type-check": "tsc --noEmit",
+    "prepare": "husky",
+    "build": "tsc"
+  },
+  "keywords": [],
+  "license": "ISC",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/config": "^3.3.5",
+    "@types/express": "^5.0.6",
+    "@types/express-session": "^1.18.2",
+    "@types/multer": "^2.1.0",
+    "@types/node": "^22.19.3",
+    "@vitest/ui": "^5.0.5",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.7",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.2",
+    "nodemon": "^3.1.14",
+    "prettier": "3.9.10",
+    "tsconfig-paths": "^4.2.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  },
+  "dependencies": {
+    "@types/cors": "^2.8.19",
+    "body-parser": "^2.2.1",
+    "config": "^3.3.12",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "mongodb": "^6.21.0",
+    "mongoose": "^8.24.7",
+    "multer": "^2.5.0",
+    "pino": "^10.4.0",
+    "pino-pretty": "^13.2.0",
+    "reflect-metadata": "^0.2.2",
+    "ts-node": "^10.9.2",
+    "typedi": "^0.10.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.3"
+  },
+  "allowScripts": {
+    "@firebase/util@1.13.0": true,
+    "protobufjs@7.5.4": true,
+    "unrs-resolver@1.11.1": true
+  },
+  "compilerOptions": {
+    "types": [
+      "vitest/globals"
+    ]
+  }
+}

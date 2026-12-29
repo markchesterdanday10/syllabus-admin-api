@@ -1,0 +1,5 @@
+{"level":30,"time":1793610613297,"pid":1236180,"hostname":"chesterdanday","name":"syllabus-management-api","msg":"Initializing server..."}
+{"level":30,"time":1793610613300,"pid":1236180,"hostname":"chesterdanday","name":"syllabus-management-api","msg":"Starting server on port 3000"}
+{"level":30,"time":1793610613302,"pid":1236180,"hostname":"chesterdanday","name":"syllabus-management-api","msg":"SERVER SUCCESSFULLY STARTED ON PORT CHESTER 3000"}
+{"level":40,"time":1793610613302,"pid":1236180,"hostname":"chesterdanday","name":"syllabus-management-api","msg":"This is a test warning log"}
+{"level":50,"time":1793610613302,"pid":1236180,"hostname":"chesterdanday","name":"syllabus-management-api","msg":"This is a test error log"}
