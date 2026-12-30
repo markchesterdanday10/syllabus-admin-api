@@ -7,16 +7,18 @@ import { requestLog } from './http/request-log.ts';
 
 interface AppParts {
   logger: Logger;
+  trustedProxies: number;
   /** Everything under `/api`. */
   api: RequestHandler;
   /** Fails when the server cannot do its work. */
   checkHealth: () => Promise<void>;
 }
 
-export function createApp({ logger, api, checkHealth }: AppParts): Express {
+export function createApp({ logger, trustedProxies, api, checkHealth }: AppParts): Express {
   const app = express();
   // Answers hold personal data and depend on who is signed in, so nothing may store them.
   app.disable('etag');
+  app.set('trust proxy', trustedProxies);
   app.use(requestLog(logger), helmet(), (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();

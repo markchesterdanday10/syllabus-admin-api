@@ -8,6 +8,7 @@ const settings = z
     /** Only this computer can reach the default. A hosted server needs `0.0.0.0`. */
     HOST: z.string().default('127.0.0.1'),
     PORT: z.coerce.number().int().min(0).max(65535).default(3000),
+    TRUSTED_PROXIES: z.coerce.number().int().min(0).max(10).default(0),
     MONGODB_URI: z
       .string()
       .regex(/^mongodb(\+srv)?:\/\//, 'Must start with mongodb:// or mongodb+srv://.')
@@ -23,6 +24,8 @@ export interface Config {
   production: boolean;
   host: string;
   port: number;
+  /** How many proxies in front of the server may say who the client is. */
+  trustedProxies: number;
   databaseUri: string;
   logLevel: 'debug' | 'info' | 'warn' | 'error' | 'silent';
 }
@@ -38,11 +41,12 @@ export function readConfig(env: NodeJS.ProcessEnv): Config {
     );
     throw new Error(`Some settings are not valid:\n${problems.join('\n')}`);
   }
-  const { NODE_ENV, HOST, PORT, MONGODB_URI, LOG_LEVEL } = result.data;
+  const { NODE_ENV, HOST, PORT, TRUSTED_PROXIES, MONGODB_URI, LOG_LEVEL } = result.data;
   return {
     production: NODE_ENV === 'production',
     host: HOST,
     port: PORT,
+    trustedProxies: TRUSTED_PROXIES,
     databaseUri: MONGODB_URI ?? LOCAL_DATABASE,
     logLevel: LOG_LEVEL,
   };

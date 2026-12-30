@@ -28,7 +28,9 @@ beforeEach(async () => {
   api.get('/bug', async () => {
     await Promise.reject(new Error('secret detail'));
   });
-  url = await serve(createApp({ logger, api, checkHealth: () => checkHealth() }));
+  url = await serve(
+    createApp({ logger, trustedProxies: 0, api, checkHealth: () => checkHealth() }),
+  );
 });
 
 const post = (body: string, type = 'application/json') =>
