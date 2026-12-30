@@ -13,6 +13,8 @@ import { SEED_IDS, SEED_PASSWORD, seedDatabase } from './seed.ts';
 export interface TestApi {
   readonly database: Database;
   readonly collections: Collections;
+  /** What was sent since the test began. */
+  readonly mails: { to: string; link: string }[];
   /** A browser that is not logged in. */
   visitor: () => ApiClient;
   /** A browser that is logged in as one of the seeded people. */
@@ -24,20 +26,35 @@ export function useApi(): TestApi {
   const database = useDatabase();
   let server: Server;
   let origin: string;
+  const mails: TestApi['mails'] = [];
 
   beforeAll(async () => {
+    const logger = createLogger({ production: true, logLevel: 'error' });
     const app = createApp({
-      logger: createLogger({ production: true, logLevel: 'error' }),
+      logger,
       // Lets a test choose its network with the X-Forwarded-For header.
       trustedProxies: 1,
-      api: createApi({ config: { production: false }, database: database() }),
+      api: createApi({
+        config: { production: false, appUrl: 'https://panel.example.com' },
+        database: database(),
+        logger,
+        mailer: {
+          sendPasswordReset: (to, link) => {
+            mails.push({ to, link });
+            return Promise.resolve();
+          },
+        },
+      }),
       checkHealth: database().ping,
     });
     server = app.listen(0, '127.0.0.1');
     await once(server, 'listening');
     origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
-  beforeEach(() => seedDatabase(database()));
+  beforeEach(async () => {
+    mails.length = 0;
+    await seedDatabase(database());
+  });
   afterAll(() => {
     server.closeAllConnections();
     server.close();
@@ -51,6 +68,7 @@ export function useApi(): TestApi {
     get collections() {
       return database().collections;
     },
+    mails,
     visitor,
     async logIn(who) {
       const client = visitor();

@@ -9,15 +9,19 @@ const settings = z
     HOST: z.string().default('127.0.0.1'),
     PORT: z.coerce.number().int().min(0).max(65535).default(3000),
     TRUSTED_PROXIES: z.coerce.number().int().min(0).max(10).default(0),
+    APP_URL: z.url({ protocol: /^https?$/ }).optional(),
     MONGODB_URI: z
       .string()
       .regex(/^mongodb(\+srv)?:\/\//, 'Must start with mongodb:// or mongodb+srv://.')
       .optional(),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
   })
-  .refine(({ NODE_ENV, MONGODB_URI }) => NODE_ENV !== 'production' || MONGODB_URI, {
-    path: ['MONGODB_URI'],
-    error: 'Required in production.',
+  .superRefine(({ NODE_ENV, ...values }, context) => {
+    for (const name of ['APP_URL', 'MONGODB_URI'] as const) {
+      if (NODE_ENV === 'production' && values[name] === undefined) {
+        context.addIssue({ code: 'custom', path: [name], message: 'Required in production.' });
+      }
+    }
   });
 
 export interface Config {
@@ -26,6 +30,8 @@ export interface Config {
   port: number;
   /** How many proxies in front of the server may say who the client is. */
   trustedProxies: number;
+  /** The frontend's address, for links in emails. */
+  appUrl: string;
   databaseUri: string;
   logLevel: 'debug' | 'info' | 'warn' | 'error' | 'silent';
 }
@@ -41,12 +47,13 @@ export function readConfig(env: NodeJS.ProcessEnv): Config {
     );
     throw new Error(`Some settings are not valid:\n${problems.join('\n')}`);
   }
-  const { NODE_ENV, HOST, PORT, TRUSTED_PROXIES, MONGODB_URI, LOG_LEVEL } = result.data;
+  const { NODE_ENV, HOST, PORT, TRUSTED_PROXIES, APP_URL, MONGODB_URI, LOG_LEVEL } = result.data;
   return {
     production: NODE_ENV === 'production',
     host: HOST,
     port: PORT,
     trustedProxies: TRUSTED_PROXIES,
+    appUrl: APP_URL ?? 'http://localhost:4200',
     databaseUri: MONGODB_URI ?? LOCAL_DATABASE,
     logLevel: LOG_LEVEL,
   };

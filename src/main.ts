@@ -3,6 +3,7 @@ import { createApp } from './app.ts';
 import { readConfig } from './config.ts';
 import { connectDatabase, type Database } from './db/database.ts';
 import { createLogger } from './logger.ts';
+import { logMailer } from './mail/mailer.ts';
 
 const config = readConfig(process.env);
 const logger = createLogger(config);
@@ -19,7 +20,7 @@ function start(database: Database): void {
   const app = createApp({
     logger,
     trustedProxies: config.trustedProxies,
-    api: createApi({ config, database }),
+    api: createApi({ config, database, logger, mailer: logMailer(logger, config) }),
     checkHealth: database.ping,
   });
   const server = app.listen(config.port, config.host, (error) => {

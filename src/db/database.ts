@@ -4,6 +4,7 @@ import type {
   CommentRecord,
   FormerUserRecord,
   NotificationRecord,
+  PasswordResetRecord,
   SchoolYearRecord,
   SessionRecord,
   SubjectRecord,
@@ -22,6 +23,7 @@ export interface Collections {
   comments: Collection<CommentRecord>;
   notifications: Collection<NotificationRecord>;
   sessions: Collection<SessionRecord>;
+  passwordResets: Collection<PasswordResetRecord>;
   attempts: Collection<AttemptRecord>;
 }
 
@@ -50,6 +52,7 @@ export async function connectDatabase(uri: string): Promise<Database> {
     comments: db.collection('comments'),
     notifications: db.collection('notifications'),
     sessions: db.collection('sessions'),
+    passwordResets: db.collection('passwordResets'),
     attempts: db.collection('attempts'),
   };
   try {
@@ -97,6 +100,7 @@ async function createIndexes(collections: Collections): Promise<void> {
       { key: { syllabusId: 1 } },
     ]),
     collections.sessions.createIndexes([{ key: { userId: 1 } }, expire]),
+    collections.passwordResets.createIndexes([{ key: { userId: 1 } }, expire]),
     collections.attempts.createIndexes([expire]),
   ]);
 }
