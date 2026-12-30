@@ -1,7 +1,22 @@
-import { readFileSync } from 'node:fs';
 import { Ajv2020 } from 'ajv/dist/2020.js';
+import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
-import type { Contract, ContractSchema } from './testing.types.ts';
+
+interface Schema {
+  $ref?: string;
+  enum?: string[];
+  properties?: Record<string, Schema>;
+  additionalProperties?: unknown;
+  examples?: unknown[];
+}
+interface Response {
+  $ref?: string;
+  content?: { 'application/json': { schema: Schema } };
+}
+interface Contract {
+  paths: Record<string, Record<string, { responses: Record<string, Response> } | undefined>>;
+  components: { schemas: Record<string, Schema>; responses: Record<string, Response> };
+}
 
 export const contract = parse(
   readFileSync(new URL('../../docs/openapi.yaml', import.meta.url), 'utf8'),
@@ -67,8 +82,8 @@ function problems(ref: string, value: unknown): string[] {
 }
 
 /** Lists are described in place, so their references start at the contract rather than here. */
-function withFullRefs(schema: ContractSchema): ContractSchema {
-  return JSON.parse(JSON.stringify(schema).replaceAll('"#/', '"contract#/')) as ContractSchema;
+function withFullRefs(schema: Schema): Schema {
+  return JSON.parse(JSON.stringify(schema).replaceAll('"#/', '"contract#/')) as Schema;
 }
 
 function validate(schema: object, value: unknown): string[] {

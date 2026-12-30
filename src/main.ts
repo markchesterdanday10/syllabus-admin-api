@@ -1,11 +1,10 @@
 import { createApi } from './api.ts';
 import { createApp } from './app.ts';
 import { readConfig } from './config.ts';
-import { connectDatabase } from './db/database.ts';
+import { connectDatabase, type Database } from './db/database.ts';
 import { docsRoutes } from './docs/docs.routes.ts';
 import { createLogger } from './logger.ts';
 import { logMailer } from './mail/mailer.ts';
-import type { Database } from './shared/database.types.ts';
 
 const config = readConfig(process.env);
 const logger = createLogger(config);

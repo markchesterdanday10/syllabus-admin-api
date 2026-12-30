@@ -22,15 +22,11 @@ export default defineConfig([
   {
     // Keeps the rest of the code independent of the database, so another one can be added later.
     files: ['src/**/*.ts'],
-    ignores: ['src/db/**', 'src/testing/**', 'src/shared/database.*', 'src/**/*.repository.ts'],
+    ignores: ['src/db/**', 'src/testing/**', 'src/**/*.repository.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
-        {
-          name: 'mongodb',
-          message:
-            'Only src/db, src/shared/database.* and *.repository.ts files may use the database.',
-        },
+        { name: 'mongodb', message: 'Only src/db and *.repository.ts files may use the database.' },
       ],
     },
   },

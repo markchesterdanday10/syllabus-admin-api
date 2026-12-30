@@ -1,6 +1,27 @@
-import type { Collection, Document } from 'mongodb';
-import type { FoundPage, PageSource } from '../shared/database.types.ts';
-import type { ListQuery } from '../shared/list-query.types.ts';
+import type { Collection, Document, Filter } from 'mongodb';
+
+interface PageRequest {
+  page: number;
+  pageSize: number;
+  sort: string;
+  direction: 'asc' | 'desc';
+  search?: string | undefined;
+}
+
+interface PageSource<T> {
+  /** Which records the list is about. A field that is undefined does not limit it. */
+  filter: Filter<T>;
+  /** The fields that may contain the search text. */
+  searchIn: string[];
+  /** Steps before searching and sorting, such as adding fields from another collection. */
+  prepare?: Document[];
+}
+
+export interface FoundPage<T> {
+  records: T[];
+  /** Matching records across all pages. */
+  total: number;
+}
 
 /** Orders text like a person would: "de la Cruz" and "Peña" are not put after "Z". */
 const COLLATION = { locale: 'en', strength: 1 };
@@ -8,7 +29,7 @@ const COLLATION = { locale: 'en', strength: 1 };
 /** Filters, searches, sorts and pages a collection. `Found` is a record after `prepare`. */
 export async function findPage<T extends Document, Found extends Document = T>(
   collection: Collection<T>,
-  { page, pageSize, sort, direction, search }: ListQuery,
+  { page, pageSize, sort, direction, search }: PageRequest,
   { filter, searchIn, prepare = [] }: PageSource<T>,
 ): Promise<FoundPage<Found>> {
   const matching: Document[] = [{ $match: filter }, ...prepare];

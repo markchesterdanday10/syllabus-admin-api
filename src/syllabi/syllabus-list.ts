@@ -9,3 +9,5 @@ export const syllabusList = listQuery({
   direction: 'desc',
   filters: { status: oneOf(SYLLABUS_STATUSES), subjectId: z.string(), schoolYearId: z.string() },
 });
+
+export type SyllabusListQuery = z.infer<typeof syllabusList>;

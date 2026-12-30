@@ -1,12 +1,25 @@
 import type { ClientSession } from 'mongodb';
+import type { Database } from '../db/database.ts';
 import { findPage } from '../db/find-page.ts';
-import type { Database } from '../shared/database.types.ts';
-import type { Department } from '../shared/models.types.ts';
-import type { UserRecord } from '../shared/records.types.ts';
-import type { StoredUser, UniqueValues } from '../shared/users.types.ts';
-import type { UserChanges, UserListQuery } from './users.types.ts';
+import type { UserRecord } from '../db/records.ts';
+import type { ListQuery } from '../http/list-query.ts';
+import type { Department, Role } from '../models.ts';
+import type { StoredUser } from './user.ts';
+
+/** What no two accounts may share. */
+export type UniqueValues = Partial<Pick<UserRecord, 'email' | 'employeeId'>>;
+
+/** What administrators can change about anyone. */
+export type UserChanges = Partial<Pick<UserRecord, 'employeeId' | 'name' | 'department' | 'role'>>;
+
+export interface UserListQuery extends ListQuery {
+  department?: Department | undefined;
+  role?: Role | undefined;
+}
 
 const WITHOUT_HASH = { projection: { passwordHash: 0 } } as const;
+
+export type UsersRepository = ReturnType<typeof usersRepository>;
 
 export function usersRepository({ collections, transaction, lock }: Database) {
   const { users, formerUsers, notifications, sessions, passwordResets } = collections;

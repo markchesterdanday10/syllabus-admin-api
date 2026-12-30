@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import type { Config } from './shared/config.types.ts';
 
 const LOCAL_DATABASE = 'mongodb://127.0.0.1:27017/syllabus-admin?replicaSet=rs0';
 
@@ -24,6 +23,18 @@ const settings = z
       }
     }
   });
+
+export interface Config {
+  production: boolean;
+  host: string;
+  port: number;
+  /** How many proxies in front of the server may say who the client is. */
+  trustedProxies: number;
+  /** The frontend's address, for links in emails. */
+  appUrl: string;
+  databaseUri: string;
+  logLevel: 'debug' | 'info' | 'warn' | 'error' | 'silent';
+}
 
 /** Reads the settings, or throws one error that names every bad one. Values are never included. */
 export function readConfig(env: NodeJS.ProcessEnv): Config {

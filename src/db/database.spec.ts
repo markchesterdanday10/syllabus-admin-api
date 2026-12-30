@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import type { SubjectRecord, UserRecord } from '../shared/records.types.ts';
 import { useDatabase } from '../testing/database.ts';
 import { connectDatabase } from './database.ts';
+import type { SubjectRecord, UserRecord } from './records.ts';
 
 const database = useDatabase();
 

@@ -1,9 +1,11 @@
 import type { Collection, Document } from 'mongodb';
+import type { Collections, Database } from '../db/database.ts';
 import { findPage } from '../db/find-page.ts';
-import type { Collections, Database } from '../shared/database.types.ts';
-import type { SyllabusRecord } from '../shared/records.types.ts';
-import type { JoinedSyllabus } from '../shared/syllabi.types.ts';
-import type { SyllabusListQuery } from './syllabi.types.ts';
+import type { SyllabusRecord } from '../db/records.ts';
+import type { SyllabusListQuery } from './syllabus-list.ts';
+import type { JoinedSyllabus } from './syllabus.ts';
+
+export type SyllabiRepository = ReturnType<typeof syllabiRepository>;
 
 export function syllabiRepository({ collections }: Database) {
   const { syllabi } = collections;

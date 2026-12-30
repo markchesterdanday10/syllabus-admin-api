@@ -1,6 +1,7 @@
-import { type Express, Router } from 'express';
+import { Router, type Express } from 'express';
 import { vi } from 'vitest';
-import type { RouteHandler } from './testing.types.ts';
+
+type Handler = Partial<Pick<Router, 'stack'>>;
 
 /**
  * Lists every address that an app answers, such as `GET /api/users/{id}`. Express does not say
@@ -16,16 +17,16 @@ export function routesOf(create: () => Express): string[] {
         handlers.forEach((handler) => prefixes.set(handler, path));
       }
     }
-    const list = ({ stack = [] }: RouteHandler, prefix: string): string[] =>
+    const list = ({ stack = [] }: Handler, prefix: string): string[] =>
       stack.flatMap(({ route, handle }) => {
         if (!route) {
-          return list(handle as RouteHandler, prefix + (prefixes.get(handle) ?? ''));
+          return list(handle as Handler, prefix + (prefixes.get(handle) ?? ''));
         }
         const path = (prefix + route.path).replace(/\/$/, '').replaceAll(/:(\w+)/g, '{$1}');
         const methods = new Set(route.stack.map(({ method }) => method.toUpperCase()));
         return [...methods].map((method) => `${method} ${path}`);
       });
-    return list(app.router as RouteHandler, '');
+    return list(app.router as Handler, '');
   } finally {
     use.mockRestore();
   }

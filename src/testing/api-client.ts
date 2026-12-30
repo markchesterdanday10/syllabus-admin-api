@@ -1,7 +1,12 @@
 import { expect } from 'vitest';
-import type { ApiErrorBody, ApiErrorCode } from '../shared/errors.types.ts';
+import type { ApiErrorBody, ApiErrorCode } from '../http/errors.ts';
 import { responseProblems } from './contract.ts';
-import type { Answer } from './testing.types.ts';
+
+export interface Answer<T> {
+  status: number;
+  headers: Headers;
+  body: T;
+}
 
 /** Acts like one browser running the frontend: keeps cookies and sends the XSRF header. */
 export class ApiClient {

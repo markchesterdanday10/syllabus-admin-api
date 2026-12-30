@@ -1,8 +1,10 @@
 import { conflict, forbidden, notFound } from '../http/errors.ts';
-import type { Department } from '../shared/models.types.ts';
-import type { StoredUser, UsersRepository } from '../shared/users.types.ts';
+import type { Department } from '../models.ts';
 import { saveUniqueUser } from './unique-user.ts';
-import type { UserChanges, UserListQuery } from './users.types.ts';
+import type { StoredUser } from './user.ts';
+import type { UserChanges, UserListQuery, UsersRepository } from './users.repository.ts';
+
+export type UserService = ReturnType<typeof userService>;
 
 /** For administrators and area chairs. The routes keep faculty out. */
 export function userService(users: UsersRepository) {

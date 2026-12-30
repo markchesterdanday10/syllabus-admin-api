@@ -1,7 +1,14 @@
+import type { Database } from '../db/database.ts';
 import { findPage } from '../db/find-page.ts';
-import type { Database } from '../shared/database.types.ts';
-import type { SchoolYearRecord } from '../shared/records.types.ts';
-import type { SchoolYearListQuery } from './school-years.types.ts';
+import type { SchoolYearRecord } from '../db/records.ts';
+import type { ListQuery } from '../http/list-query.ts';
+import type { SchoolYearStatus } from '../models.ts';
+
+export interface SchoolYearListQuery extends ListQuery {
+  status?: SchoolYearStatus | undefined;
+}
+
+export type SchoolYearsRepository = ReturnType<typeof schoolYearsRepository>;
 
 export function schoolYearsRepository({ collections, transaction, lock }: Database) {
   const { schoolYears, syllabi } = collections;

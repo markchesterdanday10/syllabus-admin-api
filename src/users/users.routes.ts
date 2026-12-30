@@ -4,12 +4,12 @@ import { currentUser, requireRole } from '../auth/session-guard.ts';
 import { listQuery, parseListQuery, toPage } from '../http/list-query.ts';
 import { oneOf, parseChanges } from '../http/request-values.ts';
 import { DEPARTMENTS, ROLES } from '../models.ts';
-import type { SyllabusService } from '../shared/syllabi.types.ts';
+import type { SyllabusService } from '../syllabi/syllabi.service.ts';
 import { syllabusList } from '../syllabi/syllabus-list.ts';
 import { toSyllabus } from '../syllabi/syllabus.ts';
 import { profileFields } from './user-fields.ts';
 import { toUser } from './user.ts';
-import type { UserService } from './users.types.ts';
+import type { UserService } from './users.service.ts';
 
 const userList = listQuery({
   sorts: ['name', 'employeeId', 'department', 'role', 'createdAt'],
