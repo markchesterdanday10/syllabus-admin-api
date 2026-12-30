@@ -80,6 +80,6 @@ hosting platform.
 - `src/limits/`: limits on repeated attempts
 - `src/mail/`: emails, for now only printed in the terminal
 - `src/testing/`: test helpers and the made-up data
-- `scripts/`: commands for development
+- `scripts/`: commands for development, and what writes `CHANGELOG.md` after a merge
 - `src/docs/`: the documentation page
 - `docs/openapi.yaml`: the API contract, copied from the panel's repository
