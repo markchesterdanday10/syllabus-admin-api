@@ -21,6 +21,8 @@ import { schoolYearsRepository } from './school-years/school-years.repository.ts
 import { subjectRoutes } from './subjects/subjects.routes.ts';
 import { subjectService } from './subjects/subjects.service.ts';
 import { subjectsRepository } from './subjects/subjects.repository.ts';
+import { syllabiRepository } from './syllabi/syllabi.repository.ts';
+import { syllabusService } from './syllabi/syllabi.service.ts';
 import { usersRepository } from './users/users.repository.ts';
 import { userRoutes } from './users/users.routes.ts';
 import { userService } from './users/users.service.ts';
@@ -38,6 +40,7 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   const limiter = attemptLimiter(attemptsRepository(database));
   const sessions = sessionService(sessionsRepository(database));
   const resets = passwordResetsRepository(database);
+  const syllabi = syllabusService(syllabiRepository(database));
   const guard = sessionGuard(sessions, users, config.production);
 
   const api = Router();
@@ -49,7 +52,7 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   api.use(guard.requireSession);
   api.use('/auth', sessionRoutes(guard));
   api.use('/account', accountRoutes(accountService({ users, resets, sessions, limiter }), guard));
-  api.use('/users', userRoutes(userService(users)));
+  api.use('/users', userRoutes(userService(users), syllabi));
   api.use('/subjects', subjectRoutes(subjectService(subjectsRepository(database))));
   api.use('/school-years', schoolYearRoutes(schoolYearService(schoolYearsRepository(database))));
   return api;
