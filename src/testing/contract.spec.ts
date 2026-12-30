@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import * as errors from '../http/errors.ts';
 import {
   DEPARTMENTS,
   NOTIFICATION_TYPES,
@@ -8,6 +7,7 @@ import {
   SYLLABUS_STATUSES,
 } from '../models.ts';
 import { contract, responseProblems, schemaProblems } from './contract.ts';
+import * as errors from '../http/errors.ts';
 
 const { schemas } = contract.components;
 const example = (name: string) => schemas[name]?.examples?.[0] as Record<string, unknown>;

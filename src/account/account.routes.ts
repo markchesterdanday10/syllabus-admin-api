@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { currentSession, currentUser, type SessionGuard } from '../auth/session-guard.ts';
+import { currentSession, currentUser } from '../auth/session-guard.ts';
 import { email, newPassword, parseBody, parseChanges, secret } from '../http/request-values.ts';
+import type { SessionGuard } from '../shared/auth.types.ts';
 import { profileFields } from '../users/user-fields.ts';
 import { toUser } from '../users/user.ts';
-import type { AccountService } from './account.service.ts';
+import type { AccountService } from './account.types.ts';
 
 const profileBody = z.object(profileFields);
 const emailBody = z.object({ email, currentPassword: secret });

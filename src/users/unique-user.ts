@@ -1,6 +1,6 @@
 import { isDuplicate } from '../db/errors.ts';
 import { conflict } from '../http/errors.ts';
-import type { UniqueValues, UsersRepository } from './users.repository.ts';
+import type { UniqueValues, UsersRepository } from '../shared/users.types.ts';
 
 const MESSAGES: Record<keyof UniqueValues, string> = {
   email: 'This email is already in use.',

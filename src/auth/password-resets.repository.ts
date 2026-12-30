@@ -1,7 +1,5 @@
-import type { Database } from '../db/database.ts';
-import type { PasswordResetRecord } from '../db/records.ts';
-
-export type PasswordResetsRepository = ReturnType<typeof passwordResetsRepository>;
+import type { Database } from '../shared/database.types.ts';
+import type { PasswordResetRecord } from '../shared/records.types.ts';
 
 export function passwordResetsRepository({ collections: { passwordResets } }: Database) {
   return {

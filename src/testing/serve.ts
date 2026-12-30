@@ -1,6 +1,6 @@
-import type { Express } from 'express';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
+import type { Express } from 'express';
 import { onTestFinished } from 'vitest';
 
 /** Runs the app on a free port until the current test ends, and returns its address. */
