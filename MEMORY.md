@@ -30,7 +30,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 
 - The frontend repo owns the contract. `docs/openapi.yaml` is a copy: change it there first, together with its models and mock, then copy it here.
 - The mock in the frontend (`src/mocks/handlers/`) is the example for every rule and message. Its specs show the cases to cover.
-- `src/testing/seed-data.ts` holds the same records and IDs as the mock's seed, so the browser tests can run against this server.
+- `src/testing/seed.ts` holds the same records and IDs as the mock's seed, so the browser tests can run against this server.
 - `/docs` shows the contract with Swagger, except in production. `src/docs/docs.utils.ts` adds what only this server has, such as `/health`.
 - IDs are UUIDs stored as text in `_id`, so records can move to another kind of database.
 - Deleted accounts move to `formerUsers` with only ID, name and department, because syllabi and comments still name them.
@@ -44,7 +44,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - **Example to copy:** `src/subjects/` for a list with editing, from routes to spec.
 - **Lists:** `listQuery()`, `parseListQuery()` and `toPage()` in `src/shared/list-query.utils.ts`, with `findPage()` in `database.utils.ts` there. They sort, search and page exactly like the mock.
 - **Roles:** `requireRole()` before the handler, so 403 comes before 404.
-- **Specs:** `useApi()` runs the whole server on the seed. Its `logIn('chair')` acts like a browser and compares every answer with the contract. `expectError()` checks failures, and `newUser()` and `newSubject()` make records.
+- **Specs:** `useApi()` runs the whole server on the seed. Its `logIn('chair')` acts like a browser and compares every answer with the contract. `expectError()` checks failures.
 - **Request bodies:** `parseBody` and `parseChanges` with the fields in `src/shared/request-values.utils.ts`, which give the same messages as the mock.
 - **Who is signed in:** `currentUser(res)`.
 - **Unique values:** `saveUnique()`, or `saveUniqueUser()` for an email or employee ID.

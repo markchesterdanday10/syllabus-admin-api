@@ -1,7 +1,6 @@
 import { readConfig } from '../src/config.ts';
 import { connectDatabase } from '../src/db/database.ts';
-import { SEED_PASSWORD } from '../src/testing/seed-data.ts';
-import { seedDatabase } from '../src/testing/seed.utils.ts';
+import { SEED_PASSWORD, seedDatabase } from '../src/testing/seed.ts';
 
 /** Replaces the data of the local database with made-up records. */
 const { databaseUri, production } = readConfig(process.env);

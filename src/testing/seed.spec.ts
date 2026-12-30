@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isCorrectPassword } from '../shared/password.utils.ts';
-import { useDatabase } from './database.utils.ts';
-import { SEED_IDS, SEED_PASSWORD } from './seed-data.ts';
-import { seedDatabase } from './seed.utils.ts';
+import { useDatabase } from './database.ts';
+import { SEED_IDS, SEED_PASSWORD, seedDatabase } from './seed.ts';
 
 const database = useDatabase();
 

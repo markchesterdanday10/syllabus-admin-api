@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { Page } from '../shared/list-query.types.ts';
-import type { ApiClient } from '../testing/api-client.ts';
-import { useApi } from '../testing/api.utils.ts';
-import { expectError } from '../testing/errors.utils.ts';
-import { createSchoolYear, NEW_SCHOOL_YEAR, replaceSchoolYear } from './school-years.spec.utils.ts';
+import { type ApiClient, expectError } from '../testing/api-client.ts';
+import { useApi } from '../testing/api.ts';
 import type { SchoolYear } from './school-years.types.ts';
 
 const api = useApi();
+
+const VALUES = { startDate: '2030-08-01', endDate: '2031-05-30', status: 'open' };
+
+const create = (client: ApiClient, changes: object = {}) =>
+  client.send<SchoolYear>('POST', '/school-years', { ...VALUES, ...changes });
+const replace = (client: ApiClient, id: string, changes: object = {}) =>
+  client.send<SchoolYear>('PUT', `/school-years/${id}`, { ...VALUES, ...changes });
 
 describe('without a session', () => {
   it.each([
@@ -73,7 +78,7 @@ describe('changing school years', () => {
       const client = await api.logIn(who);
       await expectError(client.send('POST', '/school-years', {}), 403, 'forbidden');
       await expectError(client.send('PUT', '/school-years/nope', {}), 403, 'forbidden');
-      await expectError(replaceSchoolYear(client, 'school-year-01'), 403, 'forbidden');
+      await expectError(replace(client, 'school-year-01'), 403, 'forbidden');
       await expectError(client.send('DELETE', '/school-years/nope'), 403, 'forbidden');
       await expectError(client.send('DELETE', '/school-years/school-year-04'), 403, 'forbidden');
       const { schoolYears } = api.collections;
@@ -83,12 +88,12 @@ describe('changing school years', () => {
 
   it('creates and replaces a school year, making the title from the dates', async () => {
     const client = await api.logIn('admin');
-    const created = await createSchoolYear(client, { title: 'Mine' });
+    const created = await create(client, { title: 'Mine' });
     expect(created.status).toBe(201);
-    expect(created.body).toMatchObject({ ...NEW_SCHOOL_YEAR, title: 'SY 2030-2031' });
+    expect(created.body).toMatchObject({ ...VALUES, title: 'SY 2030-2031' });
     const { id, createdAt } = created.body;
     const changes = { startDate: '2031-08-01', endDate: '2032-05-30', status: 'closed' };
-    const replaced = await replaceSchoolYear(client, id, changes);
+    const replaced = await replace(client, id, changes);
     expect(replaced.status).toBe(200);
     expect(replaced.body).toEqual({ ...changes, id, title: 'SY 2031-2032', createdAt });
     expect((await client.send('GET', `/school-years/${id}`)).body).toEqual(replaced.body);
@@ -99,13 +104,11 @@ describe('changing school years', () => {
     await expectError(client.send('PUT', '/school-years/nope', {}), 404, 'not-found');
     const empty = client.send('POST', '/school-years', {});
     await expectError(empty, 422, 'validation-failed', ['startDate', 'endDate', 'status']);
-    const badDate = createSchoolYear(client, { startDate: '2032-02-30' });
+    const badDate = create(client, { startDate: '2032-02-30' });
     await expectError(badDate, 422, 'validation-failed', ['startDate']);
     for (const endDate of ['2030-08-01', '2029-05-30']) {
-      await expectError(createSchoolYear(client, { endDate }), 422, 'validation-failed', [
-        'endDate',
-      ]);
-      const change = replaceSchoolYear(client, 'school-year-01', { endDate });
+      await expectError(create(client, { endDate }), 422, 'validation-failed', ['endDate']);
+      const change = replace(client, 'school-year-01', { endDate });
       await expectError(change, 422, 'validation-failed', ['endDate']);
     }
   });
@@ -113,12 +116,10 @@ describe('changing school years', () => {
   it('refuses a second school year with the same years', async () => {
     const client = await api.logIn('admin');
     const taken = { startDate: '2026-09-01', endDate: '2027-06-30' };
-    await expectError(createSchoolYear(client, taken), 409, 'conflict', ['startDate']);
-    await expectError(replaceSchoolYear(client, 'school-year-04', taken), 409, 'conflict', [
-      'startDate',
-    ]);
-    expect((await replaceSchoolYear(client, 'school-year-03', taken)).body).toMatchObject(taken);
-    const answers = await Promise.all(Array.from({ length: 8 }, () => createSchoolYear(client)));
+    await expectError(create(client, taken), 409, 'conflict', ['startDate']);
+    await expectError(replace(client, 'school-year-04', taken), 409, 'conflict', ['startDate']);
+    expect((await replace(client, 'school-year-03', taken)).body).toMatchObject(taken);
+    const answers = await Promise.all(Array.from({ length: 8 }, () => create(client)));
     expect(answers.filter(({ status }) => status === 201)).toHaveLength(1);
     expect(answers.filter(({ status }) => status === 409)).toHaveLength(7);
   });

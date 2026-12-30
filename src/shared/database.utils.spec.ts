@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useDatabase } from '../testing/database.utils.ts';
-import { newSubject } from '../testing/records.utils.ts';
+import { useDatabase } from '../testing/database.ts';
 import { findPage } from './database.utils.ts';
-import type { ListQuery } from './list-query.types.ts';
 import type { SubjectRecord } from './records.types.ts';
 
 const database = useDatabase();
@@ -20,27 +18,27 @@ const TITLES = [
 
 beforeEach(async () => {
   await database().collections.subjects.insertMany(
-    TITLES.map((title, index) =>
-      newSubject({
-        _id: `subject-${index}`,
-        courseCode: `CODE-${index}`,
-        title,
-        description: 'Not searched: zoology.',
-        creditUnits: index % 2,
-      }),
-    ),
+    TITLES.map((title, index) => ({
+      _id: `subject-${index}`,
+      courseCode: `CODE-${index}`,
+      title,
+      description: 'Not searched: zoology.',
+      creditUnits: index % 2,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })),
   );
 });
 
 const DEFAULTS = { page: 1, pageSize: 10, sort: 'title', direction: 'asc' } as const;
-describe('findPage', () => {
-  const find = async (request: Partial<ListQuery>, filter = {}) => {
-    const { subjects } = database().collections;
-    const source = { filter, searchIn: ['title', 'courseCode'] };
-    const { records, total } = await findPage(subjects, { ...DEFAULTS, ...request }, source);
-    return { titles: records.map(({ title }) => title), total };
-  };
+const find = async (request: Partial<Parameters<typeof findPage>[1]>, filter = {}) => {
+  const { subjects } = database().collections;
+  const source = { filter, searchIn: ['title', 'courseCode'] };
+  const { records, total } = await findPage(subjects, { ...DEFAULTS, ...request }, source);
+  return { titles: records.map(({ title }) => title), total };
+};
 
+describe('findPage', () => {
   it('sorts text without looking at case or accents, and equal values by ID', async () => {
     const sorted = ['100% [new]', '9', 'a.b\\c', 'C++ (basics)', 'de la Cruz'];
     expect((await find({})).titles).toEqual([...sorted, 'peña', 'Pena', 'Zoology']);

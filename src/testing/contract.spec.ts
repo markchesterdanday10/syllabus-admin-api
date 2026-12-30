@@ -6,10 +6,11 @@ import {
   SCHOOL_YEAR_STATUSES,
   SYLLABUS_STATUSES,
 } from '../models.ts';
-import { contract, exampleOf, responseProblems, schemaProblems } from './contract.utils.ts';
+import { contract, responseProblems, schemaProblems } from './contract.ts';
 import * as errors from '../shared/errors.utils.ts';
 
 const { schemas } = contract.components;
+const example = (name: string) => schemas[name]?.examples?.[0] as Record<string, unknown>;
 
 describe('fixed values', () => {
   it.each([
@@ -41,16 +42,16 @@ describe('error bodies', () => {
 });
 
 describe('responseProblems', () => {
-  const user = exampleOf('User');
+  const user = example('User');
 
   it('accepts what the contract describes', () => {
     expect(responseProblems('GET', '/users/1', 200, user)).toEqual([]);
     expect(responseProblems('GET', '/auth/session', 200, { user })).toEqual([]);
     expect(responseProblems('POST', '/auth/logout', 204, undefined)).toEqual([]);
-    expect(responseProblems('GET', '/notifications', 200, [exampleOf('AppNotification')])).toEqual(
+    expect(responseProblems('GET', '/notifications', 200, [example('AppNotification')])).toEqual(
       [],
     );
-    const page = { items: [exampleOf('Syllabus')], total: 1, page: 1, pageSize: 10 };
+    const page = { items: [example('Syllabus')], total: 1, page: 1, pageSize: 10 };
     expect(responseProblems('GET', '/syllabi?page=1', 200, page)).toEqual([]);
   });
 
@@ -58,7 +59,7 @@ describe('responseProblems', () => {
     const leaking = { ...user, passwordHash: 'x' };
     expect(responseProblems('GET', '/users/1', 200, leaking)).not.toEqual([]);
     expect(responseProblems('GET', '/auth/session', 200, { user: leaking })).not.toEqual([]);
-    const syllabus = { ...exampleOf('Syllabus'), author: user };
+    const syllabus = { ...example('Syllabus'), author: user };
     expect(responseProblems('GET', '/syllabi/1', 200, syllabus)).not.toEqual([]);
   });
 
