@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { SubjectRecord } from '../shared/records.types.ts';
 import { useDatabase } from '../testing/database.ts';
-import { findPage } from './find-page.ts';
+import { findPage } from './database.utils.ts';
+import type { SubjectRecord } from './records.types.ts';
 
 const database = useDatabase();
 

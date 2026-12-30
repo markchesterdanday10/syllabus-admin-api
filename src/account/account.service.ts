@@ -1,8 +1,9 @@
-import { hashPassword, isCorrectPassword } from '../auth/password.ts';
-import { conflict, forbidden, unauthenticated, validationFailed } from '../http/errors.ts';
+import { conflict, forbidden, validationFailed } from '../shared/errors.utils.ts';
+import { hashPassword, isCorrectPassword } from '../shared/password.utils.ts';
 import type { StoredUser } from '../shared/users.types.ts';
-import { saveUniqueUser } from '../users/unique-user.ts';
+import { saveUniqueUser } from '../shared/users.utils.ts';
 import type { AccountParts, ProfileChanges } from './account.types.ts';
+import { existingAccount } from './account.utils.ts';
 
 /** What people can do with their own account. */
 export function accountService({ users, resets, sessions, limiter }: AccountParts) {
@@ -23,13 +24,13 @@ export function accountService({ users, resets, sessions, limiter }: AccountPart
         throw forbidden();
       }
       const save = () => users.update(user._id, changes);
-      return existing(await saveUniqueUser(users, { employeeId }, save, user._id));
+      return existingAccount(await saveUniqueUser(users, { employeeId }, save, user._id));
     },
 
     async changeEmail(user: StoredUser, email: string, password: string): Promise<StoredUser> {
       await requirePassword(user, password);
       const save = () => users.update(user._id, { email });
-      const changed = existing(await saveUniqueUser(users, { email }, save, user._id));
+      const changed = existingAccount(await saveUniqueUser(users, { email }, save, user._id));
       // Links that were sent to the old address.
       await resets.removeAllOf(user._id);
       return changed;
@@ -43,7 +44,9 @@ export function accountService({ users, resets, sessions, limiter }: AccountPart
       newPassword: string,
     ): Promise<void> {
       await requirePassword(user, password);
-      existing(await users.update(user._id, { passwordHash: await hashPassword(newPassword) }));
+      existingAccount(
+        await users.update(user._id, { passwordHash: await hashPassword(newPassword) }),
+      );
       await Promise.all([sessions.endAllOf(user._id, sessionId), resets.removeAllOf(user._id)]);
     },
 
@@ -55,12 +58,4 @@ export function accountService({ users, resets, sessions, limiter }: AccountPart
       }
     },
   };
-}
-
-/** The account can be deleted in another tab while a request is being handled. */
-function existing(user: StoredUser | null): StoredUser {
-  if (!user) {
-    throw unauthenticated();
-  }
-  return user;
 }

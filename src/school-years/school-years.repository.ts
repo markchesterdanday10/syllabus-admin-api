@@ -1,5 +1,5 @@
-import { findPage } from '../db/find-page.ts';
 import type { Database } from '../shared/database.types.ts';
+import { findPage } from '../shared/database.utils.ts';
 import type { SchoolYearRecord } from '../shared/records.types.ts';
 import type { SchoolYearListQuery } from './school-years.types.ts';
 

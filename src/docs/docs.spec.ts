@@ -6,7 +6,7 @@ import { useDatabase } from '../testing/database.ts';
 import { routesOf } from '../testing/routes.ts';
 import { serve } from '../testing/serve.ts';
 import { docsRoutes } from './docs.routes.ts';
-import { NOT_BUILT, readDocument } from './document.ts';
+import { NOT_BUILT, readDocument } from './docs.utils.ts';
 
 const database = useDatabase();
 const logger = createLogger({ production: true, logLevel: 'silent' });
