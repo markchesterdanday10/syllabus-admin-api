@@ -1,5 +1,5 @@
-import { pino, type DestinationStream, type Logger } from 'pino';
-import type { Config } from './config.ts';
+import { type DestinationStream, type Logger, pino } from 'pino';
+import type { Config } from './shared/config.types.ts';
 
 /** Readable lines in development, JSON for a log service in production. */
 export function createLogger(

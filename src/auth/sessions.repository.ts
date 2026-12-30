@@ -1,7 +1,5 @@
-import type { Database } from '../db/database.ts';
-import type { SessionRecord } from '../db/records.ts';
-
-export type SessionsRepository = ReturnType<typeof sessionsRepository>;
+import type { Database } from '../shared/database.types.ts';
+import type { SessionRecord } from '../shared/records.types.ts';
 
 export function sessionsRepository({ collections: { sessions } }: Database) {
   return {

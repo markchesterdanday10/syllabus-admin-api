@@ -1,20 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
-
-interface Tag {
-  name: string;
-  description: string;
-}
-interface Operation {
-  tags: string[];
-}
-export interface ApiDocument {
-  info: { description: string };
-  tags: Tag[];
-  /** Operations by method, next to fields such as `parameters`. */
-  paths: Record<string, Record<string, unknown> & { get?: Operation }>;
-  components: { schemas: Record<string, { examples?: unknown[] }> };
-}
+import type { ApiDocument } from './docs.types.ts';
 
 /** The contract describes the finished API. These parts of it do not work yet. */
 export const NOT_BUILT = ['Syllabi', 'Notifications', 'Dashboard'];

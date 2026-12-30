@@ -1,39 +1,12 @@
 import type { Request } from 'express';
 import { z } from 'zod';
+import type { ListOptions, ListQuery, Page } from '../shared/list-query.types.ts';
 import { oneOf, parseValues } from './request-values.ts';
 
 const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 100;
 const BAD_PAGE = 'Use a whole number of 1 or more.';
 const BAD_PAGE_SIZE = `Use a whole number from 1 to ${MAX_PAGE_SIZE}.`;
-
-export type Direction = 'asc' | 'desc';
-
-/** What every list accepts. A list adds its own filters. */
-export interface ListQuery {
-  page: number;
-  pageSize: number;
-  sort: string;
-  direction: Direction;
-  search?: string | undefined;
-}
-
-export interface Page<T> {
-  items: T[];
-  /** Matching records across all pages. */
-  total: number;
-  page: number;
-  pageSize: number;
-}
-
-interface ListOptions<Sorts, Filters> {
-  /** What the list can be sorted by. The first one is the default. */
-  sorts: Sorts;
-  /** Applies whatever `sort` is, not only to the default one. */
-  direction: Direction;
-  /** By the name of the query parameter. */
-  filters: Filters;
-}
 
 const wholeNumber = (max: number, message: string) =>
   z

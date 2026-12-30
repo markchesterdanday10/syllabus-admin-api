@@ -4,7 +4,7 @@ import { requireRole } from '../auth/session-guard.ts';
 import { listQuery, parseListQuery, toPage } from '../http/list-query.ts';
 import { parseBody, text } from '../http/request-values.ts';
 import { toSubject } from './subject.ts';
-import type { SubjectService } from './subjects.service.ts';
+import type { SubjectService } from './subjects.types.ts';
 
 const subjectList = listQuery({
   sorts: ['courseCode', 'title', 'creditUnits', 'createdAt'],
