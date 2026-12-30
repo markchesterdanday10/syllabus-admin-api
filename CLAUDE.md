@@ -78,3 +78,10 @@ Put each fact in the section it belongs to, and add a new section only when none
 
 - Put specs next to the code as `*.spec.ts`, and run them against the real MongoDB of `useDatabase()`
 - Cover every role, and check every response against the contract
+
+## Releases
+
+- Every merge into `master` gets a version tag, such as `v0.4.0`, worked out from its commit messages
+- `feat` raises the minor number and other types the patch number. Mark a breaking change with `!`, such as `feat(users)!: ...`
+- Pick the commit type with care, and never create, move or delete a tag unless the owner asks
+- `RELEASE.md` explains how it works. Read it before changing anything about releases, and update it in the same change
