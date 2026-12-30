@@ -21,8 +21,6 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - Signup is open to anyone and always creates a faculty account. The first administrator signs up and then gets the role with `pnpm make-admin`.
 - The old data is imported in step 6 for testing. The backup never enters Git.
 
-- Types, interfaces and utility functions are never declared in services, specs or similar files. "Types and utility functions" in `CLAUDE.md` says where they go, and ESLint checks it.
-
 ## Open questions (ask the owner, do not assume)
 
 - Which mail service sends the reset links, and where the server is hosted.
