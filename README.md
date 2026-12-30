@@ -50,7 +50,9 @@ yet. It does not exist in production.
 | `pnpm format`       | Formats the code with Prettier                         |
 | `pnpm format:check` | Checks formatting without changing files               |
 
-A commit formats and lints the changed files. A push runs the type check.
+A commit formats and lints the changed files. A push first runs `format:check`, `lint` and `type-check`,
+and stops when one fails. CI runs the tests and the build on every pull request, and both must pass
+before it can be merged.
 
 ## First administrator
 

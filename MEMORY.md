@@ -75,4 +75,4 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - Plan first, then build. Atomic commits: each one builds and passes its tests. Messages like `feat(subjects): add subject list`, without attribution or co-author lines.
 - Branch from `master` and open a pull request. Commit, push or merge only when the owner asks.
 - Text that users see is plain English in sentence case. Comments only say why.
-- **Before a pull request:** `pnpm format:check`, `pnpm lint`, `pnpm type-check`, `pnpm test`, `pnpm build`. CI runs the same, and a merge into `master` needs it to pass on an up-to-date branch.
+- **Before a pull request:** `pnpm format:check`, `pnpm lint`, `pnpm type-check`, `pnpm test`, `pnpm build`. `.husky/pre-push` runs the first three and CI the last two, which a merge into `master` needs to pass on an up-to-date branch.
