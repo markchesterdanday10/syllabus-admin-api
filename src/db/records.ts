@@ -129,12 +129,8 @@ export interface PasswordResetRecord {
   expiresAt: Date;
 }
 
-/** What a transaction can lock: how many administrators there are. */
-export const LOCK_NAMES = ['administrators'] as const;
-export type LockName = (typeof LOCK_NAMES)[number];
-
 /** Changed by transactions that must not run at the same time, so that one of them waits. */
 export interface LockRecord {
-  _id: LockName;
+  _id: 'administrators';
   uses: number;
 }
