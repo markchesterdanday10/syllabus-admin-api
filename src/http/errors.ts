@@ -6,6 +6,7 @@ export const API_ERROR_CODES = [
   'forbidden',
   'not-found',
   'conflict',
+  'too-many-requests',
   'internal-error',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
@@ -20,11 +21,13 @@ export interface ApiErrorBody {
 export class ApiError extends Error {
   readonly status: number;
   readonly body: ApiErrorBody;
+  readonly headers: Record<string, string>;
 
-  constructor(status: number, body: ApiErrorBody) {
+  constructor(status: number, body: ApiErrorBody, headers: Record<string, string> = {}) {
     super(body.message);
     this.status = status;
     this.body = body;
+    this.headers = headers;
   }
 }
 
@@ -48,6 +51,16 @@ export const validationFailed = (
   fieldErrors: Record<string, string>,
   message = 'Some values are not valid.',
 ) => new ApiError(422, { code: 'validation-failed', message, fieldErrors });
+
+export const tooManyRequests = (retryAfterSeconds: number) => {
+  const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+  const wait = minutes === 1 ? '1 minute' : `${minutes} minutes`;
+  return new ApiError(
+    429,
+    { code: 'too-many-requests', message: `Too many attempts. Try again in ${wait}.` },
+    { 'Retry-After': String(retryAfterSeconds) },
+  );
+};
 
 export const requestTooLarge = () =>
   new ApiError(413, { code: 'validation-failed', message: 'The request is too large.' });

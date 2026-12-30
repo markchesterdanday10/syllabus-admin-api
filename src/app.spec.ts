@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
-import { conflict } from './http/errors.ts';
+import { conflict, tooManyRequests } from './http/errors.ts';
 import { createLogger } from './logger.ts';
 import { serve } from './testing/serve.ts';
 
@@ -21,6 +21,9 @@ beforeEach(async () => {
   api.post('/echo', (req, res) => res.json({ body: (req.body as unknown) ?? 'none' }));
   api.get('/conflict', () => {
     throw conflict('Already used.', { title: 'Already used.' });
+  });
+  api.get('/limited', () => {
+    throw tooManyRequests(61);
   });
   api.get('/bug', async () => {
     await Promise.reject(new Error('secret detail'));
@@ -49,6 +52,16 @@ describe('errors', () => {
       fieldErrors: { title: 'Already used.' },
     });
     expect(log).not.toContain('Request failed');
+  });
+
+  it('says how long to wait after too many attempts', async () => {
+    const response = await fetch(`${url}/api/limited`);
+    expect(response.status).toBe(429);
+    expect(response.headers.get('retry-after')).toBe('61');
+    expect(await response.json()).toEqual({
+      code: 'too-many-requests',
+      message: 'Too many attempts. Try again in 2 minutes.',
+    });
   });
 
   it('logs unexpected errors but does not show them to the client', async () => {

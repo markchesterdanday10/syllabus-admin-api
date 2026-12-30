@@ -33,6 +33,7 @@ describe('error bodies', () => {
     errors.notFound('Subject'),
     errors.conflict('In use.'),
     errors.validationFailed({ title: 'Enter a title.' }),
+    errors.tooManyRequests(60),
     errors.requestTooLarge(),
     errors.internalError(),
   ])('$body.code matches the contract', ({ body }) => {
