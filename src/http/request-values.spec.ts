@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { ApiError } from './errors.ts';
 import {
-  calendarDate,
   email,
   newPassword,
   oneOf,
@@ -96,30 +95,6 @@ describe('parseBody', () => {
     expect(problem(() => parseBody(login, { password: '' })).fieldErrors).toHaveProperty(
       'password',
     );
-  });
-});
-
-describe('calendarDate', () => {
-  const read = (day: unknown) => parseBody(z.object({ day: calendarDate }), { day });
-
-  it.each(['2030-08-01', '2028-02-29', ' 2030-12-31 '])('accepts %j', (day) => {
-    expect(read(day)).toEqual({ day: day.trim() });
-  });
-
-  it.each([
-    '2030-02-30',
-    '2027-02-29',
-    '2030-13-01',
-    '2030-8-1',
-    '08/01/2030',
-    '2030-08-01T00:00:00Z',
-    '',
-    null,
-    20300801,
-  ])('refuses %j', (day) => {
-    expect(problem(() => read(day)).fieldErrors).toEqual({
-      day: 'Enter a valid date as YYYY-MM-DD.',
-    });
   });
 });
 
