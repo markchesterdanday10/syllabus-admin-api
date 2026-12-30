@@ -1,9 +1,8 @@
 # CICT Syllabus Admin API
 
 Express and MongoDB server for the [admin panel](https://github.com/markchesterdanday10/syllabus-admin-ui),
-which people use to submit, review and approve course syllabi. It is being built in steps:
-login, accounts, users, subjects and school years work, and syllabi are next. Until it is complete,
-the panel runs on its own mock API.
+which people use to submit, review and approve course syllabi. It is being built in steps: login and
+accounts work, the rest follows. Until it is complete, the panel runs on its own mock API.
 
 ## Run it
 
@@ -64,12 +63,10 @@ hosting platform.
 - `src/api.ts`: all routes under `/api`
 - `src/config.ts`: reads and checks the settings
 - `src/db/`: connection, stored records and indexes
-- `src/http/`: errors, request bodies, list queries and the request log
+- `src/http/`: errors, request bodies and the request log
 - `src/auth/`: login, signup, sessions and password reset
 - `src/account/`: what people can do with their own account
-- `src/users/`: stored accounts, and what administrators and area chairs can do with them
-- `src/subjects/`, `src/school-years/`: lists that administrators can edit
-- `src/syllabi/`: syllabi, for now only the list of one author
+- `src/users/`: stored accounts
 - `src/limits/`: limits on repeated attempts
 - `src/mail/`: emails, for now only printed in the terminal
 - `src/testing/`: test helpers and the made-up data
