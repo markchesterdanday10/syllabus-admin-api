@@ -1,19 +1,17 @@
 import { MongoClient, type ClientSession, type Collection } from 'mongodb';
-import {
-  LOCK_NAMES,
-  type AttemptRecord,
-  type CommentRecord,
-  type FormerUserRecord,
-  type LockName,
-  type LockRecord,
-  type NotificationRecord,
-  type PasswordResetRecord,
-  type SchoolYearRecord,
-  type SessionRecord,
-  type SubjectRecord,
-  type SyllabusRecord,
-  type SyllabusVersionRecord,
-  type UserRecord,
+import type {
+  AttemptRecord,
+  CommentRecord,
+  FormerUserRecord,
+  LockRecord,
+  NotificationRecord,
+  PasswordResetRecord,
+  SchoolYearRecord,
+  SessionRecord,
+  SubjectRecord,
+  SyllabusRecord,
+  SyllabusVersionRecord,
+  UserRecord,
 } from './records.ts';
 
 export interface Collections {
@@ -38,11 +36,6 @@ export interface Database {
    * one at a time. It runs again after a conflict with another transaction.
    */
   transaction: <T>(work: (session: ClientSession) => Promise<T>) => Promise<T>;
-  /**
-   * Makes other transactions that take the same lock wait until this one ends. Take it before
-   * reading, or what was read can change before the transaction saves.
-   */
-  lock: (name: LockName, session: ClientSession) => Promise<void>;
   /** Fails when the database cannot answer. */
   ping: () => Promise<void>;
   close: () => Promise<void>;
@@ -73,10 +66,10 @@ export async function connectDatabase(uri: string): Promise<Database> {
   try {
     await client.connect();
     await createIndexes(collections);
-    await Promise.all(
-      LOCK_NAMES.map((_id) =>
-        collections.locks.updateOne({ _id }, { $setOnInsert: { uses: 0 } }, { upsert: true }),
-      ),
+    await collections.locks.updateOne(
+      { _id: 'administrators' },
+      { $setOnInsert: { uses: 0 } },
+      { upsert: true },
     );
   } catch (error) {
     await client.close();
@@ -85,9 +78,6 @@ export async function connectDatabase(uri: string): Promise<Database> {
   return {
     collections,
     transaction: (work) => client.withSession((session) => session.withTransaction(work)),
-    lock: async (_id, session) => {
-      await collections.locks.updateOne({ _id }, { $inc: { uses: 1 } }, { session });
-    },
     ping: async () => {
       await db.command({ ping: 1 });
     },
