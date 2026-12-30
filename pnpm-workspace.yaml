@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: true
+  # Only sends usage statistics to its maker.
+  '@scarf/scarf': false

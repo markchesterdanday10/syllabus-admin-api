@@ -31,6 +31,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - The frontend repo owns the contract. `docs/openapi.yaml` is a copy: change it there first, together with its models and mock, then copy it here.
 - The mock in the frontend (`src/mocks/handlers/`) is the example for every rule and message. Its specs show the cases to cover.
 - `src/testing/seed.ts` holds the same records and IDs as the mock's seed, so the browser tests can run against this server.
+- `/docs` shows the contract with Swagger, except in production. `src/docs/document.ts` adds what only this server has, such as `/health`.
 - IDs are UUIDs stored as text in `_id`, so records can move to another kind of database.
 - Deleted accounts move to `formerUsers` with only ID, name and department, because syllabi and comments still name them.
 - `src/api.ts` puts all routes together. Everything after `requireSession` needs a session and, for changes, the XSRF token.
@@ -54,6 +55,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 
 - Counting records before a change is not safe on its own: two requests can both see the old count. Use a unique index, or a transaction that calls `lock()` first.
 - Saving a syllabus must take the `syllabus-references` lock before it looks up the subject and school year. Otherwise either can be deleted at the same moment.
+- A new route must be in `docs/openapi.yaml`, and its tag must leave `NOT_BUILT` in `src/docs/document.ts`. `docs.spec.ts` fails otherwise.
 - A filter field that is `undefined` does not limit a query. Never pass a rule about access that way.
 - Taking the administrator role away needs `updateWithRole()`. `update()` does not protect the last administrator.
 - `users.find()` leaves out the password hash. Only `findWithHash()` returns it.
