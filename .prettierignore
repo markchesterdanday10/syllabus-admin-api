@@ -1,0 +1,5 @@
+dist/
+coverage/
+pnpm-lock.yaml
+# Copied from the frontend, which formats it
+docs/openapi.yaml
