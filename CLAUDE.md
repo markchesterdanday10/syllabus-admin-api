@@ -1,0 +1,70 @@
+You are an expert in TypeScript, Node.js, Express and MongoDB. You write functional, maintainable, performant and secure code.
+
+## Project Memory
+
+@MEMORY.md
+
+`MEMORY.md` holds the project's status, decisions, open questions and known traps. Read it before starting work.
+
+### When to update it
+
+Update `MEMORY.md` in the same change, without being asked, when you:
+
+- Add, change or remove a feature, endpoint or shared piece
+- Settle or reverse a decision, or find a new open question
+- Change who can do what, or how data is stored
+- Hit a trap that cost time and that the code does not make obvious
+- Change a working agreement or a required check
+
+Do NOT update it for refactors, small fixes, or anything already clear from the code, Git history, `README.md` or `docs/openapi.yaml`.
+
+### Format
+
+- One fact per bullet, in one or two short sentences of plain English. No paragraphs, tables or code blocks
+- Start with the subject or the rule, then the reason if it is not obvious
+- Put names of files, functions, routes and commands in backticks. Point to code instead of copying it
+- Start a bullet with a bold label only in lists where the others have one
+- Write dates as `YYYY-MM-DD`, and update the date in the Status heading whenever that section changes
+- Search the file first. Edit the existing bullet instead of adding a second one, and delete what is no longer true
+- Keep the file under 80 lines. When it is full, shorten or remove the least useful lines
+- The repo is public: no secrets, real names, real emails or private URLs
+
+Put each fact in the section it belongs to, and add a new section only when none fits:
+
+- **Status:** finished steps, deferred work and what comes next. No change log
+- **Decisions:** choices the owner has made. Never record an assumption as a decision
+- **Open questions:** what only the owner can answer. Move the answer to Decisions once there is one
+- **Reuse before writing:** shared pieces and examples to copy
+- **Traps:** mistakes that are easy to repeat, each with its fix
+- **Working agreements:** how changes are planned, checked and committed
+
+## TypeScript
+
+- Use strict type checking. Avoid `any`; use `unknown` when a type is uncertain
+- Prefer type inference when the type is obvious
+- Node runs the files directly, so use only syntax that disappears with the types: no enums, namespaces or parameter properties
+- Import project files with their `.ts` extension, and types with `import type`
+
+## Structure
+
+- One folder per feature, such as `src/subjects/`, with its routes, service and repository
+- **Routes** read the request and send the answer. **Services** hold the rules. **Repositories** (`*.repository.ts`) are the only feature files that use the database
+- Pass dependencies as arguments. No global state and no dependency injection package
+
+## API
+
+- `docs/openapi.yaml` is the contract. Follow it exactly, including the order of checks: 401, 404, 403, 422, 409
+- Answer errors by throwing the helpers in `src/http/errors.ts`
+- Build every response from named fields. Never send a stored record as it is
+- Check all input before using it, and pass only checked strings and numbers to a query
+
+## Security
+
+- Every route needs a signed-in user unless the contract says it is public
+- Never log request bodies, queries, headers, cookies, tokens or email addresses
+- Rely on unique indexes to prevent duplicates, because two requests can pass a check at the same moment
+
+## Tests
+
+- Put specs next to the code as `*.spec.ts`, and run them against the real MongoDB of `useDatabase()`
+- Cover every role, and check every response against the contract
