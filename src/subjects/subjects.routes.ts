@@ -1,8 +1,5 @@
 import { Router } from 'express';
-import { z } from 'zod';
-import { requireRole } from '../auth/session-guard.ts';
 import { listQuery, parseListQuery, toPage } from '../http/list-query.ts';
-import { parseBody, text } from '../http/request-values.ts';
 import { toSubject } from './subject.ts';
 import type { SubjectService } from './subjects.service.ts';
 
@@ -12,20 +9,8 @@ const subjectList = listQuery({
   filters: {},
 });
 
-const BAD_CREDIT_UNITS = 'Use a number from 0.5 to 12 in steps of 0.5.';
-
-const subjectBody = z.object({
-  courseCode: text(20),
-  title: text(200),
-  description: text(5000),
-  creditUnits: z
-    .number(BAD_CREDIT_UNITS)
-    .refine((units) => units > 0 && units <= 12 && Number.isInteger(units * 2), BAD_CREDIT_UNITS),
-});
-
 export function subjectRoutes(subjects: SubjectService): Router {
   const router = Router();
-  const administrator = requireRole('administrator');
 
   router.get('/', async (req, res) => {
     const query = parseListQuery(subjectList, req.query);
@@ -34,16 +19,6 @@ export function subjectRoutes(subjects: SubjectService): Router {
 
   router.get('/:id', async (req, res) => {
     res.json(toSubject(await subjects.get(req.params.id)));
-  });
-
-  router.post('/', administrator, async (req, res) => {
-    const subject = await subjects.create(parseBody(subjectBody, req.body));
-    res.status(201).json(toSubject(subject));
-  });
-
-  router.put('/:id', administrator, async (req, res) => {
-    const { _id } = await subjects.get(req.params.id);
-    res.json(toSubject(await subjects.replace(_id, parseBody(subjectBody, req.body))));
   });
 
   return router;

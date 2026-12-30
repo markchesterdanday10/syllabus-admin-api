@@ -1,6 +1,5 @@
-import type { CookieOptions, NextFunction, Request, RequestHandler, Response } from 'express';
+import type { CookieOptions, Request, RequestHandler, Response } from 'express';
 import { forbidden, unauthenticated } from '../http/errors.ts';
-import type { Role } from '../models.ts';
 import type { StoredUser } from '../users/user.ts';
 import type { UsersRepository } from '../users/users.repository.ts';
 import type { Sessions } from './sessions.ts';
@@ -26,17 +25,6 @@ export function currentSession(res: Response): CurrentSession {
 }
 
 export const currentUser = (res: Response): StoredUser => currentSession(res).user;
-
-/** Comes before a route's other checks, so other roles do not learn which records exist. */
-export function requireRole(...allowed: Role[]) {
-  // Generic, so the handlers after it still know the parameters of their address.
-  return <Params>(_req: Request<Params>, res: Response, next: NextFunction): void => {
-    if (!allowed.includes(currentUser(res).role)) {
-      throw forbidden();
-    }
-    next();
-  };
-}
 
 export type SessionGuard = ReturnType<typeof sessionGuard>;
 
