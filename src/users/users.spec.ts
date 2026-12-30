@@ -16,6 +16,8 @@ describe('who may use these addresses', () => {
     ['GET', '/users?sort=nope'],
     ['GET', '/users/nope'],
     ['GET', '/users/user-01'],
+    ['PATCH', '/users/nope'],
+    ['PATCH', '/users/user-01'],
   ] as const;
 
   it.each(addresses)('%s %s needs a session', async (method, path) => {
@@ -100,5 +102,73 @@ describe('opening a user', () => {
     await expectError(client.send('GET', '/users/user-03'), 403, 'forbidden');
     await users.updateOne({ _id: 'user-02' }, { $set: { role: 'faculty' } });
     await expectError(client.send('GET', '/users/user-09'), 403, 'forbidden');
+  });
+});
+
+describe('changing a user', () => {
+  const change = (client: ApiClient, id: string, changes: unknown) =>
+    client.send<User>('PATCH', `/users/${id}`, changes);
+
+  it('is refused for an area chair, also in their own department', async () => {
+    const client = await api.logIn('chair');
+    await expectError(change(client, 'user-03', { name: 'Sam T.' }), 403, 'forbidden');
+    await expectError(change(client, 'user-02', { role: 'administrator' }), 403, 'forbidden');
+    await expectError(change(client, 'nope', {}), 403, 'forbidden');
+  });
+
+  it('changes only what is supplied, and never the email', async () => {
+    const client = await api.logIn('admin');
+    const changes = { role: 'area-chair', department: 'service-management' };
+    const { status, body } = await change(client, 'user-03', {
+      ...changes,
+      email: 'x@example.com',
+    });
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ ...changes, name: 'Sam Torres', email: 'faculty@example.com' });
+    expect((await client.send('GET', '/users/user-03')).body).toEqual(body);
+  });
+
+  it('gives the new role and department to someone who is signed in', async () => {
+    const [admin, faculty] = [await api.logIn('admin'), await api.logIn('faculty')];
+    await expectError(faculty.send('GET', '/users'), 403, 'forbidden');
+    await change(admin, 'user-03', { role: 'area-chair', department: 'service-management' });
+    expect((await list(faculty)).total).toBe(6);
+  });
+
+  it('checks the ID, then the values, then conflicts', async () => {
+    const client = await api.logIn('admin');
+    await expectError(change(client, 'nope', {}), 404, 'not-found');
+    for (const body of [{}, { email: 'x@example.com' }, undefined, []]) {
+      await expectError(change(client, 'user-03', body), 422, 'validation-failed');
+    }
+    const wrong = { role: 'boss', department: 'it', name: ' ', employeeId: 'EMP-0001' };
+    const answer = change(client, 'user-03', wrong);
+    await expectError(answer, 422, 'validation-failed', ['role', 'department', 'name']);
+    const taken = { employeeId: 'EMP-0001' };
+    await expectError(change(client, 'user-03', taken), 409, 'conflict', ['employeeId']);
+    expect((await change(client, 'user-01', taken)).status).toBe(200);
+  });
+
+  it('keeps the role of the last administrator', async () => {
+    const client = await api.logIn('admin');
+    expect((await change(client, 'user-04', { role: 'faculty' })).status).toBe(200);
+    const demotion = change(client, 'user-01', { role: 'faculty', name: 'Alex R.' });
+    await expectError(demotion, 409, 'conflict', ['role']);
+    const allowed = await change(client, 'user-01', { role: 'administrator', name: 'Alex' });
+    expect(allowed.body).toMatchObject({ role: 'administrator', name: 'Alex' });
+  });
+
+  it('keeps one administrator when they all step down at the same moment', async () => {
+    const { users } = api.collections;
+    await users.updateMany({ department: 'wmad' }, { $set: { role: 'administrator' } });
+    const administrators = await users.find({ role: 'administrator' }).toArray();
+    const clients = await Promise.all(
+      administrators.map(async (user) => ({ id: user._id, client: await api.logIn(user) })),
+    );
+    const answers = await Promise.all(
+      clients.map(({ id, client }) => change(client, id, { role: 'faculty' })),
+    );
+    expect(answers.filter(({ status }) => status === 409)).toHaveLength(1);
+    expect(await users.countDocuments({ role: 'administrator' })).toBe(1);
   });
 });
