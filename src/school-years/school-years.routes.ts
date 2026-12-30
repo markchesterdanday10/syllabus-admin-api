@@ -43,5 +43,10 @@ export function schoolYearRoutes(schoolYears: SchoolYearService): Router {
     res.json(toSchoolYear(await schoolYears.replace(_id, values)));
   });
 
+  router.delete('/:id', administrator, async (req, res) => {
+    await schoolYears.remove(req.params.id);
+    res.status(204).end();
+  });
+
   return router;
 }

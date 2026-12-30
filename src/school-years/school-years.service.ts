@@ -25,6 +25,16 @@ export function schoolYearService(schoolYears: SchoolYearsRepository) {
       const save = () => schoolYears.update(id, { ...values, title });
       return existing(await saveUnique(save, titleInUse(title)));
     },
+
+    async remove(id: string): Promise<void> {
+      const result = await schoolYears.remove(id);
+      if (result === 'missing') {
+        throw notFound('School year');
+      }
+      if (result === 'in-use') {
+        throw conflict('This school year is still used by a syllabus.');
+      }
+    },
   };
 }
 
