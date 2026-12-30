@@ -46,5 +46,10 @@ export function subjectRoutes(subjects: SubjectService): Router {
     res.json(toSubject(await subjects.replace(_id, parseBody(subjectBody, req.body))));
   });
 
+  router.delete('/:id', administrator, async (req, res) => {
+    await subjects.remove(req.params.id);
+    res.status(204).end();
+  });
+
   return router;
 }
