@@ -1,7 +1,8 @@
-import { forbidden, notFound } from '../http/errors.ts';
+import { conflict, forbidden, notFound } from '../http/errors.ts';
 import type { Department } from '../models.ts';
+import { saveUniqueUser } from './unique-user.ts';
 import type { StoredUser } from './user.ts';
-import type { UserListQuery, UsersRepository } from './users.repository.ts';
+import type { UserChanges, UserListQuery, UsersRepository } from './users.repository.ts';
 
 export type UserService = ReturnType<typeof userService>;
 
@@ -12,17 +13,32 @@ export function userService(users: UsersRepository) {
       users.page(query, readableDepartment(reader)),
 
     async get(reader: StoredUser, id: string): Promise<StoredUser> {
-      const user = await users.find(id);
-      if (!user) {
-        throw notFound('User');
-      }
+      const user = existing(await users.find(id));
       const within = readableDepartment(reader);
       if (within !== 'all' && within !== user.department) {
         throw forbidden();
       }
       return user;
     },
+
+    async change(id: string, changes: UserChanges): Promise<StoredUser> {
+      const { employeeId } = changes;
+      const save = () => users.updateWithRole(id, changes);
+      const result = await saveUniqueUser(users, { employeeId }, save, id);
+      if (result === 'last-administrator') {
+        const message = 'The last administrator cannot be given another role.';
+        throw conflict(message, { role: message });
+      }
+      return existing(result);
+    },
   };
+}
+
+function existing(user: StoredUser | null): StoredUser {
+  if (!user) {
+    throw notFound('User');
+  }
+  return user;
 }
 
 /** Area chairs only see the people of their own department. */
