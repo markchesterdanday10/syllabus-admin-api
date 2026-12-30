@@ -1,5 +1,5 @@
-import { findPage } from '../db/find-page.ts';
 import type { Database } from '../shared/database.types.ts';
+import { findPage } from '../shared/database.utils.ts';
 import type { ListQuery } from '../shared/list-query.types.ts';
 import type { SubjectRecord } from '../shared/records.types.ts';
 

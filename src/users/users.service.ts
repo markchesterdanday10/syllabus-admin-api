@@ -1,8 +1,8 @@
-import { conflict, forbidden, notFound } from '../http/errors.ts';
-import type { Department } from '../shared/models.types.ts';
+import { conflict, forbidden } from '../shared/errors.utils.ts';
 import type { StoredUser, UsersRepository } from '../shared/users.types.ts';
-import { saveUniqueUser } from './unique-user.ts';
+import { saveUniqueUser } from '../shared/users.utils.ts';
 import type { UserChanges, UserListQuery } from './users.types.ts';
+import { existingUser, readableDepartment } from './users.utils.ts';
 
 /** For administrators and area chairs. The routes keep faculty out. */
 export function userService(users: UsersRepository) {
@@ -11,7 +11,7 @@ export function userService(users: UsersRepository) {
       users.page(query, readableDepartment(reader)),
 
     async get(reader: StoredUser, id: string): Promise<StoredUser> {
-      const user = existing(await users.find(id));
+      const user = existingUser(await users.find(id));
       const within = readableDepartment(reader);
       if (within !== 'all' && within !== user.department) {
         throw forbidden();
@@ -27,19 +27,7 @@ export function userService(users: UsersRepository) {
         const message = 'The last administrator cannot be given another role.';
         throw conflict(message, { role: message });
       }
-      return existing(result);
+      return existingUser(result);
     },
   };
-}
-
-function existing(user: StoredUser | null): StoredUser {
-  if (!user) {
-    throw notFound('User');
-  }
-  return user;
-}
-
-/** Area chairs only see the people of their own department. */
-function readableDepartment({ role, department }: StoredUser): Department | 'all' {
-  return role === 'administrator' ? 'all' : department;
 }

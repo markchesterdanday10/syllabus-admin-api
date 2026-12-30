@@ -1,6 +1,6 @@
-import { isDuplicate } from '../db/errors.ts';
-import { conflict } from '../http/errors.ts';
-import type { UniqueValues, UsersRepository } from '../shared/users.types.ts';
+import { isDuplicate } from './database.utils.ts';
+import { conflict } from './errors.utils.ts';
+import type { StoredUser, UniqueValues, User, UsersRepository } from './users.types.ts';
 
 const MESSAGES: Record<keyof UniqueValues, string> = {
   email: 'This email is already in use.',
@@ -38,4 +38,24 @@ async function requireUnused(
       Object.fromEntries(taken.map((field) => [field, MESSAGES[field]])),
     );
   }
+}
+
+export function toUser({
+  _id,
+  employeeId,
+  name,
+  email,
+  department,
+  role,
+  createdAt,
+}: StoredUser): User {
+  return {
+    id: _id,
+    employeeId,
+    name,
+    email,
+    department,
+    role,
+    createdAt: createdAt.toISOString(),
+  };
 }

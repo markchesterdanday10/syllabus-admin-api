@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { listQuery } from '../http/list-query.ts';
-import { oneOf } from '../http/request-values.ts';
 import { SYLLABUS_STATUSES } from '../models.ts';
+import { listQuery } from '../shared/list-query.utils.ts';
+import { oneOf } from '../shared/request-values.utils.ts';
 
 /** The query of every list of syllabi. */
 export const syllabusList = listQuery({
