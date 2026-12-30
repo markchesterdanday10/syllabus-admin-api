@@ -4,12 +4,12 @@ import { connectDatabase, type Database } from '../db/database.ts';
 import { emptyDatabase } from './empty-database.ts';
 
 /** Gives the current spec file its own database, empty before each test. */
-export function useDatabase(): () => Database {
-  let database: Database;
+export function useDatabase(): () => Database & { uri: string } {
+  let database: Database & { uri: string };
   beforeAll(async () => {
     const uri = new URL(inject('mongoUri'));
     uri.pathname = `/test-${randomUUID()}`;
-    database = await connectDatabase(uri.href);
+    database = { ...(await connectDatabase(uri.href)), uri: uri.href };
   });
   beforeEach(() => emptyDatabase(database.collections));
   afterAll(() => database.close());
