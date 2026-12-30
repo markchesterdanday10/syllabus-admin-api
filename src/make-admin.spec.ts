@@ -1,19 +1,17 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, expect, it } from 'vitest';
-import { useDatabase } from './testing/database.ts';
-import { seedDatabase } from './testing/seed.ts';
+import { useDatabase } from './testing/database.utils.ts';
+import { seedDatabase } from './testing/seed.utils.ts';
 
 const database = useDatabase();
 beforeEach(() => seedDatabase(database()));
 
-function run(...args: string[]) {
+it('gives the administrator role to an existing account only', async () => {
   const script = fileURLToPath(new URL('make-admin.ts', import.meta.url));
   const env = { ...process.env, MONGODB_URI: database().uri };
-  return spawnSync(process.execPath, [script, ...args], { env, encoding: 'utf8' });
-}
-
-it('gives the administrator role to an existing account only', async () => {
+  const run = (...args: string[]) =>
+    spawnSync(process.execPath, [script, ...args], { env, encoding: 'utf8' });
   const { users } = database().collections;
   const administrators = () => users.countDocuments({ role: 'administrator' });
 

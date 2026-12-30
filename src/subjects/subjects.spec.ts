@@ -1,23 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Page } from '../shared/list-query.types.ts';
-import { type ApiClient, expectError } from '../testing/api-client.ts';
-import { useApi } from '../testing/api.ts';
+import type { ApiClient } from '../testing/api-client.ts';
+import { useApi } from '../testing/api.utils.ts';
+import { expectError } from '../testing/errors.utils.ts';
+import { createSubject, replaceSubject } from './subjects.spec.utils.ts';
 import type { Subject } from './subjects.types.ts';
 
 const api = useApi();
-
-const VALUES = {
-  courseCode: ' NEW-100 ',
-  title: ' New Subject ',
-  description: ' About it. ',
-  creditUnits: 1.5,
-};
 const ALL_FIELDS = ['courseCode', 'title', 'description', 'creditUnits'];
-
-const create = (client: ApiClient, changes: object = {}) =>
-  client.send<Subject>('POST', '/subjects', { ...VALUES, ...changes });
-const replace = (client: ApiClient, id: string, changes: object = {}) =>
-  client.send<Subject>('PUT', `/subjects/${id}`, { ...VALUES, ...changes });
 
 describe('without a session', () => {
   it.each([
@@ -84,7 +74,7 @@ describe('changing subjects', () => {
       const client = await api.logIn(who);
       await expectError(client.send('POST', '/subjects', {}), 403, 'forbidden');
       await expectError(client.send('PUT', '/subjects/nope', {}), 403, 'forbidden');
-      await expectError(replace(client, 'subject-01'), 403, 'forbidden');
+      await expectError(replaceSubject(client, 'subject-01'), 403, 'forbidden');
       await expectError(client.send('DELETE', '/subjects/nope'), 403, 'forbidden');
       await expectError(client.send('DELETE', '/subjects/subject-12'), 403, 'forbidden');
       const { subjects } = api.collections;
@@ -95,12 +85,12 @@ describe('changing subjects', () => {
   it('needs the XSRF token', async () => {
     const client = await api.logIn('admin');
     client.cookies.delete('XSRF-TOKEN');
-    await expectError(create(client), 403, 'forbidden');
+    await expectError(createSubject(client), 403, 'forbidden');
   });
 
   it('creates and replaces a subject with trimmed values', async () => {
     const client = await api.logIn('admin');
-    const created = await create(client, { id: 'mine', createdAt: 'never' });
+    const created = await createSubject(client, { id: 'mine', createdAt: 'never' });
     expect(created.status).toBe(201);
     expect(created.body).toMatchObject({
       courseCode: 'NEW-100',
@@ -112,7 +102,7 @@ describe('changing subjects', () => {
     expect(id).toMatch(/^[\da-f-]{36}$/);
     expect(updatedAt).toBe(createdAt);
 
-    const replaced = await replace(client, id, { courseCode: 'new-100', creditUnits: 12 });
+    const replaced = await replaceSubject(client, id, { courseCode: 'new-100', creditUnits: 12 });
     expect(replaced.status).toBe(200);
     expect(replaced.body).toMatchObject({ id, courseCode: 'new-100', creditUnits: 12, createdAt });
     expect(replaced.body.updatedAt >= updatedAt).toBe(true);
@@ -129,7 +119,7 @@ describe('changing subjects', () => {
       description: 'x'.repeat(5001),
       creditUnits: 12.5,
     };
-    const answer = replace(client, 'subject-01', tooLong);
+    const answer = replaceSubject(client, 'subject-01', tooLong);
     await expectError(answer, 422, 'validation-failed', ALL_FIELDS);
     for (const body of [undefined, ['a'], 'text']) {
       await expectError(client.send('POST', '/subjects', body), 422, 'validation-failed');
@@ -138,20 +128,22 @@ describe('changing subjects', () => {
 
   it.each([0, -1, 1.25, 1e300, '3', null, {}])('refuses %j credit units', async (creditUnits) => {
     const client = await api.logIn('admin');
-    await expectError(create(client, { creditUnits }), 422, 'validation-failed', ['creditUnits']);
+    await expectError(createSubject(client, { creditUnits }), 422, 'validation-failed', [
+      'creditUnits',
+    ]);
   });
 
   it('refuses a course code already in use, ignoring case', async () => {
     const client = await api.logIn('admin');
     const taken = { courseCode: 'wmad-101' };
-    await expectError(create(client, taken), 409, 'conflict', ['courseCode']);
-    await expectError(replace(client, 'subject-02', taken), 409, 'conflict', ['courseCode']);
-    expect((await replace(client, 'subject-01', taken)).body.courseCode).toBe('wmad-101');
+    await expectError(createSubject(client, taken), 409, 'conflict', ['courseCode']);
+    await expectError(replaceSubject(client, 'subject-02', taken), 409, 'conflict', ['courseCode']);
+    expect((await replaceSubject(client, 'subject-01', taken)).body.courseCode).toBe('wmad-101');
   });
 
   it('gives a course code to only one of several requests at the same moment', async () => {
     const client = await api.logIn('admin');
-    const answers = await Promise.all(Array.from({ length: 8 }, () => create(client)));
+    const answers = await Promise.all(Array.from({ length: 8 }, () => createSubject(client)));
     expect(answers.filter(({ status }) => status === 201)).toHaveLength(1);
     expect(answers.filter(({ status }) => status === 409)).toHaveLength(7);
   });

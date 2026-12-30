@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { User } from '../shared/users.types.ts';
-import { type ApiClient, expectError } from '../testing/api-client.ts';
-import { useApi } from '../testing/api.ts';
-import { SEED_IDS, SEED_PASSWORD } from '../testing/seed.ts';
+import type { ApiClient } from '../testing/api-client.ts';
+import { useApi } from '../testing/api.utils.ts';
+import { expectError } from '../testing/errors.utils.ts';
+import { SEED_IDS, SEED_PASSWORD } from '../testing/seed-data.ts';
+import { getSession } from '../testing/session.utils.ts';
 
 const api = useApi();
-
-const session = (client: ApiClient) => client.send('GET', '/auth/session');
 
 describe('without a session', () => {
   it.each([
@@ -26,7 +26,7 @@ describe('profile', () => {
     const { status, body } = await client.send<User>('PATCH', '/account', changes);
     expect(status).toBe(200);
     expect(body).toMatchObject({ name: 'Sam T.', role: 'faculty', employeeId: 'EMP-0003' });
-    expect((await session(client)).body).toEqual({ user: body });
+    expect((await getSession(client)).body).toEqual({ user: body });
   });
 
   it('checks the values, and needs at least one known field', async () => {
@@ -99,12 +99,12 @@ describe('password', () => {
       'currentPassword',
     ]);
     await expectError(change(SEED_PASSWORD, 'short'), 422, 'validation-failed', ['newPassword']);
-    expect((await session(elsewhere)).status).toBe(200);
+    expect((await getSession(elsewhere)).status).toBe(200);
 
     expect((await change(SEED_PASSWORD, 'new-password')).status).toBe(204);
-    expect((await session(here)).status).toBe(200);
-    expect((await session(admin)).status).toBe(200);
-    await expectError(session(elsewhere), 401, 'unauthenticated');
+    expect((await getSession(here)).status).toBe(200);
+    expect((await getSession(admin)).status).toBe(200);
+    await expectError(getSession(elsewhere), 401, 'unauthenticated');
     await expectError(change(SEED_PASSWORD, 'other-password'), 422, 'validation-failed', [
       'currentPassword',
     ]);
@@ -121,7 +121,7 @@ describe('password', () => {
     const change = { email: 'thief@example.com', currentPassword: SEED_PASSWORD };
     await expectError(client.send('PUT', '/account/email', change), 429, 'too-many-requests');
     // The owner can still log in elsewhere.
-    expect((await session(await api.logIn('faculty'))).status).toBe(200);
+    expect((await getSession(await api.logIn('faculty'))).status).toBe(200);
   });
 });
 
@@ -134,7 +134,7 @@ describe('deleting an account', () => {
     await expectError(remove(client, 'wrong'), 422, 'validation-failed', ['currentPassword']);
     expect((await remove(client)).status).toBe(204);
     expect(client.cookies.size).toBe(0);
-    await expectError(session(elsewhere), 401, 'unauthenticated');
+    await expectError(getSession(elsewhere), 401, 'unauthenticated');
     const login = { email: 'faculty@example.com', password: SEED_PASSWORD };
     await expectError(client.send('POST', '/auth/login', login), 401, 'invalid-credentials');
 
@@ -158,7 +158,7 @@ describe('deleting an account', () => {
     expect((await remove(first)).status).toBe(204);
     await expectError(remove(last, 'wrong'), 422, 'validation-failed', ['currentPassword']);
     await expectError(remove(last), 409, 'conflict');
-    expect((await session(last)).status).toBe(200);
+    expect((await getSession(last)).status).toBe(200);
   });
 
   it('keeps one administrator when all of them delete their account at the same moment', async () => {

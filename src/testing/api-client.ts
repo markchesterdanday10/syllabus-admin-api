@@ -1,6 +1,5 @@
 import { expect } from 'vitest';
-import type { ApiErrorBody, ApiErrorCode } from '../shared/errors.types.ts';
-import { responseProblems } from './contract.ts';
+import { responseProblems } from './contract.utils.ts';
 import type { Answer } from './testing.types.ts';
 
 /** Acts like one browser running the frontend: keeps cookies and sends the XSRF header. */
@@ -47,20 +46,4 @@ export class ApiClient {
       }
     }
   }
-}
-
-/** Checks the status, the code and exactly which fields are reported. */
-export async function expectError(
-  answer: Promise<Answer<unknown>>,
-  status: number,
-  code: ApiErrorCode,
-  fields: string[] = [],
-): Promise<void> {
-  const { status: actualStatus, body } = await answer;
-  const error = body as ApiErrorBody;
-  expect({
-    status: actualStatus,
-    code: error.code,
-    fields: Object.keys(error.fieldErrors ?? {}).sort(),
-  }).toEqual({ status, code, fields: [...fields].sort() });
 }
