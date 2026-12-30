@@ -105,3 +105,11 @@ export interface NotificationRecord {
   read: boolean;
   createdAt: Date;
 }
+
+/** How often something was tried, such as logging in with one email. */
+export interface AttemptRecord {
+  /** The rule and a hash of who it counts. */
+  _id: string;
+  count: number;
+  expiresAt: Date;
+}
