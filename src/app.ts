@@ -12,9 +12,11 @@ interface AppParts {
   api: RequestHandler;
   /** Fails when the server cannot do its work. */
   checkHealth: () => Promise<void>;
+  /** The page at `/docs`. Left out in production. */
+  docs?: RequestHandler | undefined;
 }
 
-export function createApp({ logger, trustedProxies, api, checkHealth }: AppParts): Express {
+export function createApp({ logger, trustedProxies, api, checkHealth, docs }: AppParts): Express {
   const app = express();
   // Answers hold personal data and depend on who is signed in, so nothing may store them.
   app.disable('etag');
@@ -29,6 +31,9 @@ export function createApp({ logger, trustedProxies, api, checkHealth }: AppParts
     res.json({ status: 'ok' });
   });
   app.use('/api', jsonBody, api);
+  if (docs) {
+    app.use('/docs', docs);
+  }
   app.use(unknownRoute);
   app.use(errorHandler(logger));
   return app;

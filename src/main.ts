@@ -2,6 +2,7 @@ import { createApi } from './api.ts';
 import { createApp } from './app.ts';
 import { readConfig } from './config.ts';
 import { connectDatabase, type Database } from './db/database.ts';
+import { docsRoutes } from './docs/docs.routes.ts';
 import { createLogger } from './logger.ts';
 import { logMailer } from './mail/mailer.ts';
 
@@ -22,6 +23,8 @@ function start(database: Database): void {
     trustedProxies: config.trustedProxies,
     api: createApi({ config, database, logger, mailer: logMailer(logger, config) }),
     checkHealth: database.ping,
+    // Strangers do not need a map of the server, or a page to try it from.
+    docs: config.production ? undefined : docsRoutes(),
   });
   const server = app.listen(config.port, config.host, (error) => {
     if (error) {
@@ -30,7 +33,11 @@ function start(database: Database): void {
       void database.close();
       return;
     }
-    logger.info(`Listening on http://${config.host}:${config.port}`);
+    const address = `http://${config.host}:${config.port}`;
+    logger.info(`Listening on ${address}`);
+    if (!config.production) {
+      logger.info(`API documentation on ${address}/docs`);
+    }
   });
 
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
