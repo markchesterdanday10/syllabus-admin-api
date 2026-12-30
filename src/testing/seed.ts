@@ -271,9 +271,13 @@ function createSeed(passwordHash: string) {
   return { users, subjects, schoolYears, syllabi, syllabusVersions, comments, notifications };
 }
 
+// Hashing is slow on purpose, and specs seed before every test.
+let seedPasswordHash: Promise<string> | undefined;
+
 /** Replaces everything in the database with the seed. */
 export async function seedDatabase({ collections }: Pick<Database, 'collections'>): Promise<void> {
-  const seed = createSeed(await hashPassword(SEED_PASSWORD));
+  seedPasswordHash ??= hashPassword(SEED_PASSWORD);
+  const seed = createSeed(await seedPasswordHash);
   await emptyDatabase(collections);
   await Promise.all([
     collections.users.insertMany(seed.users),

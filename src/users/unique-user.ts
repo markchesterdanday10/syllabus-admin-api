@@ -1,0 +1,41 @@
+import { isDuplicate } from '../db/errors.ts';
+import { conflict } from '../http/errors.ts';
+import type { UniqueValues, UsersRepository } from './users.repository.ts';
+
+const MESSAGES: Record<keyof UniqueValues, string> = {
+  email: 'This email is already in use.',
+  employeeId: 'This employee ID is already in use.',
+};
+
+/** Runs `save`, or throws one 409 that names every value another account already uses. */
+export async function saveUniqueUser<T>(
+  users: UsersRepository,
+  values: UniqueValues,
+  save: () => Promise<T>,
+  exceptId?: string,
+): Promise<T> {
+  await requireUnused(users, values, exceptId);
+  try {
+    return await save();
+  } catch (error) {
+    // Another request took a value after the check, and the unique index refused the second one.
+    if (isDuplicate(error)) {
+      await requireUnused(users, values, exceptId);
+    }
+    throw error;
+  }
+}
+
+async function requireUnused(
+  users: UsersRepository,
+  values: UniqueValues,
+  exceptId?: string,
+): Promise<void> {
+  const taken = await users.findTaken(values, exceptId);
+  if (taken.length > 0) {
+    throw conflict(
+      'Another account already uses these details.',
+      Object.fromEntries(taken.map((field) => [field, MESSAGES[field]])),
+    );
+  }
+}
