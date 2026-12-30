@@ -1,7 +1,7 @@
-import { validationFailed } from '../http/errors.ts';
+import { validationFailed } from '../shared/errors.utils.ts';
+import { hashPassword } from '../shared/password.utils.ts';
 import type { PasswordResetParts } from './auth.types.ts';
-import { hashPassword } from './password.ts';
-import { hashToken, newToken } from './tokens.ts';
+import { hashToken, newToken } from './tokens.utils.ts';
 
 const LINK_LIFETIME_MS = 60 * 60_000;
 

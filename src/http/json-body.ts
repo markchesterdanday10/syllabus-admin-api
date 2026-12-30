@@ -1,5 +1,5 @@
 import express, { type RequestHandler } from 'express';
-import { requestTooLarge } from './errors.ts';
+import { requestTooLarge } from '../shared/errors.utils.ts';
 
 const parseJson: RequestHandler = express.json({ limit: '100kb' });
 

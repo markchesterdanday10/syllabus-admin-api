@@ -15,7 +15,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 
 - MongoDB for now. The owner plans a mix of databases, so only `src/db/` and `*.repository.ts` may import `mongodb` (ESLint checks this).
 - Syllabus status will later follow from criteria instead of being set by hand. Until then, copy the current manual status as it is and keep it in one place.
-- Login: 5 wrong passwords for one email within 15 minutes means a 15 minute wait. Forgot password: 3 requests per email an hour. Limits per network are looser, because a whole campus can share one address. All are in `src/limits/attempt-limiter.ts`.
+- Login: 5 wrong passwords for one email within 15 minutes means a 15 minute wait. Forgot password: 3 requests per email an hour. Limits per network are looser, because a whole campus can share one address. All are in `src/limits/attempt-rules.ts`.
 - Sessions end after 2 hours without activity and after 12 hours at most. Changing a password logs out the person's other devices.
 - Reset links are printed in the terminal until a mail service is chosen. In production they are not, because anyone who reads the log could use them.
 - Signup is open to anyone and always creates a faculty account. The first administrator signs up and then gets the role with `pnpm make-admin`.
@@ -31,38 +31,38 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - The frontend repo owns the contract. `docs/openapi.yaml` is a copy: change it there first, together with its models and mock, then copy it here.
 - The mock in the frontend (`src/mocks/handlers/`) is the example for every rule and message. Its specs show the cases to cover.
 - `src/testing/seed.ts` holds the same records and IDs as the mock's seed, so the browser tests can run against this server.
-- `/docs` shows the contract with Swagger, except in production. `src/docs/document.ts` adds what only this server has, such as `/health`.
+- `/docs` shows the contract with Swagger, except in production. `src/docs/docs.utils.ts` adds what only this server has, such as `/health`.
 - IDs are UUIDs stored as text in `_id`, so records can move to another kind of database.
 - Deleted accounts move to `formerUsers` with only ID, name and department, because syllabi and comments still name them.
 - `src/api.ts` puts all routes together. Everything after `requireSession` needs a session and, for changes, the XSRF token.
 - The database holds only hashes of session and reset tokens. The XSRF token is worked out from the session token, so it is not stored.
-- Area chairs only see users of their own department, which `src/users/users.service.ts` decides. This does not apply to syllabi.
+- Area chairs only see users of their own department, which `readableDepartment()` in `src/users/` decides. This does not apply to syllabi.
 - `syllabiRepository` reads the author, subject and school year together with each syllabus, so a new name shows everywhere.
 
 ## Reuse before writing
 
 - **Example to copy:** `src/subjects/` for a list with editing, from routes to spec.
-- **Lists:** `listQuery()`, `parseListQuery()` and `toPage()` in `src/http/list-query.ts`, with `findPage()` in `src/db/`. They sort, search and page exactly like the mock.
+- **Lists:** `listQuery()`, `parseListQuery()` and `toPage()` in `src/shared/list-query.utils.ts`, with `findPage()` in `database.utils.ts` there. They sort, search and page exactly like the mock.
 - **Roles:** `requireRole()` before the handler, so 403 comes before 404.
 - **Specs:** `useApi()` runs the whole server on the seed. Its `logIn('chair')` acts like a browser and compares every answer with the contract. `expectError()` checks failures.
-- **Request bodies:** `parseBody` and `parseChanges` with the fields in `src/http/request-values.ts`, which give the same messages as the mock.
+- **Request bodies:** `parseBody` and `parseChanges` with the fields in `src/shared/request-values.utils.ts`, which give the same messages as the mock.
 - **Who is signed in:** `currentUser(res)`.
 - **Unique values:** `saveUnique()`, or `saveUniqueUser()` for an email or employee ID.
 - **Rules about other records:** a transaction that calls `lock()` first, as in `SubjectsRepository.remove()`.
-- **Errors:** the helpers in `src/http/errors.ts`.
+- **Errors:** the helpers in `src/shared/errors.utils.ts`.
 
 ## Traps
 
 - Counting records before a change is not safe on its own: two requests can both see the old count. Use a unique index, or a transaction that calls `lock()` first.
 - Saving a syllabus must take the `syllabus-references` lock before it looks up the subject and school year. Otherwise either can be deleted at the same moment.
-- A new route must be in `docs/openapi.yaml`, and its tag must leave `NOT_BUILT` in `src/docs/document.ts`. `docs.spec.ts` fails otherwise.
+- A new route must be in `docs/openapi.yaml`, and its tag must leave `NOT_BUILT` in `src/docs/docs.utils.ts`. `docs.spec.ts` fails otherwise.
 - A filter field that is `undefined` does not limit a query. Never pass a rule about access that way.
 - Taking the administrator role away needs `updateWithRole()`. `update()` does not protect the last administrator.
 - `users.find()` leaves out the password hash. Only `findWithHash()` returns it.
 - Never let the time or the answer show whether an email has an account: see `login` and `/forgot-password`.
 - Zod runs every check even after one fails. Put `abort: true` on a length limit before a slow pattern.
 - `req.body` is undefined when a body is not JSON. Report it as 422 after the 401, 404 and 403 checks.
-- MongoDB error messages contain the rejected value, such as an email. `describeError` in `src/logger.ts` hides it.
+- MongoDB error messages contain the rejected value, such as an email. `describeError` in `src/logger.utils.ts` hides it.
 - `typescript` stays on 6 until `typescript-eslint` supports 7, and `mongodb` on 7 until `mongodb-memory-server-core` moves to 8.
 - MongoDB's version is pinned in `package.json` under `config`. Changing it can make the files in `.data/` unreadable: delete that folder and run `pnpm seed` again.
 - Git Bash on Windows cannot send Ctrl+C to Node, so `timeout` leaves servers running.

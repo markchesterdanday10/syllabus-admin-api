@@ -7,7 +7,7 @@ import {
   SYLLABUS_STATUSES,
 } from '../models.ts';
 import { contract, responseProblems, schemaProblems } from './contract.ts';
-import * as errors from '../http/errors.ts';
+import * as errors from '../shared/errors.utils.ts';
 
 const { schemas } = contract.components;
 const example = (name: string) => schemas[name]?.examples?.[0] as Record<string, unknown>;
