@@ -3,6 +3,16 @@
 Every merge into `master`, newest first. The release workflow writes this file, and `RELEASE.md`
 explains how. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.2](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.1.1...v0.1.2) - 2026-12-30
+
+**Merged [#9](https://github.com/markchesterdanday10/syllabus-admin-api/pull/9):** ci: only run the tests and the build\
+Branch `ci/test-and-build-only` · Commit [`08e2e95`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/08e2e95c6cf1cca56aef4060d314b2f26a3aa17b) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+### Changed
+
+- check the formatting and lint before every push too ([`33ff457`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/33ff457e3a724f62f5a44412aaf00b26eb4e1d54))
+- only run the tests and the build ([`08e2e95`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/08e2e95c6cf1cca56aef4060d314b2f26a3aa17b))
+
 ## [0.1.1](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.1.0...v0.1.1) - 2026-12-30
 
 **Merged [#8](https://github.com/markchesterdanday10/syllabus-admin-api/pull/8):** ci: record every merge into master in the changelog\
