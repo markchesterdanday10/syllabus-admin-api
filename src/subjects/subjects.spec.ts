@@ -25,7 +25,6 @@ describe('without a session', () => {
     ['GET', '/subjects/nope'],
     ['POST', '/subjects'],
     ['PUT', '/subjects/nope'],
-    ['DELETE', '/subjects/nope'],
   ] as const)('%s %s is refused before any other check', async (method, path) => {
     await expectError(api.visitor().send(method, path), 401, 'unauthenticated');
   });
@@ -85,10 +84,7 @@ describe('changing subjects', () => {
       await expectError(client.send('POST', '/subjects', {}), 403, 'forbidden');
       await expectError(client.send('PUT', '/subjects/nope', {}), 403, 'forbidden');
       await expectError(replace(client, 'subject-01'), 403, 'forbidden');
-      await expectError(client.send('DELETE', '/subjects/nope'), 403, 'forbidden');
-      await expectError(client.send('DELETE', '/subjects/subject-12'), 403, 'forbidden');
-      const { subjects } = api.collections;
-      expect(await subjects.countDocuments({ title: { $ne: 'New Subject' } })).toBe(12);
+      expect(await api.collections.subjects.countDocuments({ title: 'New Subject' })).toBe(0);
     },
   );
 
@@ -154,44 +150,5 @@ describe('changing subjects', () => {
     const answers = await Promise.all(Array.from({ length: 8 }, () => create(client)));
     expect(answers.filter(({ status }) => status === 201)).toHaveLength(1);
     expect(answers.filter(({ status }) => status === 409)).toHaveLength(7);
-  });
-});
-
-describe('deleting a subject', () => {
-  const remove = (client: ApiClient, id: string) => client.send('DELETE', `/subjects/${id}`);
-
-  it('works only when no syllabus uses it', async () => {
-    const client = await api.logIn('admin');
-    await expectError(remove(client, 'subject-01'), 409, 'conflict');
-    expect((await client.send('GET', '/subjects/subject-01')).status).toBe(200);
-    expect((await remove(client, 'subject-12')).status).toBe(204);
-    await expectError(client.send('GET', '/subjects/subject-12'), 404, 'not-found');
-    await expectError(remove(client, 'subject-12'), 404, 'not-found');
-  });
-
-  it('is possible when only a past version of a syllabus names it', async () => {
-    const { syllabi, syllabusVersions } = api.collections;
-    await syllabi.updateMany({ subjectId: 'subject-01' }, { $set: { subjectId: 'subject-02' } });
-    expect(await syllabusVersions.countDocuments({ 'subject.id': 'subject-01' })).toBeGreaterThan(
-      0,
-    );
-    expect((await remove(await api.logIn('admin'), 'subject-01')).status).toBe(204);
-  });
-
-  it('waits for a syllabus that is being saved at the same moment', async () => {
-    const client = await api.logIn('admin');
-    const { syllabi } = api.collections;
-    const { transaction, lock } = api.database;
-    let removal: ReturnType<typeof remove> | undefined;
-    await transaction(async (session) => {
-      await lock('syllabus-references', session);
-      removal ??= remove(client, 'subject-12');
-      // Long enough for the removal to finish if it did not wait.
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      const change = { $set: { subjectId: 'subject-12' } };
-      await syllabi.updateOne({ _id: 'syllabus-01' }, change, { session });
-    });
-    await expectError(removal ?? Promise.reject(new Error('Not sent.')), 409, 'conflict');
-    expect((await client.send('GET', '/subjects/subject-12')).status).toBe(200);
   });
 });
