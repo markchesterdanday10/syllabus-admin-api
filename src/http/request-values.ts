@@ -39,6 +39,7 @@ function requireObject(body: unknown): object {
 const REQUIRED = 'This field is required.';
 const BAD_EMAIL = 'Enter a valid email address.';
 const BAD_PASSWORD = 'Use 8 to 128 characters.';
+const BAD_DATE = 'Enter a valid date as YYYY-MM-DD.';
 
 /** Text without the spaces around it. */
 export const text = (maxLength: number) =>
@@ -57,6 +58,9 @@ export const newPassword = z.string(BAD_PASSWORD).min(8, BAD_PASSWORD).max(128, 
 
 /** A password or token to compare with a stored one, so the rules for new ones do not apply. */
 export const secret = z.string(REQUIRED).min(1, REQUIRED);
+
+/** A day that exists, so not `2030-02-30`. */
+export const calendarDate = z.string(BAD_DATE).trim().pipe(z.iso.date(BAD_DATE));
 
 export const oneOf = <const T extends readonly string[]>(allowed: T) =>
   z.enum(allowed, `Use one of: ${allowed.join(', ')}.`);
