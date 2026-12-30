@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
 import { createLogger } from './logger.ts';
 import { conflict, tooManyRequests } from './shared/errors.utils.ts';
-import { serve } from './testing/serve.ts';
+import { serve } from './testing/serve.utils.ts';
 
 let log: string;
 let url: string;
@@ -32,9 +32,6 @@ beforeEach(async () => {
     createApp({ logger, trustedProxies: 0, api, checkHealth: () => checkHealth() }),
   );
 });
-
-const post = (body: string, type = 'application/json') =>
-  fetch(`${url}/api/echo`, { method: 'POST', body, headers: { 'Content-Type': type } });
 
 describe('errors', () => {
   it('answers an unknown address with the error body of the contract', async () => {
@@ -77,6 +74,9 @@ describe('errors', () => {
 });
 
 describe('request bodies', () => {
+  const post = (body: string, type = 'application/json') =>
+    fetch(`${url}/api/echo`, { method: 'POST', body, headers: { 'Content-Type': type } });
+
   it('reads JSON', async () => {
     expect(await (await post('{"title":"A"}')).json()).toEqual({ body: { title: 'A' } });
   });

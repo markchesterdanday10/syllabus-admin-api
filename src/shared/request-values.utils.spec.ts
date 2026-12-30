@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { ApiError } from './errors.utils.ts';
+import { problemOf } from '../testing/errors.utils.ts';
 import {
   calendarDate,
   email,
@@ -20,20 +20,9 @@ const person = z.object({
 });
 const valid = { name: 'Rowan', email: 'a@b.co', password: '12345678', role: 'faculty' };
 
-function problem(read: () => unknown) {
-  try {
-    read();
-  } catch (error) {
-    if (error instanceof ApiError) {
-      return { status: error.status, ...error.body };
-    }
-    throw error;
-  }
-  throw new Error('Nothing was refused.');
-}
-const wrongFields = (body: unknown) => problem(() => parseBody(person, body)).fieldErrors;
-
 describe('parseBody', () => {
+  const wrongFields = (body: unknown) => problemOf(() => parseBody(person, body)).fieldErrors;
+
   it('tidies text and emails, keeps passwords as sent and drops unknown fields', () => {
     const body = {
       name: ' Rowan ',
@@ -76,7 +65,7 @@ describe('parseBody', () => {
   });
 
   it.each([undefined, null, 'text', 5, [valid]])('refuses %j as a body', (body) => {
-    expect(problem(() => parseBody(person, body))).toEqual({
+    expect(problemOf(() => parseBody(person, body))).toEqual({
       status: 422,
       code: 'validation-failed',
       message: 'The request body must be a JSON object.',
@@ -93,7 +82,7 @@ describe('parseBody', () => {
   it('has no length rules for a password that is only compared', () => {
     const login = z.object({ password: secret });
     expect(parseBody(login, { password: 'x' })).toEqual({ password: 'x' });
-    expect(problem(() => parseBody(login, { password: '' })).fieldErrors).toHaveProperty(
+    expect(problemOf(() => parseBody(login, { password: '' })).fieldErrors).toHaveProperty(
       'password',
     );
   });
@@ -117,7 +106,7 @@ describe('calendarDate', () => {
     null,
     20300801,
   ])('refuses %j', (day) => {
-    expect(problem(() => read(day)).fieldErrors).toEqual({
+    expect(problemOf(() => read(day)).fieldErrors).toEqual({
       day: 'Enter a valid date as YYYY-MM-DD.',
     });
   });
@@ -129,13 +118,13 @@ describe('parseChanges', () => {
   });
 
   it('needs at least one known field', () => {
-    expect(problem(() => parseChanges(person, { other: 1 })).message).toBe(
+    expect(problemOf(() => parseChanges(person, { other: 1 })).message).toBe(
       'Provide at least one field to change.',
     );
   });
 
   it('refuses a supplied field that is empty', () => {
-    expect(problem(() => parseChanges(person, { name: null })).fieldErrors).toEqual({
+    expect(problemOf(() => parseChanges(person, { name: null })).fieldErrors).toEqual({
       name: 'This field is required.',
     });
   });
