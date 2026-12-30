@@ -7,18 +7,18 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 ## Status (2026-12-30)
 
 - Backend of the `syllabus-admin-ui` repo, whose finished screens run on a mock API until this server replaces it.
-- Done: 1 foundation (settings, logs, errors, database, seed, contract check, CI). `/api` has no endpoints yet.
-- Next: 2 login and account, 3 subjects, school years and faculty, 4 syllabi, notifications and dashboard, 5 connect the frontend, 6 import the old data.
+- Done: 1 foundation, 2 login and account (`/auth`, `/account`).
+- Next: 3 subjects, school years and faculty, 4 syllabi, notifications and dashboard, 5 connect the frontend, 6 import the old data.
 - Later, in their own sessions: status criteria, file upload, a second database, hosting and real emails.
 
 ## Decisions
 
 - MongoDB for now. The owner plans a mix of databases, so only `src/db/` and `*.repository.ts` may import `mongodb` (ESLint checks this).
 - Syllabus status will later follow from criteria instead of being set by hand. Until then, copy the current manual status as it is and keep it in one place.
-- Login: 5 wrong passwords for one email within 15 minutes means a 15 minute wait. Forgot password: 3 requests per email an hour. Limits per network are looser, because a whole campus can share one address.
+- Login: 5 wrong passwords for one email within 15 minutes means a 15 minute wait. Forgot password: 3 requests per email an hour. Limits per network are looser, because a whole campus can share one address. All are in `src/limits/attempt-limiter.ts`.
 - Sessions end after 2 hours without activity and after 12 hours at most. Changing a password logs out the person's other devices.
-- Reset links are printed in the terminal until a mail service is chosen.
-- Signup is open to anyone and always creates a faculty account, so the first administrator needs a command.
+- Reset links are printed in the terminal until a mail service is chosen. In production they are not, because anyone who reads the log could use them.
+- Signup is open to anyone and always creates a faculty account. The first administrator signs up and then gets the role with `pnpm make-admin`.
 - The old data is imported in step 6 for testing. The backup never enters Git.
 
 ## Open questions (ask the owner, do not assume)
@@ -34,14 +34,24 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - IDs are UUIDs stored as text in `_id`, so records can move to another kind of database.
 - Deleted accounts move to `formerUsers` with only ID, name and department, because syllabi and comments still name them.
 
+- `src/api.ts` puts all routes together. Everything after `requireSession` needs a session and, for changes, the XSRF token.
+- The database holds only hashes of session and reset tokens. The XSRF token is worked out from the session token, so it is not stored.
+
 ## Reuse before writing
 
-- **Specs:** `useDatabase()` for an empty database per file, `seedDatabase()`, `serve()` to run an app on a free port.
-- **Contract:** `responseProblems()` in `src/testing/contract.ts` compares an answer with the contract. It also refuses fields that the contract does not name.
-- **Errors:** the helpers in `src/http/errors.ts`, with the same messages as the mock.
+- **Example to copy:** `src/account/` for routes, service and spec.
+- **Specs:** `useApi()` runs the whole server on the seed. Its `logIn('chair')` acts like a browser and compares every answer with the contract. `expectError()` checks failures.
+- **Request bodies:** `parseBody` and `parseChanges` with the fields in `src/http/request-values.ts`, which give the same messages as the mock.
+- **Who is signed in:** `currentUser(res)`.
+- **Accounts:** `saveUniqueUser()` for anything that sets an email or employee ID. `UsersRepository.remove()` shows a transaction with a lock.
+- **Errors:** the helpers in `src/http/errors.ts`.
 
 ## Traps
 
+- Counting records before a change is not safe on its own: two requests can both see the old count. Use a unique index, or a transaction that changes the `locks` record first (see `UsersRepository.remove()`).
+- `users.find()` leaves out the password hash. Only `findWithHash()` returns it.
+- Never let the time or the answer show whether an email has an account: see `login` and `/forgot-password`.
+- Zod runs every check even after one fails. Put `abort: true` on a length limit before a slow pattern.
 - `req.body` is undefined when a body is not JSON. Report it as 422 after the 401, 404 and 403 checks.
 - MongoDB error messages contain the rejected value, such as an email. `describeError` in `src/logger.ts` hides it.
 - `typescript` stays on 6 until `typescript-eslint` supports 7, and `mongodb` on 7 until `mongodb-memory-server-core` moves to 8.

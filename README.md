@@ -1,8 +1,8 @@
 # CICT Syllabus Admin API
 
 Express and MongoDB server for the [admin panel](https://github.com/markchesterdanday10/syllabus-admin-ui),
-which people use to submit, review and approve course syllabi. It is being built in steps. Until it
-is complete, the panel runs on its own mock API.
+which people use to submit, review and approve course syllabi. It is being built in steps: login and
+accounts work, the rest follows. Until it is complete, the panel runs on its own mock API.
 
 ## Run it
 
@@ -33,6 +33,7 @@ refuses to run on any other database.
 | ------------------- | ------------------------------------------------------ |
 | `pnpm db`           | Local MongoDB on port 27017, with its data in `.data/` |
 | `pnpm seed`         | Replaces the local data with made-up records           |
+| `pnpm make-admin`   | Makes an existing account an administrator             |
 | `pnpm dev`          | Server that restarts when the code changes             |
 | `pnpm build`        | Compiles the server to `dist/`                         |
 | `pnpm start`        | Runs the compiled server                               |
@@ -44,19 +45,30 @@ refuses to run on any other database.
 
 A commit formats and lints the changed files. A push runs the type check.
 
+## First administrator
+
+Signing up always creates a faculty account. To get the first administrator, sign up in the panel and
+then run `pnpm make-admin name@example.com`. Administrators can give others a role in the panel.
+
 ## Settings
 
 Development needs none. To change one, copy `.env.example` to `.env`; that file explains each
-setting. In production, `MONGODB_URI` is required.
+setting. In production, `MONGODB_URI` and `APP_URL` are required, and `TRUSTED_PROXIES` has to fit the
+hosting platform.
 
 ## Layout
 
 - `src/main.ts`: starts the server
 - `src/app.ts`: what every request goes through
+- `src/api.ts`: all routes under `/api`
 - `src/config.ts`: reads and checks the settings
 - `src/db/`: connection, stored records and indexes
 - `src/http/`: errors, request bodies and the request log
-- `src/auth/`: password hashing
+- `src/auth/`: login, signup, sessions and password reset
+- `src/account/`: what people can do with their own account
+- `src/users/`: stored accounts
+- `src/limits/`: limits on repeated attempts
+- `src/mail/`: emails, for now only printed in the terminal
 - `src/testing/`: test helpers and the made-up data
 - `scripts/`: commands for development
 - `docs/openapi.yaml`: the API contract, copied from the panel's repository
