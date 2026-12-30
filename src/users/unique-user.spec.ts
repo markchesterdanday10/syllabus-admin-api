@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { UserRecord } from '../db/records.ts';
+import type { UserRecord } from '../shared/records.types.ts';
+import type { UsersRepository } from '../shared/users.types.ts';
 import { useDatabase } from '../testing/database.ts';
 import { seedDatabase } from '../testing/seed.ts';
 import { saveUniqueUser } from './unique-user.ts';
-import { usersRepository, type UsersRepository } from './users.repository.ts';
+import { usersRepository } from './users.repository.ts';
 
 const database = useDatabase();
 let users: UsersRepository;

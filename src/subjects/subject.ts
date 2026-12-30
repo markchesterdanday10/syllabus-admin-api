@@ -1,16 +1,5 @@
-import type { SubjectRecord } from '../db/records.ts';
-
-/** What an administrator fills in. */
-export type SubjectValues = Pick<
-  SubjectRecord,
-  'courseCode' | 'title' | 'description' | 'creditUnits'
->;
-
-export interface Subject extends SubjectValues {
-  id: string;
-  createdAt: string;
-  updatedAt: string;
-}
+import type { SubjectRecord } from '../shared/records.types.ts';
+import type { Subject } from './subjects.types.ts';
 
 export function toSubject(record: SubjectRecord): Subject {
   const { _id, courseCode, title, description, creditUnits, createdAt, updatedAt } = record;

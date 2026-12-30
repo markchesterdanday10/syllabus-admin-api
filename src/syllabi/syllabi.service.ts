@@ -1,7 +1,4 @@
-import type { SyllabiRepository } from './syllabi.repository.ts';
-import type { SyllabusListQuery } from './syllabus-list.ts';
-
-export type SyllabusService = ReturnType<typeof syllabusService>;
+import type { SyllabiRepository, SyllabusListQuery } from './syllabi.types.ts';
 
 export function syllabusService(syllabi: SyllabiRepository) {
   return {
