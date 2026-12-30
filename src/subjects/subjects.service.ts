@@ -1,16 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import { saveUnique } from '../shared/database.utils.ts';
-import { conflict, notFound } from '../shared/errors.utils.ts';
+import { saveUnique } from '../db/errors.ts';
+import { conflict, notFound } from '../http/errors.ts';
 import type { ListQuery } from '../shared/list-query.types.ts';
 import type { SubjectRecord } from '../shared/records.types.ts';
 import type { SubjectsRepository, SubjectValues } from './subjects.types.ts';
-import { courseCodeInUse, existingSubject } from './subjects.utils.ts';
 
 export function subjectService(subjects: SubjectsRepository) {
   return {
     page: (query: ListQuery) => subjects.page(query),
 
-    get: async (id: string): Promise<SubjectRecord> => existingSubject(await subjects.find(id)),
+    get: async (id: string): Promise<SubjectRecord> => existing(await subjects.find(id)),
 
     async create(values: SubjectValues): Promise<SubjectRecord> {
       const now = new Date();
@@ -21,7 +20,7 @@ export function subjectService(subjects: SubjectsRepository) {
 
     async replace(id: string, values: SubjectValues): Promise<SubjectRecord> {
       const changes = { ...values, updatedAt: new Date() };
-      return existingSubject(await saveUnique(() => subjects.update(id, changes), courseCodeInUse));
+      return existing(await saveUnique(() => subjects.update(id, changes), courseCodeInUse));
     },
 
     async remove(id: string): Promise<void> {
@@ -34,4 +33,16 @@ export function subjectService(subjects: SubjectsRepository) {
       }
     },
   };
+}
+
+function courseCodeInUse() {
+  const message = 'This course code is already in use.';
+  return conflict(message, { courseCode: message });
+}
+
+function existing(subject: SubjectRecord | null): SubjectRecord {
+  if (!subject) {
+    throw notFound('Subject');
+  }
+  return subject;
 }

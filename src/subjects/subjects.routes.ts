@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireRole } from '../auth/session-guard.ts';
-import { listQuery, parseListQuery, toPage } from '../shared/list-query.utils.ts';
-import { parseBody, text } from '../shared/request-values.utils.ts';
+import { listQuery, parseListQuery, toPage } from '../http/list-query.ts';
+import { parseBody, text } from '../http/request-values.ts';
+import { toSubject } from './subject.ts';
 import type { SubjectService } from './subjects.types.ts';
-import { toSubject } from './subjects.utils.ts';
 
 const subjectList = listQuery({
   sorts: ['courseCode', 'title', 'creditUnits', 'createdAt'],

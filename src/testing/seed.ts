@@ -1,7 +1,7 @@
+import { hashPassword } from '../auth/password.ts';
 import { SYLLABUS_STATUS_LABELS } from '../models.ts';
 import type { Database } from '../shared/database.types.ts';
 import type { SyllabusStatus } from '../shared/models.types.ts';
-import { hashPassword } from '../shared/password.utils.ts';
 import type {
   CommentRecord,
   NotificationRecord,
