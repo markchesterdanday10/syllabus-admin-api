@@ -1,7 +1,7 @@
-import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useDatabase } from '../testing/database.ts';
-import { seedDatabase } from '../testing/seed.ts';
+import { useDatabase } from '../testing/database.utils.ts';
+import { newUser } from '../testing/records.utils.ts';
+import { seedDatabase } from '../testing/seed.utils.ts';
 import { usersRepository } from '../users/users.repository.ts';
 import type { UserRecord } from './records.types.ts';
 import type { UsersRepository } from './users.types.ts';
@@ -15,23 +15,12 @@ beforeEach(async () => {
   users = usersRepository(database());
 });
 
-const newUser = (values: Partial<UserRecord>): UserRecord => ({
-  _id: randomUUID(),
-  employeeId: randomUUID(),
-  name: 'Rowan Ellery',
-  email: `${randomUUID()}@example.com`,
-  department: 'wmad',
-  role: 'faculty',
-  passwordHash: 'not a real hash',
-  createdAt: new Date(),
-  ...values,
-});
-const add = (values: Partial<UserRecord>) => {
-  const user = newUser(values);
-  return saveUniqueUser(users, user, () => users.insert(user));
-};
-
 describe('saveUniqueUser', () => {
+  const add = (values: Partial<UserRecord>) => {
+    const user = newUser(values);
+    return saveUniqueUser(users, user, () => users.insert(user));
+  };
+
   it('names every value that is taken', async () => {
     await expect(add({ email: 'admin@example.com', employeeId: 'EMP-0002' })).rejects.toMatchObject(
       {
