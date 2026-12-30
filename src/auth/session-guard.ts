@@ -1,16 +1,25 @@
 import type { CookieOptions, NextFunction, Request, RequestHandler, Response } from 'express';
+import { forbidden, unauthenticated } from '../http/errors.ts';
 import type { CurrentSession, Sessions } from '../shared/auth.types.ts';
-import { forbidden, unauthenticated } from '../shared/errors.utils.ts';
 import type { Role } from '../shared/models.types.ts';
-import { currentUser } from '../shared/session.utils.ts';
-import type { UsersRepository } from '../shared/users.types.ts';
-import { readCookie } from './cookies.utils.ts';
-import { isSameToken, xsrfTokenFor } from './tokens.utils.ts';
+import type { StoredUser, UsersRepository } from '../shared/users.types.ts';
+import { isSameToken, xsrfTokenFor } from './tokens.ts';
 
 /** Both names are part of the contract. Angular looks for the second one by default. */
 const SESSION_COOKIE = 'sid';
 const XSRF_COOKIE = 'XSRF-TOKEN';
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+
+/** Only for routes behind `requireSession`. */
+export function currentSession(res: Response): CurrentSession {
+  const { session } = res.locals as { session?: CurrentSession };
+  if (!session) {
+    throw new Error('This route is not behind requireSession.');
+  }
+  return session;
+}
+
+export const currentUser = (res: Response): StoredUser => currentSession(res).user;
 
 /** Comes before a route's other checks, so other roles do not learn which records exist. */
 export function requireRole(...allowed: Role[]) {
@@ -73,4 +82,13 @@ export function sessionGuard(sessions: Sessions, users: UsersRepository, product
       res.clearCookie(XSRF_COOKIE, base);
     },
   };
+}
+
+function readCookie(req: Request, name: string): string | undefined {
+  const prefix = `${name}=`;
+  return req.headers.cookie
+    ?.split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(prefix))
+    ?.slice(prefix.length);
 }

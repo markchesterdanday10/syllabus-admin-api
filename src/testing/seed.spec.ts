@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCorrectPassword } from '../shared/password.utils.ts';
+import { isCorrectPassword } from '../auth/password.ts';
 import { useDatabase } from './database.ts';
 import { SEED_IDS, SEED_PASSWORD, seedDatabase } from './seed.ts';
 

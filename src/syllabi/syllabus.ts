@@ -1,4 +1,4 @@
-import type { JoinedSyllabus, Syllabus } from './syllabi.types.ts';
+import type { JoinedSyllabus, Syllabus } from '../shared/syllabi.types.ts';
 
 export function toSyllabus(record: JoinedSyllabus): Syllabus {
   const { _id, title, description, status, author, subject, schoolYear, file, version } = record;

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { validationFailed } from './errors.utils.ts';
+import { validationFailed } from './errors.ts';
 
 /** Reads the body as `schema` describes, or throws a 422 with one message per wrong field. */
 export function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {

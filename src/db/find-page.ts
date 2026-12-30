@@ -1,23 +1,6 @@
-import { type Collection, type Document, MongoServerError } from 'mongodb';
-import type { FoundPage, PageSource } from './database.types.ts';
-import type { ListQuery } from './list-query.types.ts';
-
-/** Whether a unique index refused the record. */
-export function isDuplicate(error: unknown): boolean {
-  return error instanceof MongoServerError && error.code === 11000;
-}
-
-/**
- * Runs `save`, or throws what `refusal` returns when a unique index refuses the record. Checking
- * first would not be enough, because two requests can pass a check at the same moment.
- */
-export async function saveUnique<T>(save: () => Promise<T>, refusal: () => Error): Promise<T> {
-  try {
-    return await save();
-  } catch (error) {
-    throw isDuplicate(error) ? refusal() : error;
-  }
-}
+import type { Collection, Document } from 'mongodb';
+import type { FoundPage, PageSource } from '../shared/database.types.ts';
+import type { ListQuery } from '../shared/list-query.types.ts';
 
 /** Orders text like a person would: "de la Cruz" and "Peña" are not put after "Z". */
 const COLLATION = { locale: 'en', strength: 1 };
@@ -57,13 +40,4 @@ function containing(text: string) {
   const pattern = text.replaceAll(/[\\^$.*+?()[\]{}|]/g, '\\$&');
   // The database refuses this character unless it is written as a code.
   return { $regex: pattern.replaceAll('\0', '\\x00'), $options: 'i' };
-}
-
-/** A step for `prepare` that adds the records whose ID is in `field`, as a list named `as`. */
-export function lookUp(
-  { collectionName }: Pick<Collection, 'collectionName'>,
-  field: string,
-  as: string,
-): Document {
-  return { $lookup: { from: collectionName, localField: field, foreignField: '_id', as } };
 }

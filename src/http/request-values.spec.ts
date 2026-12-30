@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { ApiError } from './errors.utils.ts';
+import { ApiError } from './errors.ts';
 import {
   calendarDate,
   email,
@@ -10,7 +10,7 @@ import {
   parseChanges,
   secret,
   text,
-} from './request-values.utils.ts';
+} from './request-values.ts';
 
 const person = z.object({
   name: text(10),

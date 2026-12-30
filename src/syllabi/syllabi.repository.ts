@@ -1,29 +1,13 @@
-import type { Document } from 'mongodb';
-import type { Database } from '../shared/database.types.ts';
-import { findPage, lookUp } from '../shared/database.utils.ts';
+import type { Collection, Document } from 'mongodb';
+import { findPage } from '../db/find-page.ts';
+import type { Collections, Database } from '../shared/database.types.ts';
 import type { SyllabusRecord } from '../shared/records.types.ts';
 import type { JoinedSyllabus } from '../shared/syllabi.types.ts';
 import type { SyllabusListQuery } from './syllabi.types.ts';
 
 export function syllabiRepository({ collections }: Database) {
-  const { syllabi, users, formerUsers, subjects, schoolYears } = collections;
-
-  // Read together with each syllabus, so a new name shows everywhere. The database does this for
-  // thousands of syllabi in a few hundredths of a second.
-  const references: Document[] = [
-    lookUp(users, 'authorId', 'author'),
-    lookUp(formerUsers, 'authorId', 'formerAuthor'),
-    lookUp(subjects, 'subjectId', 'subject'),
-    lookUp(schoolYears, 'schoolYearId', 'schoolYear'),
-    {
-      $set: {
-        author: { $first: { $concatArrays: ['$author', '$formerAuthor'] } },
-        subject: { $first: '$subject' },
-        schoolYear: { $first: '$schoolYear' },
-      },
-    },
-    { $unset: ['formerAuthor', 'author.passwordHash'] },
-  ];
+  const { syllabi } = collections;
+  const join = joinReferences(collections);
 
   return {
     /** The syllabi of one author. */
@@ -35,9 +19,33 @@ export function syllabiRepository({ collections }: Database) {
         {
           filter: { authorId, status, subjectId, schoolYearId },
           searchIn: ['title', 'author.name', 'subject.courseCode'],
-          prepare: references,
+          prepare: join,
         },
       );
     },
   };
+}
+
+/**
+ * Reads the author, subject and school year of each syllabus, so a new name shows everywhere. The
+ * database does this for thousands of syllabi in a few hundredths of a second.
+ */
+function joinReferences({ users, formerUsers, subjects, schoolYears }: Collections): Document[] {
+  const find = (from: Pick<Collection, 'collectionName'>, localField: string, as: string) => ({
+    $lookup: { from: from.collectionName, localField, foreignField: '_id', as },
+  });
+  return [
+    find(users, 'authorId', 'author'),
+    find(formerUsers, 'authorId', 'formerAuthor'),
+    find(subjects, 'subjectId', 'subject'),
+    find(schoolYears, 'schoolYearId', 'schoolYear'),
+    {
+      $set: {
+        author: { $first: { $concatArrays: ['$author', '$formerAuthor'] } },
+        subject: { $first: '$subject' },
+        schoolYear: { $first: '$schoolYear' },
+      },
+    },
+    { $unset: ['formerAuthor', 'author.passwordHash'] },
+  ];
 }

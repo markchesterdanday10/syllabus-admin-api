@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from './errors.utils.ts';
-import { listQuery, parseListQuery, toPage } from './list-query.utils.ts';
-import { oneOf, text } from './request-values.utils.ts';
+import { ApiError } from './errors.ts';
+import { listQuery, parseListQuery, toPage } from './list-query.ts';
+import { oneOf, text } from './request-values.ts';
 
 const people = listQuery({
   sorts: ['name', 'createdAt'],

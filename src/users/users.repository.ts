@@ -1,6 +1,6 @@
 import type { ClientSession } from 'mongodb';
+import { findPage } from '../db/find-page.ts';
 import type { Database } from '../shared/database.types.ts';
-import { findPage } from '../shared/database.utils.ts';
 import type { Department } from '../shared/models.types.ts';
 import type { UserRecord } from '../shared/records.types.ts';
 import type { StoredUser, UniqueValues } from '../shared/users.types.ts';

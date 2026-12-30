@@ -65,13 +65,12 @@ hosting platform.
 
 ## Layout
 
-- `src/main.ts`, `src/server.ts`: connect to the database and start the server
+- `src/main.ts`: starts the server
 - `src/app.ts`: what every request goes through
 - `src/api.ts`: all routes under `/api`
 - `src/config.ts`: reads and checks the settings
-- `src/shared/`: types and utility functions that several folders use
-- `src/db/`: connection, locks and indexes
-- `src/http/`: what happens to every request, such as error answers and the request log
+- `src/db/`: connection, stored records and indexes
+- `src/http/`: errors, request bodies, list queries and the request log
 - `src/auth/`: login, signup, sessions and password reset
 - `src/account/`: what people can do with their own account
 - `src/users/`: stored accounts, and what administrators and area chairs can do with them

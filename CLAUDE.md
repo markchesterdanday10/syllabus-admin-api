@@ -54,7 +54,7 @@ Put each fact in the section it belongs to, and add a new section only when none
 ## API
 
 - `docs/openapi.yaml` is the contract. Follow it exactly, including the order of checks: 401, 404, 403, 422, 409
-- Answer errors by throwing the helpers in `src/shared/errors.utils.ts`
+- Answer errors by throwing the helpers in `src/http/errors.ts`
 - Build every response from named fields. Never send a stored record as it is
 - Check all input before using it, and pass only checked strings and numbers to a query
 

@@ -1,6 +1,6 @@
 import type { SessionRecord } from '../shared/records.types.ts';
 import type { SessionsRepository } from './auth.types.ts';
-import { hashToken, newToken } from './tokens.utils.ts';
+import { hashToken, newToken } from './tokens.ts';
 
 const MINUTE = 60_000;
 /** Without a request, for people who walk away from a shared computer. */

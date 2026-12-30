@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { hashPassword, isCorrectPassword } from './password.utils.ts';
+import { hashPassword, isCorrectPassword } from './password.ts';
 
 it('recognizes only the password that was hashed', async () => {
   const passwordHash = await hashPassword('correct-horse-battery');

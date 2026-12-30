@@ -1,7 +1,8 @@
+import { once } from 'node:events';
 import { mkdir } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
-import { requireFreePort } from './local-db.utils.ts';
 
 /**
  * Runs MongoDB for development until it is stopped with Ctrl+C. The first run downloads it. The
@@ -10,7 +11,7 @@ import { requireFreePort } from './local-db.utils.ts';
 const PORT = 27017;
 const dbPath = resolve('.data/db');
 
-await requireFreePort(PORT);
+await requireFreePort();
 await mkdir(dbPath, { recursive: true });
 console.log('Starting the database. The first time, this also downloads MongoDB.');
 const server = await MongoMemoryReplSet.create({
@@ -27,4 +28,17 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
       console.log('The database has stopped. Its data is kept.');
     });
   });
+}
+
+/** Otherwise the package would quietly choose another port, and the API would not find it. */
+async function requireFreePort(): Promise<void> {
+  const probe = createServer().listen(PORT, '127.0.0.1');
+  try {
+    await once(probe, 'listening');
+  } catch {
+    console.error(`Port ${PORT} is in use. Is the database already running?`);
+    process.exit(1);
+  }
+  probe.close();
+  await once(probe, 'close');
 }
