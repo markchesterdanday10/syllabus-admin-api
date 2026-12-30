@@ -23,7 +23,7 @@ export function errorHandler(logger: Logger): ErrorRequestHandler {
       next(error);
       return;
     }
-    const { status, body } = answer as ApiError;
-    res.status(status).json(body);
+    const { status, body, headers } = answer as ApiError;
+    res.status(status).set(headers).json(body);
   };
 }
