@@ -13,5 +13,13 @@ export function subjectsRepository({ collections }: Database) {
       findPage(subjects, query, { filter: {}, searchIn: ['courseCode', 'title'] }),
 
     find: (id: string): Promise<SubjectRecord | null> => subjects.findOne({ _id: id }),
+
+    async insert(subject: SubjectRecord): Promise<void> {
+      await subjects.insertOne(subject);
+    },
+
+    /** Returns the changed subject, or null if it no longer exists. */
+    update: (id: string, changes: Partial<SubjectRecord>): Promise<SubjectRecord | null> =>
+      subjects.findOneAndUpdate({ _id: id }, { $set: changes }, { returnDocument: 'after' }),
   };
 }
