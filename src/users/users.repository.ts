@@ -1,4 +1,3 @@
-import type { ClientSession } from 'mongodb';
 import type { Database } from '../db/database.ts';
 import { findPage } from '../db/find-page.ts';
 import type { UserRecord } from '../db/records.ts';
@@ -8,9 +7,6 @@ import type { StoredUser } from './user.ts';
 
 /** What no two accounts may share. */
 export type UniqueValues = Partial<Pick<UserRecord, 'email' | 'employeeId'>>;
-
-/** What administrators can change about anyone. */
-export type UserChanges = Partial<Pick<UserRecord, 'employeeId' | 'name' | 'department' | 'role'>>;
 
 export interface UserListQuery extends ListQuery {
   department?: Department | undefined;
@@ -23,15 +19,6 @@ export type UsersRepository = ReturnType<typeof usersRepository>;
 
 export function usersRepository({ collections, transaction, lock }: Database) {
   const { users, formerUsers, notifications, sessions, passwordResets } = collections;
-
-  /** Only reliable while the transaction holds the lock on administrators. */
-  async function isLastAdministrator(id: string, session: ClientSession): Promise<boolean> {
-    const administrators = await users
-      .find({ role: 'administrator' }, { session, projection: { _id: 1 } })
-      .limit(2)
-      .toArray();
-    return administrators.length === 1 && administrators[0]?._id === id;
-  }
 
   return {
     find: (id: string): Promise<StoredUser | null> => users.findOne({ _id: id }, WITHOUT_HASH),
@@ -73,31 +60,13 @@ export function usersRepository({ collections, transaction, lock }: Database) {
       await users.insertOne(user);
     },
 
-    /** Returns the changed account, or null if it no longer exists. Not for taking a role away. */
+    /** Returns the changed account, or null if it no longer exists. */
     update: (id: string, changes: Partial<Omit<UserRecord, '_id'>>): Promise<StoredUser | null> =>
       users.findOneAndUpdate(
         { _id: id },
         { $set: changes },
         { ...WITHOUT_HASH, returnDocument: 'after' },
       ),
-
-    /** Like `update`, but the last administrator cannot get another role. */
-    updateWithRole: (
-      id: string,
-      changes: UserChanges,
-    ): Promise<StoredUser | null | 'last-administrator'> =>
-      transaction(async (session) => {
-        await lock('administrators', session);
-        const { role = 'administrator' } = changes;
-        if (role !== 'administrator' && (await isLastAdministrator(id, session))) {
-          return 'last-administrator';
-        }
-        return users.findOneAndUpdate(
-          { _id: id },
-          { $set: changes },
-          { ...WITHOUT_HASH, returnDocument: 'after', session },
-        );
-      }),
 
     /**
      * Deletes the account with everything private in it. Its name stays, because syllabi and
@@ -111,10 +80,13 @@ export function usersRepository({ collections, transaction, lock }: Database) {
         if (!user) {
           return 'removed';
         }
-        if (await isLastAdministrator(id, session)) {
+        const { name, department, role } = user;
+        if (
+          role === 'administrator' &&
+          (await users.countDocuments({ role: 'administrator' }, { session })) === 1
+        ) {
           return 'last-administrator';
         }
-        const { name, department } = user;
         await formerUsers.insertOne({ _id: id, name, department }, { session });
         await notifications.deleteMany({ userId: id }, { session });
         await sessions.deleteMany({ userId: id }, { session });
