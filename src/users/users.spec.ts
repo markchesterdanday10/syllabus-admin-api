@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Page } from '../http/list-query.ts';
 import { expectError, type ApiClient } from '../testing/api-client.ts';
 import { useApi } from '../testing/api.ts';
+import type { Syllabus } from '../syllabi/syllabus.ts';
 import type { User } from './user.ts';
 
 const api = useApi();
@@ -16,6 +17,7 @@ describe('who may use these addresses', () => {
     ['GET', '/users?sort=nope'],
     ['GET', '/users/nope'],
     ['GET', '/users/user-01'],
+    ['GET', '/users/nope/syllabi?page=0'],
     ['PATCH', '/users/nope'],
     ['PATCH', '/users/user-01'],
   ] as const;
@@ -102,6 +104,58 @@ describe('opening a user', () => {
     await expectError(client.send('GET', '/users/user-03'), 403, 'forbidden');
     await users.updateOne({ _id: 'user-02' }, { $set: { role: 'faculty' } });
     await expectError(client.send('GET', '/users/user-09'), 403, 'forbidden');
+  });
+});
+
+describe("a user's syllabi", () => {
+  const syllabiOf = async (client: ApiClient, id: string, query = '') =>
+    (await client.send<Page<Syllabus>>('GET', `/users/${id}/syllabi${query}`)).body;
+
+  it('come with their author, subject and school year, last changed first', async () => {
+    const { items, total } = await syllabiOf(await api.logIn('admin'), 'user-03');
+    expect(total).toBe(11);
+    expect(items).toHaveLength(10);
+    const changed = items.map(({ updatedAt }) => updatedAt);
+    expect(changed).toEqual([...changed].sort().reverse());
+    expect(items.find(({ id }) => id === 'syllabus-17')).toEqual({
+      id: 'syllabus-17',
+      title: 'Web Fundamentals: Day section',
+      description: 'Weekly topics, activities and grading for Web Fundamentals, SY 2026-2027.',
+      status: 'approved',
+      author: { id: 'user-03', name: 'Sam Torres', department: 'wmad' },
+      subject: { id: 'subject-01', courseCode: 'WMAD-101', title: 'Web Fundamentals' },
+      schoolYear: { id: 'school-year-03', title: 'SY 2026-2027' },
+      file: { name: 'web-fundamentals-2026.pdf', mimeType: 'application/pdf', sizeBytes: 201728 },
+      version: 2,
+      createdAt: '2026-06-18T09:00:00.000Z',
+      updatedAt: '2026-07-13T14:00:00.000Z',
+    });
+  });
+
+  it('can be filtered, sorted and searched, but not switched to another author', async () => {
+    const client = await api.logIn('admin');
+    const total = async (query: string) => (await syllabiOf(client, 'user-03', query)).total;
+    expect(await total('?authorId=user-07')).toBe(11);
+    expect(await total('?status=needs-revisions')).toBe(2);
+    expect(await total('?subjectId=subject-01')).toBe(4);
+    expect(await total('?schoolYearId=school-year-03&subjectId=subject-01')).toBe(2);
+    expect(await total('?subjectId=nope')).toBe(0);
+    expect(await total('?search=evening')).toBe(5);
+    expect(await total('?search=WMAD-101')).toBe(4);
+    expect(await total('?search=torres')).toBe(11);
+    // The author is the same everywhere, so the ID decides.
+    const { items } = await syllabiOf(client, 'user-03', '?sort=author&pageSize=2');
+    expect(items.map(({ id }) => id)).toEqual(['syllabus-01', 'syllabus-05']);
+  });
+
+  it('are open to an area chair only for people of their own department', async () => {
+    const client = await api.logIn('chair');
+    expect((await syllabiOf(client, 'user-03')).total).toBe(11);
+    const other = client.send('GET', '/users/user-09/syllabi?page=0');
+    await expectError(other, 403, 'forbidden');
+    await expectError(client.send('GET', '/users/nope/syllabi?page=0'), 404, 'not-found');
+    const wrong = client.send('GET', '/users/user-03/syllabi?sort=nope&status=done');
+    await expectError(wrong, 422, 'validation-failed', ['sort', 'status']);
   });
 });
 
