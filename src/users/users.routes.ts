@@ -4,9 +4,6 @@ import { currentUser, requireRole } from '../auth/session-guard.ts';
 import { listQuery, parseListQuery, toPage } from '../http/list-query.ts';
 import { oneOf, parseChanges } from '../http/request-values.ts';
 import { DEPARTMENTS, ROLES } from '../models.ts';
-import type { SyllabusService } from '../syllabi/syllabi.service.ts';
-import { syllabusList } from '../syllabi/syllabus-list.ts';
-import { toSyllabus } from '../syllabi/syllabus.ts';
 import { profileFields } from './user-fields.ts';
 import { toUser } from './user.ts';
 import type { UserService } from './users.service.ts';
@@ -19,7 +16,7 @@ const userList = listQuery({
 
 const userBody = z.object({ ...profileFields, role: oneOf(ROLES) });
 
-export function userRoutes(users: UserService, syllabi: SyllabusService): Router {
+export function userRoutes(users: UserService): Router {
   const router = Router();
   const readers = requireRole('administrator', 'area-chair');
 
@@ -30,12 +27,6 @@ export function userRoutes(users: UserService, syllabi: SyllabusService): Router
 
   router.get('/:id', readers, async (req, res) => {
     res.json(toUser(await users.get(currentUser(res), req.params.id)));
-  });
-
-  router.get('/:id/syllabi', readers, async (req, res) => {
-    const { _id: authorId } = await users.get(currentUser(res), req.params.id);
-    const query = parseListQuery(syllabusList, req.query);
-    res.json(toPage(query, await syllabi.pageOf(authorId, query), toSyllabus));
   });
 
   router.patch('/:id', requireRole('administrator'), async (req, res) => {
