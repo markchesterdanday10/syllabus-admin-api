@@ -18,5 +18,13 @@ export function schoolYearsRepository({ collections }: Database) {
       findPage(schoolYears, query, { filter: { status }, searchIn: ['title'] }),
 
     find: (id: string): Promise<SchoolYearRecord | null> => schoolYears.findOne({ _id: id }),
+
+    async insert(schoolYear: SchoolYearRecord): Promise<void> {
+      await schoolYears.insertOne(schoolYear);
+    },
+
+    /** Returns the changed school year, or null if it no longer exists. */
+    update: (id: string, changes: Partial<SchoolYearRecord>): Promise<SchoolYearRecord | null> =>
+      schoolYears.findOneAndUpdate({ _id: id }, { $set: changes }, { returnDocument: 'after' }),
   };
 }

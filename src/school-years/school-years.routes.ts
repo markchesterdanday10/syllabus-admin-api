@@ -1,6 +1,8 @@
 import { Router } from 'express';
+import { z } from 'zod';
+import { requireRole } from '../auth/session-guard.ts';
 import { listQuery, parseListQuery, toPage } from '../http/list-query.ts';
-import { oneOf } from '../http/request-values.ts';
+import { calendarDate, oneOf, parseBody } from '../http/request-values.ts';
 import { SCHOOL_YEAR_STATUSES } from '../models.ts';
 import { toSchoolYear } from './school-year.ts';
 import type { SchoolYearService } from './school-years.service.ts';
@@ -11,8 +13,15 @@ const schoolYearList = listQuery({
   filters: { status: oneOf(SCHOOL_YEAR_STATUSES) },
 });
 
+const schoolYearBody = z.object({
+  startDate: calendarDate,
+  endDate: calendarDate,
+  status: oneOf(SCHOOL_YEAR_STATUSES),
+});
+
 export function schoolYearRoutes(schoolYears: SchoolYearService): Router {
   const router = Router();
+  const administrator = requireRole('administrator');
 
   router.get('/', async (req, res) => {
     const query = parseListQuery(schoolYearList, req.query);
@@ -21,6 +30,17 @@ export function schoolYearRoutes(schoolYears: SchoolYearService): Router {
 
   router.get('/:id', async (req, res) => {
     res.json(toSchoolYear(await schoolYears.get(req.params.id)));
+  });
+
+  router.post('/', administrator, async (req, res) => {
+    const schoolYear = await schoolYears.create(parseBody(schoolYearBody, req.body));
+    res.status(201).json(toSchoolYear(schoolYear));
+  });
+
+  router.put('/:id', administrator, async (req, res) => {
+    const { _id } = await schoolYears.get(req.params.id);
+    const values = parseBody(schoolYearBody, req.body);
+    res.json(toSchoolYear(await schoolYears.replace(_id, values)));
   });
 
   return router;
