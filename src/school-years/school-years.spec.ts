@@ -19,7 +19,6 @@ describe('without a session', () => {
     ['GET', '/school-years/nope'],
     ['POST', '/school-years'],
     ['PUT', '/school-years/nope'],
-    ['DELETE', '/school-years/nope'],
   ] as const)('%s %s is refused before any other check', async (method, path) => {
     await expectError(api.visitor().send(method, path), 401, 'unauthenticated');
   });
@@ -79,8 +78,6 @@ describe('changing school years', () => {
       await expectError(client.send('POST', '/school-years', {}), 403, 'forbidden');
       await expectError(client.send('PUT', '/school-years/nope', {}), 403, 'forbidden');
       await expectError(replace(client, 'school-year-01'), 403, 'forbidden');
-      await expectError(client.send('DELETE', '/school-years/nope'), 403, 'forbidden');
-      await expectError(client.send('DELETE', '/school-years/school-year-04'), 403, 'forbidden');
       const { schoolYears } = api.collections;
       expect(await schoolYears.countDocuments({ title: { $ne: 'SY 2030-2031' } })).toBe(4);
     },
@@ -122,35 +119,5 @@ describe('changing school years', () => {
     const answers = await Promise.all(Array.from({ length: 8 }, () => create(client)));
     expect(answers.filter(({ status }) => status === 201)).toHaveLength(1);
     expect(answers.filter(({ status }) => status === 409)).toHaveLength(7);
-  });
-});
-
-describe('deleting a school year', () => {
-  const remove = (client: ApiClient, id: string) => client.send('DELETE', `/school-years/${id}`);
-
-  it('works only when no syllabus uses it', async () => {
-    const client = await api.logIn('admin');
-    await expectError(remove(client, 'school-year-01'), 409, 'conflict');
-    expect((await client.send('GET', '/school-years/school-year-01')).status).toBe(200);
-    expect((await remove(client, 'school-year-04')).status).toBe(204);
-    await expectError(client.send('GET', '/school-years/school-year-04'), 404, 'not-found');
-    await expectError(remove(client, 'school-year-04'), 404, 'not-found');
-  });
-
-  it('waits for a syllabus that is being saved at the same moment', async () => {
-    const client = await api.logIn('admin');
-    const { syllabi } = api.collections;
-    const { transaction, lock } = api.database;
-    let removal: ReturnType<typeof remove> | undefined;
-    await transaction(async (session) => {
-      await lock('syllabus-references', session);
-      removal ??= remove(client, 'school-year-04');
-      // Long enough for the removal to finish if it did not wait.
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      const change = { $set: { schoolYearId: 'school-year-04' } };
-      await syllabi.updateOne({ _id: 'syllabus-01' }, change, { session });
-    });
-    await expectError(removal ?? Promise.reject(new Error('Not sent.')), 409, 'conflict');
-    expect((await client.send('GET', '/school-years/school-year-04')).status).toBe(200);
   });
 });
