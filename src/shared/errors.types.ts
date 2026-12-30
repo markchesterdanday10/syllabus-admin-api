@@ -1,4 +1,4 @@
-import type { API_ERROR_CODES } from '../http/errors.ts';
+import type { API_ERROR_CODES } from './errors.utils.ts';
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import type { Logger } from 'pino';
-import { ApiError, internalError, notFound } from './errors.ts';
+import { ApiError, internalError, notFound } from '../shared/errors.utils.ts';
 
 export const unknownRoute: RequestHandler = () => {
   throw notFound('Page');

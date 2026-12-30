@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from '../shared/errors.types.ts';
+import type { ApiErrorBody } from './errors.types.ts';
 
 /** `contract.spec.ts` checks that these match the contract. */
 export const API_ERROR_CODES = [

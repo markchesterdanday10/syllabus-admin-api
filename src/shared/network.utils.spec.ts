@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { networkOf } from './network.ts';
+import { networkOf } from './network.utils.ts';
 
 it.each([
   ['203.0.113.7', '203.0.113.7'],

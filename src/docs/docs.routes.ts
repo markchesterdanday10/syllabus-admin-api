@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import express, { Router } from 'express';
-import { readDocument } from './document.ts';
+import { readDocument } from './docs.utils.ts';
 
 const PAGE = fileURLToPath(new URL('.', import.meta.resolve('swagger-ui-dist/index.html')));
 const INITIALIZER = fileURLToPath(new URL('../../docs/swagger-initializer.js', import.meta.url));

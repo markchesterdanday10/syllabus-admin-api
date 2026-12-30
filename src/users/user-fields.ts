@@ -1,5 +1,5 @@
-import { oneOf, text } from '../http/request-values.ts';
 import { DEPARTMENTS } from '../models.ts';
+import { oneOf, text } from '../shared/request-values.utils.ts';
 
 /** What people may fill in about themselves, in signup and on the account page. */
 export const profileFields = {
