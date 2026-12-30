@@ -9,7 +9,9 @@ const WITHOUT_HASH = { projection: { passwordHash: 0 } } as const;
 
 export type UsersRepository = ReturnType<typeof usersRepository>;
 
-export function usersRepository({ collections: { users } }: Database) {
+export function usersRepository({ collections, transaction }: Database) {
+  const { users, formerUsers, notifications, sessions, passwordResets, locks } = collections;
+
   return {
     find: (id: string): Promise<StoredUser | null> => users.findOne({ _id: id }, WITHOUT_HASH),
 
@@ -47,5 +49,32 @@ export function usersRepository({ collections: { users } }: Database) {
         { $set: changes },
         { ...WITHOUT_HASH, returnDocument: 'after' },
       ),
+
+    /**
+     * Deletes the account with everything private in it. Its name stays, because syllabi and
+     * comments show it. The last administrator is kept.
+     */
+    remove: (id: string): Promise<'removed' | 'last-administrator'> =>
+      transaction(async (session) => {
+        // Without this, two administrators could leave at the same moment, each seeing the other.
+        await locks.updateOne({ _id: 'administrators' }, { $inc: { uses: 1 } }, { session });
+        const user = await users.findOne({ _id: id }, { session });
+        if (!user) {
+          return 'removed';
+        }
+        const { name, department, role } = user;
+        if (
+          role === 'administrator' &&
+          (await users.countDocuments({ role: 'administrator' }, { session })) === 1
+        ) {
+          return 'last-administrator';
+        }
+        await formerUsers.insertOne({ _id: id, name, department }, { session });
+        await notifications.deleteMany({ userId: id }, { session });
+        await sessions.deleteMany({ userId: id }, { session });
+        await passwordResets.deleteMany({ userId: id }, { session });
+        await users.deleteOne({ _id: id }, { session });
+        return 'removed';
+      }),
   };
 }

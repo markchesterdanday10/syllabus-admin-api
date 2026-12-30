@@ -128,3 +128,9 @@ export interface PasswordResetRecord {
   userId: string;
   expiresAt: Date;
 }
+
+/** Changed by transactions that must not run at the same time, so that one of them waits. */
+export interface LockRecord {
+  _id: 'administrators';
+  uses: number;
+}
