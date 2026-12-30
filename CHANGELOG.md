@@ -3,6 +3,17 @@
 Every merge into `master`, newest first. The release workflow writes this file, and `RELEASE.md`
 explains how. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.1](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.1.0...v0.1.1) - 2026-12-30
+
+**Merged [#8](https://github.com/markchesterdanday10/syllabus-admin-api/pull/8):** ci: record every merge into master in the changelog\
+Branch `ci/changelog` · Commit [`edfb404`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/edfb40441f1fc061cce76ef9014ee440f6de0422) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+### Changed
+
+- add a script that describes a version for the changelog ([`faca77a`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/faca77a744b070fbc1112fed47d44af0b081500b))
+- add a changelog of the versions so far ([`7d0630a`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/7d0630a386fe70511cc3cc26e9e59e83f38e2314))
+- record every merge into master in the changelog ([`edfb404`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/edfb40441f1fc061cce76ef9014ee440f6de0422))
+
 ## [0.1.0](https://github.com/markchesterdanday10/syllabus-admin-api/releases/tag/v0.1.0) - 2026-12-30
 
 **Merged [#1](https://github.com/markchesterdanday10/syllabus-admin-api/pull/1):** feat: build the foundation of the API\
