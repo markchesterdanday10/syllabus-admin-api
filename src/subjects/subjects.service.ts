@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { saveUnique } from '../db/errors.ts';
+import { isDuplicate } from '../db/errors.ts';
 import type { SubjectRecord } from '../db/records.ts';
 import { conflict, notFound } from '../http/errors.ts';
 import type { ListQuery } from '../http/list-query.ts';
@@ -17,13 +17,13 @@ export function subjectService(subjects: SubjectsRepository) {
     async create(values: SubjectValues): Promise<SubjectRecord> {
       const now = new Date();
       const subject = { _id: randomUUID(), ...values, createdAt: now, updatedAt: now };
-      await saveUnique(() => subjects.insert(subject), courseCodeInUse);
+      await saveUniqueCourseCode(() => subjects.insert(subject));
       return subject;
     },
 
     async replace(id: string, values: SubjectValues): Promise<SubjectRecord> {
       const changes = { ...values, updatedAt: new Date() };
-      return existing(await saveUnique(() => subjects.update(id, changes), courseCodeInUse));
+      return existing(await saveUniqueCourseCode(() => subjects.update(id, changes)));
     },
 
     async remove(id: string): Promise<void> {
@@ -38,9 +38,17 @@ export function subjectService(subjects: SubjectsRepository) {
   };
 }
 
-function courseCodeInUse() {
-  const message = 'This course code is already in use.';
-  return conflict(message, { courseCode: message });
+/** The unique index decides, so two requests cannot take the same code at the same moment. */
+async function saveUniqueCourseCode<T>(save: () => Promise<T>): Promise<T> {
+  try {
+    return await save();
+  } catch (error) {
+    if (isDuplicate(error)) {
+      const message = 'This course code is already in use.';
+      throw conflict(message, { courseCode: message });
+    }
+    throw error;
+  }
 }
 
 function existing(subject: SubjectRecord | null): SubjectRecord {
