@@ -1,5 +1,6 @@
 import { MongoClient, type Collection } from 'mongodb';
 import type {
+  AttemptRecord,
   CommentRecord,
   FormerUserRecord,
   NotificationRecord,
@@ -19,6 +20,7 @@ export interface Collections {
   syllabusVersions: Collection<SyllabusVersionRecord>;
   comments: Collection<CommentRecord>;
   notifications: Collection<NotificationRecord>;
+  attempts: Collection<AttemptRecord>;
 }
 
 export interface Database {
@@ -45,6 +47,7 @@ export async function connectDatabase(uri: string): Promise<Database> {
     syllabusVersions: db.collection('syllabusVersions'),
     comments: db.collection('comments'),
     notifications: db.collection('notifications'),
+    attempts: db.collection('attempts'),
   };
   try {
     await client.connect();
@@ -64,6 +67,8 @@ export async function connectDatabase(uri: string): Promise<Database> {
 
 /** Does nothing for indexes that exist. The unique ones are what prevents duplicates. */
 async function createIndexes(collections: Collections): Promise<void> {
+  // The database deletes these records itself, at most a minute or so after they expire.
+  const expire = { key: { expiresAt: 1 }, expireAfterSeconds: 0 } as const;
   await Promise.all([
     collections.users.createIndexes([
       { key: { email: 1 }, unique: true },
@@ -88,5 +93,6 @@ async function createIndexes(collections: Collections): Promise<void> {
       { key: { userId: 1, createdAt: -1 } },
       { key: { syllabusId: 1 } },
     ]),
+    collections.attempts.createIndexes([expire]),
   ]);
 }
