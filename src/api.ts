@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import type { Logger } from 'pino';
+import { accountRoutes } from './account/account.routes.ts';
+import { accountService } from './account/account.service.ts';
 import { publicAuthRoutes, sessionRoutes } from './auth/auth.routes.ts';
 import { authService } from './auth/auth.service.ts';
 import { passwordResetRoutes } from './auth/password-reset.routes.ts';
@@ -38,5 +40,6 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   // Everything below needs a signed-in user, so a new route is protected unless it is moved up.
   api.use(guard.requireSession);
   api.use('/auth', sessionRoutes(guard));
+  api.use('/account', accountRoutes(accountService({ users, resets, sessions, limiter }), guard));
   return api;
 }

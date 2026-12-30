@@ -1,8 +1,9 @@
-import { MongoClient, type Collection } from 'mongodb';
+import { MongoClient, type ClientSession, type Collection } from 'mongodb';
 import type {
   AttemptRecord,
   CommentRecord,
   FormerUserRecord,
+  LockRecord,
   NotificationRecord,
   PasswordResetRecord,
   SchoolYearRecord,
@@ -25,10 +26,16 @@ export interface Collections {
   sessions: Collection<SessionRecord>;
   passwordResets: Collection<PasswordResetRecord>;
   attempts: Collection<AttemptRecord>;
+  locks: Collection<LockRecord>;
 }
 
 export interface Database {
   collections: Collections;
+  /**
+   * Saves everything that `work` does, or nothing if it throws. Pass `session` to every call in it,
+   * one at a time. It runs again after a conflict with another transaction.
+   */
+  transaction: <T>(work: (session: ClientSession) => Promise<T>) => Promise<T>;
   /** Fails when the database cannot answer. */
   ping: () => Promise<void>;
   close: () => Promise<void>;
@@ -54,16 +61,23 @@ export async function connectDatabase(uri: string): Promise<Database> {
     sessions: db.collection('sessions'),
     passwordResets: db.collection('passwordResets'),
     attempts: db.collection('attempts'),
+    locks: db.collection('locks'),
   };
   try {
     await client.connect();
     await createIndexes(collections);
+    await collections.locks.updateOne(
+      { _id: 'administrators' },
+      { $setOnInsert: { uses: 0 } },
+      { upsert: true },
+    );
   } catch (error) {
     await client.close();
     throw error;
   }
   return {
     collections,
+    transaction: (work) => client.withSession((session) => session.withTransaction(work)),
     ping: async () => {
       await db.command({ ping: 1 });
     },
