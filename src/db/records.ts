@@ -129,11 +129,8 @@ export interface PasswordResetRecord {
   expiresAt: Date;
 }
 
-/**
- * What a transaction can lock: how many administrators there are, and which subjects and school
- * years the syllabi use.
- */
-export const LOCK_NAMES = ['administrators', 'syllabus-references'] as const;
+/** What a transaction can lock: how many administrators there are. */
+export const LOCK_NAMES = ['administrators'] as const;
 export type LockName = (typeof LOCK_NAMES)[number];
 
 /** Changed by transactions that must not run at the same time, so that one of them waits. */

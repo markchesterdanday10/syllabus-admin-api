@@ -5,8 +5,8 @@ import type { ListQuery } from '../http/list-query.ts';
 
 export type SubjectsRepository = ReturnType<typeof subjectsRepository>;
 
-export function subjectsRepository({ collections, transaction, lock }: Database) {
-  const { subjects, syllabi } = collections;
+export function subjectsRepository({ collections }: Database) {
+  const { subjects } = collections;
 
   return {
     page: (query: ListQuery) =>
@@ -21,17 +21,5 @@ export function subjectsRepository({ collections, transaction, lock }: Database)
     /** Returns the changed subject, or null if it no longer exists. */
     update: (id: string, changes: Partial<SubjectRecord>): Promise<SubjectRecord | null> =>
       subjects.findOneAndUpdate({ _id: id }, { $set: changes }, { returnDocument: 'after' }),
-
-    /** Keeps a subject that a syllabus uses. */
-    remove: (id: string): Promise<'removed' | 'in-use' | 'missing'> =>
-      transaction(async (session) => {
-        // Without this, someone could save a syllabus for the subject while it is being deleted.
-        await lock('syllabus-references', session);
-        if (await syllabi.findOne({ subjectId: id }, { session, projection: { _id: 1 } })) {
-          return 'in-use';
-        }
-        const { deletedCount } = await subjects.deleteOne({ _id: id }, { session });
-        return deletedCount === 1 ? 'removed' : 'missing';
-      }),
   };
 }
