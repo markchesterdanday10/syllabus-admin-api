@@ -1,8 +1,10 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { currentUser, requireRole } from '../auth/session-guard.ts';
 import { listQuery, parseListQuery, toPage } from '../http/list-query.ts';
-import { oneOf } from '../http/request-values.ts';
+import { oneOf, parseChanges } from '../http/request-values.ts';
 import { DEPARTMENTS, ROLES } from '../models.ts';
+import { profileFields } from './user-fields.ts';
 import { toUser } from './user.ts';
 import type { UserService } from './users.service.ts';
 
@@ -11,6 +13,8 @@ const userList = listQuery({
   direction: 'asc',
   filters: { department: oneOf(DEPARTMENTS), role: oneOf(ROLES) },
 });
+
+const userBody = z.object({ ...profileFields, role: oneOf(ROLES) });
 
 export function userRoutes(users: UserService): Router {
   const router = Router();
@@ -23,6 +27,11 @@ export function userRoutes(users: UserService): Router {
 
   router.get('/:id', readers, async (req, res) => {
     res.json(toUser(await users.get(currentUser(res), req.params.id)));
+  });
+
+  router.patch('/:id', requireRole('administrator'), async (req, res) => {
+    const { _id } = await users.get(currentUser(res), req.params.id);
+    res.json(toUser(await users.change(_id, parseChanges(userBody, req.body))));
   });
 
   return router;
