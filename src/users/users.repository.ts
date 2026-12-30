@@ -9,8 +9,8 @@ const WITHOUT_HASH = { projection: { passwordHash: 0 } } as const;
 
 export type UsersRepository = ReturnType<typeof usersRepository>;
 
-export function usersRepository({ collections, transaction }: Database) {
-  const { users, formerUsers, notifications, sessions, passwordResets, locks } = collections;
+export function usersRepository({ collections, transaction, lock }: Database) {
+  const { users, formerUsers, notifications, sessions, passwordResets } = collections;
 
   return {
     find: (id: string): Promise<StoredUser | null> => users.findOne({ _id: id }, WITHOUT_HASH),
@@ -57,7 +57,7 @@ export function usersRepository({ collections, transaction }: Database) {
     remove: (id: string): Promise<'removed' | 'last-administrator'> =>
       transaction(async (session) => {
         // Without this, two administrators could leave at the same moment, each seeing the other.
-        await locks.updateOne({ _id: 'administrators' }, { $inc: { uses: 1 } }, { session });
+        await lock('administrators', session);
         const user = await users.findOne({ _id: id }, { session });
         if (!user) {
           return 'removed';
