@@ -1,10 +1,11 @@
+import type { LOCK_NAMES } from '../db/lock-names.ts';
 import type {
   Department,
   NotificationType,
   Role,
   SchoolYearStatus,
   SyllabusStatus,
-} from '../models.ts';
+} from './models.types.ts';
 
 /**
  * What the database stores. IDs are UUIDs kept as text, so records can move to another kind of
@@ -129,11 +130,6 @@ export interface PasswordResetRecord {
   expiresAt: Date;
 }
 
-/**
- * What a transaction can lock: how many administrators there are, and which subjects and school
- * years the syllabi use.
- */
-export const LOCK_NAMES = ['administrators', 'syllabus-references'] as const;
 export type LockName = (typeof LOCK_NAMES)[number];
 
 /** Changed by transactions that must not run at the same time, so that one of them waits. */

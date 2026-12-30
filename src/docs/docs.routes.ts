@@ -1,5 +1,5 @@
-import express, { Router } from 'express';
 import { fileURLToPath } from 'node:url';
+import express, { Router } from 'express';
 import { readDocument } from './document.ts';
 
 const PAGE = fileURLToPath(new URL('.', import.meta.resolve('swagger-ui-dist/index.html')));

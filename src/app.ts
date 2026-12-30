@@ -1,20 +1,9 @@
-import express, { type Express, type RequestHandler } from 'express';
+import express, { type Express } from 'express';
 import helmet from 'helmet';
-import type { Logger } from 'pino';
+import type { AppParts } from './app.types.ts';
 import { errorHandler, unknownRoute } from './http/error-handler.ts';
 import { jsonBody } from './http/json-body.ts';
 import { requestLog } from './http/request-log.ts';
-
-interface AppParts {
-  logger: Logger;
-  trustedProxies: number;
-  /** Everything under `/api`. */
-  api: RequestHandler;
-  /** Fails when the server cannot do its work. */
-  checkHealth: () => Promise<void>;
-  /** The page at `/docs`. Left out in production. */
-  docs?: RequestHandler | undefined;
-}
 
 export function createApp({ logger, trustedProxies, api, checkHealth, docs }: AppParts): Express {
   const app = express();

@@ -1,25 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { invalidCredentials } from '../http/errors.ts';
-import type { AttemptLimiter } from '../limits/attempt-limiter.ts';
-import type { Department } from '../models.ts';
+import type { AttemptLimiter } from '../shared/limits.types.ts';
+import type { StoredUser, UsersRepository } from '../shared/users.types.ts';
 import { saveUniqueUser } from '../users/unique-user.ts';
-import type { StoredUser } from '../users/user.ts';
-import type { UsersRepository } from '../users/users.repository.ts';
+import type { Credentials, NewAccount } from './auth.types.ts';
 import { hashPassword, isCorrectPassword } from './password.ts';
 import { newToken } from './tokens.ts';
-
-interface Credentials {
-  email: string;
-  password: string;
-}
-
-interface NewAccount extends Credentials {
-  employeeId: string;
-  name: string;
-  department: Department;
-}
-
-export type AuthService = ReturnType<typeof authService>;
 
 export function authService(users: UsersRepository, limiter: AttemptLimiter) {
   // Compared when the email is unknown, so that takes as long as a wrong password. Otherwise the

@@ -4,22 +4,11 @@ import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, expect } from 'vitest';
 import { createApi } from '../api.ts';
 import { createApp } from '../app.ts';
-import type { Collections, Database } from '../db/database.ts';
 import { createLogger } from '../logger.ts';
 import { ApiClient } from './api-client.ts';
 import { useDatabase } from './database.ts';
-import { SEED_IDS, SEED_PASSWORD, seedDatabase } from './seed.ts';
-
-export interface TestApi {
-  readonly database: Database;
-  readonly collections: Collections;
-  /** What was sent since the test began. */
-  readonly mails: { to: string; link: string }[];
-  /** A browser that is not logged in. */
-  visitor: () => ApiClient;
-  /** A browser that is logged in as one of the seeded people. */
-  logIn: (who: keyof typeof SEED_IDS | { email: string }) => Promise<ApiClient>;
-}
+import { SEED_PASSWORD, seedDatabase } from './seed.ts';
+import type { TestApi } from './testing.types.ts';
 
 /** Runs the whole server for the current spec file, with the seed's data before each test. */
 export function useApi(): TestApi {

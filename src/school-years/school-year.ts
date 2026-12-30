@@ -1,13 +1,5 @@
-import type { SchoolYearRecord } from '../db/records.ts';
-
-/** What an administrator fills in. The title is made from the dates. */
-export type SchoolYearValues = Pick<SchoolYearRecord, 'startDate' | 'endDate' | 'status'>;
-
-export interface SchoolYear extends SchoolYearValues {
-  id: string;
-  title: string;
-  createdAt: string;
-}
+import type { SchoolYearRecord } from '../shared/records.types.ts';
+import type { SchoolYear } from './school-years.types.ts';
 
 export function toSchoolYear(record: SchoolYearRecord): SchoolYear {
   const { _id, title, startDate, endDate, status, createdAt } = record;

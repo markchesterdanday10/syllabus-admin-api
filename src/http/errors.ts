@@ -1,3 +1,5 @@
+import type { ApiErrorBody } from '../shared/errors.types.ts';
+
 /** `contract.spec.ts` checks that these match the contract. */
 export const API_ERROR_CODES = [
   'validation-failed',
@@ -9,13 +11,6 @@ export const API_ERROR_CODES = [
   'too-many-requests',
   'internal-error',
 ] as const;
-export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
-
-export interface ApiErrorBody {
-  code: ApiErrorCode;
-  message: string;
-  fieldErrors?: Record<string, string>;
-}
 
 /** Thrown anywhere while handling a request; `errorHandler` turns it into the response. */
 export class ApiError extends Error {

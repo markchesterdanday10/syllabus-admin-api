@@ -1,9 +1,6 @@
 import type { Logger } from 'pino';
-import type { Config } from '../config.ts';
-
-export interface Mailer {
-  sendPasswordReset: (to: string, link: string) => Promise<void>;
-}
+import type { Config } from '../shared/config.types.ts';
+import type { Mailer } from '../shared/mail.types.ts';
 
 /**
  * Stands in until a mail service is chosen: in development the link appears in the terminal. In
