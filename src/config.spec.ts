@@ -7,6 +7,7 @@ describe('readConfig', () => {
       production: false,
       host: '127.0.0.1',
       port: 3000,
+      trustedProxies: 0,
       databaseUri: 'mongodb://127.0.0.1:27017/syllabus-admin?replicaSet=rs0',
       logLevel: 'info',
     });
@@ -18,6 +19,7 @@ describe('readConfig', () => {
         NODE_ENV: 'production',
         HOST: '0.0.0.0',
         PORT: '8080',
+        TRUSTED_PROXIES: '1',
         MONGODB_URI: 'mongodb+srv://db.example.com/app',
         LOG_LEVEL: 'warn',
       }),
@@ -25,6 +27,7 @@ describe('readConfig', () => {
       production: true,
       host: '0.0.0.0',
       port: 8080,
+      trustedProxies: 1,
       databaseUri: 'mongodb+srv://db.example.com/app',
       logLevel: 'warn',
     });

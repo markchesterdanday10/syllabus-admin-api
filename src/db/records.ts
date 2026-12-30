@@ -113,3 +113,11 @@ export interface AttemptRecord {
   count: number;
   expiresAt: Date;
 }
+
+export interface SessionRecord {
+  /** A hash of the token in the cookie. */
+  _id: string;
+  userId: string;
+  createdAt: Date;
+  expiresAt: Date;
+}

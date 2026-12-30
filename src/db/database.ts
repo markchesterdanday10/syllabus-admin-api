@@ -5,6 +5,7 @@ import type {
   FormerUserRecord,
   NotificationRecord,
   SchoolYearRecord,
+  SessionRecord,
   SubjectRecord,
   SyllabusRecord,
   SyllabusVersionRecord,
@@ -20,6 +21,7 @@ export interface Collections {
   syllabusVersions: Collection<SyllabusVersionRecord>;
   comments: Collection<CommentRecord>;
   notifications: Collection<NotificationRecord>;
+  sessions: Collection<SessionRecord>;
   attempts: Collection<AttemptRecord>;
 }
 
@@ -47,6 +49,7 @@ export async function connectDatabase(uri: string): Promise<Database> {
     syllabusVersions: db.collection('syllabusVersions'),
     comments: db.collection('comments'),
     notifications: db.collection('notifications'),
+    sessions: db.collection('sessions'),
     attempts: db.collection('attempts'),
   };
   try {
@@ -93,6 +96,7 @@ async function createIndexes(collections: Collections): Promise<void> {
       { key: { userId: 1, createdAt: -1 } },
       { key: { syllabusId: 1 } },
     ]),
+    collections.sessions.createIndexes([{ key: { userId: 1 } }, expire]),
     collections.attempts.createIndexes([expire]),
   ]);
 }

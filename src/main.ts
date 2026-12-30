@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { createApi } from './api.ts';
 import { createApp } from './app.ts';
 import { readConfig } from './config.ts';
 import { connectDatabase, type Database } from './db/database.ts';
@@ -16,7 +16,12 @@ try {
 }
 
 function start(database: Database): void {
-  const app = createApp({ logger, api: Router(), checkHealth: database.ping });
+  const app = createApp({
+    logger,
+    trustedProxies: config.trustedProxies,
+    api: createApi({ config, database }),
+    checkHealth: database.ping,
+  });
   const server = app.listen(config.port, config.host, (error) => {
     if (error) {
       logger.fatal({ err: error }, `Could not listen on port ${config.port}`);
