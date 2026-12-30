@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   checks:
-    # A merge rule on master would refer to this name.
+    # Master's merge rule refers to this name. Change both together.
     name: Lint, test and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
