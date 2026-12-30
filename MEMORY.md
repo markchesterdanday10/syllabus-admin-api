@@ -7,8 +7,8 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 ## Status (2026-12-30)
 
 - Backend of the `syllabus-admin-ui` repo, whose finished screens run on a mock API until this server replaces it.
-- Done: 1 foundation, 2 login and account (`/auth`, `/account`).
-- Next: 3 subjects, school years and faculty, 4 syllabi, notifications and dashboard, 5 connect the frontend, 6 import the old data.
+- Done: 1 foundation, 2 login and account (`/auth`, `/account`), 3 subjects, school years and faculty (`/subjects`, `/school-years`, `/users`).
+- Next: 4 syllabi, notifications and dashboard, 5 connect the frontend, 6 import the old data.
 - Later, in their own sessions: status criteria, file upload, a second database, hosting and real emails.
 
 ## Decisions
@@ -33,22 +33,29 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - `src/testing/seed.ts` holds the same records and IDs as the mock's seed, so the browser tests can run against this server.
 - IDs are UUIDs stored as text in `_id`, so records can move to another kind of database.
 - Deleted accounts move to `formerUsers` with only ID, name and department, because syllabi and comments still name them.
-
 - `src/api.ts` puts all routes together. Everything after `requireSession` needs a session and, for changes, the XSRF token.
 - The database holds only hashes of session and reset tokens. The XSRF token is worked out from the session token, so it is not stored.
+- Area chairs only see users of their own department, which `src/users/users.service.ts` decides. This does not apply to syllabi.
+- `syllabiRepository` reads the author, subject and school year together with each syllabus, so a new name shows everywhere.
 
 ## Reuse before writing
 
-- **Example to copy:** `src/account/` for routes, service and spec.
+- **Example to copy:** `src/subjects/` for a list with editing, from routes to spec.
+- **Lists:** `listQuery()`, `parseListQuery()` and `toPage()` in `src/http/list-query.ts`, with `findPage()` in `src/db/`. They sort, search and page exactly like the mock.
+- **Roles:** `requireRole()` before the handler, so 403 comes before 404.
 - **Specs:** `useApi()` runs the whole server on the seed. Its `logIn('chair')` acts like a browser and compares every answer with the contract. `expectError()` checks failures.
 - **Request bodies:** `parseBody` and `parseChanges` with the fields in `src/http/request-values.ts`, which give the same messages as the mock.
 - **Who is signed in:** `currentUser(res)`.
-- **Accounts:** `saveUniqueUser()` for anything that sets an email or employee ID. `UsersRepository.remove()` shows a transaction with a lock.
+- **Unique values:** `saveUnique()`, or `saveUniqueUser()` for an email or employee ID.
+- **Rules about other records:** a transaction that calls `lock()` first, as in `SubjectsRepository.remove()`.
 - **Errors:** the helpers in `src/http/errors.ts`.
 
 ## Traps
 
-- Counting records before a change is not safe on its own: two requests can both see the old count. Use a unique index, or a transaction that changes the `locks` record first (see `UsersRepository.remove()`).
+- Counting records before a change is not safe on its own: two requests can both see the old count. Use a unique index, or a transaction that calls `lock()` first.
+- Saving a syllabus must take the `syllabus-references` lock before it looks up the subject and school year. Otherwise either can be deleted at the same moment.
+- A filter field that is `undefined` does not limit a query. Never pass a rule about access that way.
+- Taking the administrator role away needs `updateWithRole()`. `update()` does not protect the last administrator.
 - `users.find()` leaves out the password hash. Only `findWithHash()` returns it.
 - Never let the time or the answer show whether an email has an account: see `login` and `/forgot-password`.
 - Zod runs every check even after one fails. Put `abort: true` on a length limit before a slow pattern.
