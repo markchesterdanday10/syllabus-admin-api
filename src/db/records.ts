@@ -121,3 +121,10 @@ export interface SessionRecord {
   createdAt: Date;
   expiresAt: Date;
 }
+
+export interface PasswordResetRecord {
+  /** A hash of the token in the link. */
+  _id: string;
+  userId: string;
+  expiresAt: Date;
+}
