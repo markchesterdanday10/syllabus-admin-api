@@ -3,12 +3,7 @@ import { validationFailed } from './errors.ts';
 
 /** Reads the body as `schema` describes, or throws a 422 with one message per wrong field. */
 export function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {
-  return parseValues(schema, requireObject(body));
-}
-
-/** For values that are always an object, such as a query. */
-export function parseValues<T>(schema: z.ZodType<T>, values: object): T {
-  const result = schema.safeParse(values);
+  const result = schema.safeParse(requireObject(body));
   if (result.success) {
     return result.data;
   }
