@@ -22,8 +22,6 @@ import { subjectRoutes } from './subjects/subjects.routes.ts';
 import { subjectService } from './subjects/subjects.service.ts';
 import { subjectsRepository } from './subjects/subjects.repository.ts';
 import { usersRepository } from './users/users.repository.ts';
-import { userRoutes } from './users/users.routes.ts';
-import { userService } from './users/users.service.ts';
 
 interface ApiParts {
   config: Pick<Config, 'production' | 'appUrl'>;
@@ -49,7 +47,6 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   api.use(guard.requireSession);
   api.use('/auth', sessionRoutes(guard));
   api.use('/account', accountRoutes(accountService({ users, resets, sessions, limiter }), guard));
-  api.use('/users', userRoutes(userService(users)));
   api.use('/subjects', subjectRoutes(subjectService(subjectsRepository(database))));
   api.use('/school-years', schoolYearRoutes(schoolYearService(schoolYearsRepository(database))));
   return api;
