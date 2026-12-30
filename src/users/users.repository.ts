@@ -1,9 +1,17 @@
 import type { Database } from '../db/database.ts';
+import { findPage } from '../db/find-page.ts';
 import type { UserRecord } from '../db/records.ts';
+import type { ListQuery } from '../http/list-query.ts';
+import type { Department, Role } from '../models.ts';
 import type { StoredUser } from './user.ts';
 
 /** What no two accounts may share. */
 export type UniqueValues = Partial<Pick<UserRecord, 'email' | 'employeeId'>>;
+
+export interface UserListQuery extends ListQuery {
+  department?: Department | undefined;
+  role?: Role | undefined;
+}
 
 const WITHOUT_HASH = { projection: { passwordHash: 0 } } as const;
 
@@ -17,6 +25,16 @@ export function usersRepository({ collections, transaction, lock }: Database) {
 
     findByEmail: (email: string): Promise<StoredUser | null> =>
       users.findOne({ email }, WITHOUT_HASH),
+
+    /** `within` limits the list whatever the query asks for. */
+    page: ({ department, role, ...query }: UserListQuery, within: Department | 'all') =>
+      findPage<UserRecord, StoredUser>(users, query, {
+        filter: {
+          $and: [within === 'all' ? {} : { department: within }, { department, role }],
+        },
+        searchIn: ['name', 'email', 'employeeId'],
+        prepare: [{ $unset: 'passwordHash' }],
+      }),
 
     /** Only for comparing a password. */
     findWithHash: (by: { _id: string } | { email: string }): Promise<UserRecord | null> =>
