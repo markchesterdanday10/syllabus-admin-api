@@ -28,12 +28,6 @@ The server listens on http://127.0.0.1:3000. http://127.0.0.1:3000/health shows 
 These accounts only exist after `pnpm seed`, which replaces everything in the local database. It
 refuses to run on any other database.
 
-## API documentation
-
-http://127.0.0.1:3000/docs shows every address of the API with Swagger, and can try them: run
-`POST /auth/login` there first. The page is made from `docs/openapi.yaml` and marks what is not built
-yet. It does not exist in production.
-
 ## Commands
 
 | Command             | What it does                                           |
@@ -80,5 +74,4 @@ hosting platform.
 - `src/mail/`: emails, for now only printed in the terminal
 - `src/testing/`: test helpers and the made-up data
 - `scripts/`: commands for development
-- `src/docs/`: the documentation page
 - `docs/openapi.yaml`: the API contract, copied from the panel's repository
