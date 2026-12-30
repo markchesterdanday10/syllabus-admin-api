@@ -2,15 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { Page } from '../shared/list-query.types.ts';
 import type { Syllabus } from '../shared/syllabi.types.ts';
 import type { User } from '../shared/users.types.ts';
-import { type ApiClient, expectError } from '../testing/api-client.ts';
-import { useApi } from '../testing/api.ts';
+import type { ApiClient } from '../testing/api-client.ts';
+import { useApi } from '../testing/api.utils.ts';
+import { expectError } from '../testing/errors.utils.ts';
+import { listUserNames, listUsers } from './users.spec.utils.ts';
 
 const api = useApi();
-
-const list = async (client: ApiClient, query = '') =>
-  (await client.send<Page<User>>('GET', `/users?pageSize=100${query}`)).body;
-const names = async (client: ApiClient, query: string) =>
-  (await list(client, query)).items.map(({ name }) => name);
 
 describe('who may use these addresses', () => {
   const addresses = [
@@ -34,7 +31,7 @@ describe('who may use these addresses', () => {
 
 describe('listing users', () => {
   it('gives an administrator everyone, by name', async () => {
-    const { items, total } = await list(await api.logIn('admin'));
+    const { items, total } = await listUsers(await api.logIn('admin'));
     expect(total).toBe(15);
     expect(items[0]).toEqual({
       id: 'user-01',
@@ -51,13 +48,15 @@ describe('listing users', () => {
 
   it('filters, sorts and searches', async () => {
     const client = await api.logIn('admin');
-    expect((await list(client, '&department=business-analytics')).total).toBe(5);
-    expect((await list(client, '&role=area-chair')).total).toBe(3);
-    expect(await names(client, '&role=area-chair&department=wmad')).toEqual(['Morgan Lee']);
-    expect((await names(client, '&sort=employeeId&direction=desc'))[0]).toBe('Skyler Evans');
-    expect(await names(client, '&search=torres')).toEqual(['Sam Torres']);
-    expect(await names(client, '&search=priya.nair@')).toEqual(['Priya Nair']);
-    expect(await names(client, '&search=emp-0007')).toEqual(['Taylor Quinn']);
+    expect((await listUsers(client, '&department=business-analytics')).total).toBe(5);
+    expect((await listUsers(client, '&role=area-chair')).total).toBe(3);
+    expect(await listUserNames(client, '&role=area-chair&department=wmad')).toEqual(['Morgan Lee']);
+    expect((await listUserNames(client, '&sort=employeeId&direction=desc'))[0]).toBe(
+      'Skyler Evans',
+    );
+    expect(await listUserNames(client, '&search=torres')).toEqual(['Sam Torres']);
+    expect(await listUserNames(client, '&search=priya.nair@')).toEqual(['Priya Nair']);
+    expect(await listUserNames(client, '&search=emp-0007')).toEqual(['Taylor Quinn']);
   });
 
   it('refuses a query that the contract does not allow', async () => {
@@ -69,16 +68,18 @@ describe('listing users', () => {
 
   it('gives an area chair only their own department, whatever they ask for', async () => {
     const client = await api.logIn('chair');
-    const { items, total } = await list(client);
+    const { items, total } = await listUsers(client);
     expect(total).toBe(5);
     expect(new Set(items.map(({ department }) => department))).toEqual(new Set(['wmad']));
-    expect(await names(client, '&department=wmad&role=administrator')).toEqual(['Alex Rivera']);
-    expect(await list(client, '&department=service-management')).toMatchObject({
+    expect(await listUserNames(client, '&department=wmad&role=administrator')).toEqual([
+      'Alex Rivera',
+    ]);
+    expect(await listUsers(client, '&department=service-management')).toMatchObject({
       items: [],
       total: 0,
     });
     // Avery works in another department.
-    expect((await list(client, '&search=avery')).total).toBe(0);
+    expect((await listUsers(client, '&search=avery')).total).toBe(0);
   });
 });
 
@@ -186,7 +187,7 @@ describe('changing a user', () => {
     const [admin, faculty] = [await api.logIn('admin'), await api.logIn('faculty')];
     await expectError(faculty.send('GET', '/users'), 403, 'forbidden');
     await change(admin, 'user-03', { role: 'area-chair', department: 'service-management' });
-    expect((await list(faculty)).total).toBe(6);
+    expect((await listUsers(faculty)).total).toBe(6);
   });
 
   it('checks the ID, then the values, then conflicts', async () => {

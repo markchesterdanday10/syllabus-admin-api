@@ -21,6 +21,10 @@ ajv.addFormat('email', /^[^\s@]+@[^\s@]+$/);
 ajv.addFormat('password', true);
 ajv.addSchema(contract, 'contract');
 
+/** The contract's own example of a schema. */
+export const exampleOf = (name: string) =>
+  contract.components.schemas[name]?.examples?.[0] as Record<string, unknown>;
+
 /** Lists what is wrong with a value, by the name of its schema. Empty when nothing is. */
 export function schemaProblems(name: string, value: unknown): string[] {
   return problems(`#/components/schemas/${name}`, value);

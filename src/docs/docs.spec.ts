@@ -1,30 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createApi } from '../api.ts';
-import { createApp } from '../app.ts';
-import { createLogger } from '../logger.ts';
-import { useDatabase } from '../testing/database.ts';
-import { routesOf } from '../testing/routes.ts';
-import { serve } from '../testing/serve.ts';
+import { createTestApp } from '../testing/api.utils.ts';
+import { useDatabase } from '../testing/database.utils.ts';
+import { routesOf } from '../testing/routes.utils.ts';
+import { serve } from '../testing/serve.utils.ts';
 import { docsRoutes } from './docs.routes.ts';
 import { NOT_BUILT, readDocument } from './docs.utils.ts';
 
 const database = useDatabase();
-const logger = createLogger({ production: true, logLevel: 'silent' });
-
-const create = (parts: { docs?: ReturnType<typeof docsRoutes> } = {}) =>
-  createApp({
-    logger,
-    trustedProxies: 0,
-    api: createApi({
-      config: { production: false, appUrl: 'https://panel.example.com' },
-      database: database(),
-      logger,
-      mailer: { sendPasswordReset: () => Promise.resolve() },
-    }),
-    checkHealth: database().ping,
-    ...parts,
-  });
-
 /** Every operation of the document, as `GET /api/users/{id}`, with its tag. */
 const documented = Object.entries(readDocument().paths).flatMap(([path, item]) =>
   Object.entries(item)
@@ -39,7 +21,10 @@ describe('the document', () => {
   it('has every address of the server, and says which ones are not built yet', () => {
     const notBuilt = documented.filter(({ tag }) => NOT_BUILT.includes(tag));
     // An address that is built but still marked as not built would be in this list twice.
-    const expected = [...routesOf(create), ...notBuilt.map(({ address }) => address)];
+    const expected = [
+      ...routesOf(() => createTestApp(database())),
+      ...notBuilt.map(({ address }) => address),
+    ];
     expect(documented.map(({ address }) => address).sort()).toEqual(expected.sort());
   });
 
@@ -54,7 +39,7 @@ describe('the document', () => {
 describe('/docs', () => {
   let url: string;
   beforeEach(async () => {
-    url = await serve(create({ docs: docsRoutes() }));
+    url = await serve(createTestApp(database(), { docs: docsRoutes() }));
   });
 
   it('shows a page that reads the document of this server', async () => {
@@ -69,7 +54,7 @@ describe('/docs', () => {
   });
 
   it('is only there when the server is told to show it', async () => {
-    const hidden = await serve(create());
+    const hidden = await serve(createTestApp(database()));
     for (const path of ['/docs', '/docs/', '/docs/openapi.json']) {
       expect((await fetch(hidden + path)).status).toBe(404);
     }
