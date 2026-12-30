@@ -1,6 +1,52 @@
-import { MongoClient } from 'mongodb';
-import type { Collections, Database } from '../shared/database.types.ts';
-import { LOCK_NAMES } from './lock-names.ts';
+import { MongoClient, type ClientSession, type Collection } from 'mongodb';
+import {
+  LOCK_NAMES,
+  type AttemptRecord,
+  type CommentRecord,
+  type FormerUserRecord,
+  type LockName,
+  type LockRecord,
+  type NotificationRecord,
+  type PasswordResetRecord,
+  type SchoolYearRecord,
+  type SessionRecord,
+  type SubjectRecord,
+  type SyllabusRecord,
+  type SyllabusVersionRecord,
+  type UserRecord,
+} from './records.ts';
+
+export interface Collections {
+  users: Collection<UserRecord>;
+  formerUsers: Collection<FormerUserRecord>;
+  subjects: Collection<SubjectRecord>;
+  schoolYears: Collection<SchoolYearRecord>;
+  syllabi: Collection<SyllabusRecord>;
+  syllabusVersions: Collection<SyllabusVersionRecord>;
+  comments: Collection<CommentRecord>;
+  notifications: Collection<NotificationRecord>;
+  sessions: Collection<SessionRecord>;
+  passwordResets: Collection<PasswordResetRecord>;
+  attempts: Collection<AttemptRecord>;
+  locks: Collection<LockRecord>;
+}
+
+export interface Database {
+  collections: Collections;
+  /**
+   * Saves everything that `work` does, or nothing if it throws. Pass `session` to every call in it,
+   * one at a time. It runs again after a conflict with another transaction.
+   */
+  transaction: <T>(work: (session: ClientSession) => Promise<T>) => Promise<T>;
+  /**
+   * Makes other transactions that take the same lock wait until this one ends. Take it before
+   * reading, or what was read can change before the transaction saves.
+   */
+  lock: (name: LockName, session: ClientSession) => Promise<void>;
+  /** Fails when the database cannot answer. */
+  ping: () => Promise<void>;
+  close: () => Promise<void>;
+}
 
 /** Connects and prepares the indexes. The database's name is part of `uri`. */
 export async function connectDatabase(uri: string): Promise<Database> {

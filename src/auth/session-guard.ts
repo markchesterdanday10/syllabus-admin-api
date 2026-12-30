@@ -1,14 +1,20 @@
 import type { CookieOptions, NextFunction, Request, RequestHandler, Response } from 'express';
 import { forbidden, unauthenticated } from '../http/errors.ts';
-import type { CurrentSession, Sessions } from '../shared/auth.types.ts';
-import type { Role } from '../shared/models.types.ts';
-import type { StoredUser, UsersRepository } from '../shared/users.types.ts';
+import type { Role } from '../models.ts';
+import type { StoredUser } from '../users/user.ts';
+import type { UsersRepository } from '../users/users.repository.ts';
+import type { Sessions } from './sessions.ts';
 import { isSameToken, xsrfTokenFor } from './tokens.ts';
 
 /** Both names are part of the contract. Angular looks for the second one by default. */
 const SESSION_COOKIE = 'sid';
 const XSRF_COOKIE = 'XSRF-TOKEN';
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+
+interface CurrentSession {
+  id: string;
+  user: StoredUser;
+}
 
 /** Only for routes behind `requireSession`. */
 export function currentSession(res: Response): CurrentSession {
@@ -31,6 +37,8 @@ export function requireRole(...allowed: Role[]) {
     next();
   };
 }
+
+export type SessionGuard = ReturnType<typeof sessionGuard>;
 
 /** Connects sessions to cookies. */
 export function sessionGuard(sessions: Sessions, users: UsersRepository, production: boolean) {

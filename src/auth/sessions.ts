@@ -1,11 +1,13 @@
-import type { SessionRecord } from '../shared/records.types.ts';
-import type { SessionsRepository } from './auth.types.ts';
+import type { SessionRecord } from '../db/records.ts';
+import type { SessionsRepository } from './sessions.repository.ts';
 import { hashToken, newToken } from './tokens.ts';
 
 const MINUTE = 60_000;
 /** Without a request, for people who walk away from a shared computer. */
 const IDLE_LIMIT = 2 * 60 * MINUTE;
 const TOTAL_LIMIT = 12 * 60 * MINUTE;
+
+export type Sessions = ReturnType<typeof sessionService>;
 
 export function sessionService(repository: SessionsRepository) {
   return {

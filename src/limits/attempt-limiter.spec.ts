@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { AttemptLimiter } from '../shared/limits.types.ts';
 import { useDatabase } from '../testing/database.ts';
-import { attemptLimiter } from './attempt-limiter.ts';
+import { attemptLimiter, type AttemptLimiter } from './attempt-limiter.ts';
 import { attemptsRepository } from './attempts.repository.ts';
 
 const database = useDatabase();

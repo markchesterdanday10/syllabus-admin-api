@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { type ApiClient, expectError } from '../testing/api-client.ts';
+import type { ApiClient } from '../testing/api-client.ts';
+import { expectError } from '../testing/api-client.ts';
 import { useApi } from '../testing/api.ts';
 import { SEED_PASSWORD } from '../testing/seed.ts';
-import type { SessionBody } from './auth.types.ts';
+import type { User } from '../users/user.ts';
 
 const api = useApi();
+
+interface Session {
+  user: User;
+}
 
 const NEW_ACCOUNT = {
   employeeId: ' EMP-9000 ',
@@ -19,13 +24,8 @@ const login = (
   password = SEED_PASSWORD,
   { client = api.visitor(), network = '203.0.113.1' } = {},
 ) =>
-  client.send<SessionBody>(
-    'POST',
-    '/auth/login',
-    { email, password },
-    { 'X-Forwarded-For': network },
-  );
-const session = (client: ApiClient) => client.send<SessionBody>('GET', '/auth/session');
+  client.send<Session>('POST', '/auth/login', { email, password }, { 'X-Forwarded-For': network });
+const session = (client: ApiClient) => client.send<Session>('GET', '/auth/session');
 
 describe('login', () => {
   it.each([
@@ -183,7 +183,7 @@ describe('session', () => {
 
 describe('signup', () => {
   const signup = (values: object, client = api.visitor()) =>
-    client.send<SessionBody>('POST', '/auth/signup', { ...NEW_ACCOUNT, ...values });
+    client.send<Session>('POST', '/auth/signup', { ...NEW_ACCOUNT, ...values });
 
   it('creates a faculty account whatever role is sent, and signs in', async () => {
     const client = api.visitor();

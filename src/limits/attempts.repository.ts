@@ -1,4 +1,6 @@
-import type { Database } from '../shared/database.types.ts';
+import type { Database } from '../db/database.ts';
+
+export type AttemptsRepository = ReturnType<typeof attemptsRepository>;
 
 export function attemptsRepository({ collections: { attempts } }: Database) {
   return {

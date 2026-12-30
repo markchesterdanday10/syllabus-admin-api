@@ -1,12 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { saveUnique } from '../db/errors.ts';
+import type { SchoolYearRecord } from '../db/records.ts';
 import { conflict, notFound, validationFailed } from '../http/errors.ts';
-import type { SchoolYearRecord } from '../shared/records.types.ts';
-import type {
-  SchoolYearListQuery,
-  SchoolYearsRepository,
-  SchoolYearValues,
-} from './school-years.types.ts';
+import type { SchoolYearValues } from './school-year.ts';
+import type { SchoolYearListQuery, SchoolYearsRepository } from './school-years.repository.ts';
+
+export type SchoolYearService = ReturnType<typeof schoolYearService>;
 
 export function schoolYearService(schoolYears: SchoolYearsRepository) {
   return {

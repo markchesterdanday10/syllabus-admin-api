@@ -1,9 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { saveUnique } from '../db/errors.ts';
+import type { SubjectRecord } from '../db/records.ts';
 import { conflict, notFound } from '../http/errors.ts';
-import type { ListQuery } from '../shared/list-query.types.ts';
-import type { SubjectRecord } from '../shared/records.types.ts';
-import type { SubjectsRepository, SubjectValues } from './subjects.types.ts';
+import type { ListQuery } from '../http/list-query.ts';
+import type { SubjectValues } from './subject.ts';
+import type { SubjectsRepository } from './subjects.repository.ts';
+
+export type SubjectService = ReturnType<typeof subjectService>;
 
 export function subjectService(subjects: SubjectsRepository) {
   return {

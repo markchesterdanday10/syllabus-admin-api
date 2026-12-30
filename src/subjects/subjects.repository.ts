@@ -1,7 +1,9 @@
+import type { Database } from '../db/database.ts';
 import { findPage } from '../db/find-page.ts';
-import type { Database } from '../shared/database.types.ts';
-import type { ListQuery } from '../shared/list-query.types.ts';
-import type { SubjectRecord } from '../shared/records.types.ts';
+import type { SubjectRecord } from '../db/records.ts';
+import type { ListQuery } from '../http/list-query.ts';
+
+export type SubjectsRepository = ReturnType<typeof subjectsRepository>;
 
 export function subjectsRepository({ collections, transaction, lock }: Database) {
   const { subjects, syllabi } = collections;

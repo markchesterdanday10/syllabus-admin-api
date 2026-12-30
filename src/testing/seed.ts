@@ -1,7 +1,5 @@
 import { hashPassword } from '../auth/password.ts';
-import { SYLLABUS_STATUS_LABELS } from '../models.ts';
-import type { Database } from '../shared/database.types.ts';
-import type { SyllabusStatus } from '../shared/models.types.ts';
+import type { Database } from '../db/database.ts';
 import type {
   CommentRecord,
   NotificationRecord,
@@ -11,9 +9,14 @@ import type {
   SyllabusRecord,
   SyllabusVersionRecord,
   UserRecord,
-} from '../shared/records.types.ts';
+} from '../db/records.ts';
+import {
+  SYLLABUS_STATUS_LABELS,
+  type Department,
+  type Role,
+  type SyllabusStatus,
+} from '../models.ts';
 import { emptyDatabase } from './empty-database.ts';
-import type { CommentRow, SubjectRow, SyllabusRow, UserRow } from './testing.types.ts';
 
 /**
  * The same made-up records as the frontend's mock API (`src/mocks/seed.ts` there), so its browser
@@ -38,6 +41,8 @@ function day(offset: number, hour = 9): Date {
 
 const id = (prefix: string, number: number) => `${prefix}-${String(number).padStart(2, '0')}`;
 
+type UserRow = [name: string, emailName: string, department: Department, role: Role];
+
 const USERS: UserRow[] = [
   ['Alex Rivera', 'admin', 'wmad', 'administrator'],
   ['Morgan Lee', 'chair', 'wmad', 'area-chair'],
@@ -55,6 +60,8 @@ const USERS: UserRow[] = [
   ['Quinn Delgado', 'quinn.delgado', 'service-management', 'faculty'],
   ['Skyler Evans', 'skyler.evans', 'service-management', 'faculty'],
 ];
+
+type SubjectRow = [courseCode: string, title: string, creditUnits: number, description: string];
 
 /** The last two are not used by any syllabus, so they can be deleted. */
 const SUBJECTS: SubjectRow[] = [
@@ -83,6 +90,16 @@ const SCHOOL_YEARS: Pick<SchoolYearRecord, 'startDate' | 'endDate' | 'status'>[]
 const REVIEW: SyllabusStatus = 'needs-review';
 const REVISE: SyllabusStatus = 'needs-revisions';
 const DONE: SyllabusStatus = 'approved';
+
+type SyllabusRow = [
+  author: number,
+  subject: number,
+  schoolYear: number,
+  label: string,
+  status: SyllabusStatus,
+  pastVersions: number,
+  file?: SyllabusFile,
+];
 
 const pdf = (name: string, sizeBytes: number): SyllabusFile => ({
   name,
@@ -123,6 +140,8 @@ const SYLLABI: SyllabusRow[] = [
   [3, 4, 3, 'Evening section', REVIEW, 0],
   [14, 10, 3, 'Weekend section', REVIEW, 0],
 ];
+
+type CommentRow = [syllabus: number, author: number, body: string];
 
 const COMMENTS: CommentRow[] = [
   [1, 2, 'The weekly outline is clear. Approved.'],

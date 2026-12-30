@@ -1,8 +1,27 @@
 import { hashPassword, isCorrectPassword } from '../auth/password.ts';
+import type { PasswordResetsRepository } from '../auth/password-resets.repository.ts';
+import type { Sessions } from '../auth/sessions.ts';
 import { conflict, forbidden, unauthenticated, validationFailed } from '../http/errors.ts';
-import type { StoredUser } from '../shared/users.types.ts';
+import type { AttemptLimiter } from '../limits/attempt-limiter.ts';
+import type { Department } from '../models.ts';
 import { saveUniqueUser } from '../users/unique-user.ts';
-import type { AccountParts, ProfileChanges } from './account.types.ts';
+import type { StoredUser } from '../users/user.ts';
+import type { UsersRepository } from '../users/users.repository.ts';
+
+interface AccountParts {
+  users: UsersRepository;
+  resets: PasswordResetsRepository;
+  sessions: Sessions;
+  limiter: AttemptLimiter;
+}
+
+export interface ProfileChanges {
+  employeeId?: string | undefined;
+  name?: string | undefined;
+  department?: Department | undefined;
+}
+
+export type AccountService = ReturnType<typeof accountService>;
 
 /** What people can do with their own account. */
 export function accountService({ users, resets, sessions, limiter }: AccountParts) {

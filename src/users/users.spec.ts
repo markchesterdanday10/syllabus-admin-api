@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Page } from '../shared/list-query.types.ts';
-import type { Syllabus } from '../shared/syllabi.types.ts';
-import type { User } from '../shared/users.types.ts';
-import { type ApiClient, expectError } from '../testing/api-client.ts';
+import type { Page } from '../http/list-query.ts';
+import { expectError, type ApiClient } from '../testing/api-client.ts';
 import { useApi } from '../testing/api.ts';
+import type { Syllabus } from '../syllabi/syllabus.ts';
+import type { User } from './user.ts';
 
 const api = useApi();
 

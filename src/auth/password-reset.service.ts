@@ -1,9 +1,25 @@
 import { validationFailed } from '../http/errors.ts';
-import type { PasswordResetParts } from './auth.types.ts';
+import type { AttemptLimiter } from '../limits/attempt-limiter.ts';
+import type { Mailer } from '../mail/mailer.ts';
+import type { UsersRepository } from '../users/users.repository.ts';
+import type { PasswordResetsRepository } from './password-resets.repository.ts';
 import { hashPassword } from './password.ts';
+import type { Sessions } from './sessions.ts';
 import { hashToken, newToken } from './tokens.ts';
 
 const LINK_LIFETIME_MS = 60 * 60_000;
+
+interface PasswordResetParts {
+  users: UsersRepository;
+  resets: PasswordResetsRepository;
+  sessions: Sessions;
+  limiter: AttemptLimiter;
+  mailer: Mailer;
+  /** Where the frontend is. Never taken from the request, which could name another site. */
+  appUrl: string;
+}
+
+export type PasswordResetService = ReturnType<typeof passwordResetService>;
 
 export function passwordResetService(parts: PasswordResetParts) {
   const { users, resets, sessions, limiter, mailer, appUrl } = parts;
