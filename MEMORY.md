@@ -20,7 +20,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - Reset links are printed in the terminal until a mail service is chosen. In production they are not, because anyone who reads the log could use them.
 - Signup is open to anyone and always creates a faculty account. The first administrator signs up and then gets the role with `pnpm make-admin`.
 - The old data is imported in step 6 for testing. The backup never enters Git.
-- Every merge into `master` gets a version tag, worked out from its commit messages. `RELEASE.md` explains how.
+- Every merge into `master` gets a version tag and an entry in `CHANGELOG.md`, see `RELEASE.md`. Only the deploy key of the release workflow may push to `master` directly.
 
 - Types, interfaces and utility functions are never declared in services, specs or similar files. "Types and utility functions" in `CLAUDE.md` says where they go, and ESLint checks it.
 
