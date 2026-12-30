@@ -1,0 +1,77 @@
+# Changelog
+
+Every merge into `master`, newest first. The release workflow writes this file, and `RELEASE.md`
+explains how. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [0.1.0](https://github.com/markchesterdanday10/syllabus-admin-api/releases/tag/v0.1.0) - 2026-12-30
+
+**Merged [#1](https://github.com/markchesterdanday10/syllabus-admin-api/pull/1):** feat: build the foundation of the API\
+Branch `feat/foundation` · Commit [`aa908a5`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/aa908a56c2bc44e134d52185a8670c4376fb1442) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+**Merged [#2](https://github.com/markchesterdanday10/syllabus-admin-api/pull/2):** feat: add login, signup and accounts\
+Branch `feat/login-account` · Commit [`198bcec`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/198bcec3a978a1faa866c76e95d126850650cf04) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+**Merged [#4](https://github.com/markchesterdanday10/syllabus-admin-api/pull/4):** ci: add the Claude workflows\
+Branch `ci/claude-workflows` · Commit [`4f0624b`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/4f0624bcde9d4e31aca79865a85553146a96c13e) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+**Merged [#3](https://github.com/markchesterdanday10/syllabus-admin-api/pull/3):** feat: add subjects, school years, users and API documentation\
+Branch `feat/subjects-school-years-faculty` · Commit [`ad1d241`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/ad1d2412650eaa7bc6a198bb0e43940599714bb9) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+**Merged [#5](https://github.com/markchesterdanday10/syllabus-admin-api/pull/5):** Revert "feat: add subjects, school years, users and API documentation"\
+Branch `revert-3-feat/subjects-school-years-faculty` · Commit [`2a3bfe9`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/2a3bfe99b842f1045d8e7d76b213966d4ae16985) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+**Merged [#6](https://github.com/markchesterdanday10/syllabus-admin-api/pull/6):** feat: add subjects, school years, users and API documentation\
+Branch `feat/subjects-school-years-faculty-2` · Commit [`b584ede`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/b584edebb763564921cdd9f6efcf50293d85c1ae) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+**Merged [#7](https://github.com/markchesterdanday10/syllabus-admin-api/pull/7):** ci: tag every merge into master with a version\
+Branch `ci/release-tags` · Commit [`a1dcc15`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/a1dcc1565dd06b09349f7f4bb8a59634ae33e950) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+### Added
+
+- read and check the settings at start ([`a092b03`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/a092b03e90086a8d9abb2e92f8b0ac78b91a7a99))
+- log without personal data ([`c9009bb`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/c9009bbb16e82d119fcd9448852c8e1842442440))
+- serve requests with the contract's error format ([`f771bf3`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/f771bf355b09625492172642349f3ed3f076fe6b))
+- run a local MongoDB with pnpm db ([`b73e0b9`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/b73e0b9d3421d735e82b842bb020c3ef31867723))
+- connect to MongoDB and report health ([`e8a6c09`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/e8a6c0976262dead5a8a2fbefc5af117dac74222))
+- hash passwords with Argon2id ([`feebb82`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/feebb82a1e24bf83feb03bf428d079c8cb640244))
+- fill the local database with made-up data ([`e9cae88`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/e9cae8820db15d59562c21bb0d0b135805a27790))
+- answer 429 after too many attempts ([`ec786ec`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/ec786ecb9498f5cf89318e09c54b56cd0e2c27b9))
+- check request bodies ([`c344efd`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/c344efd8894cafe1b0868173e9bb56bbf2b85fdf))
+- **users:** store accounts with unique emails and employee IDs ([`a84d6b5`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/a84d6b5f3fb2fee32868a1eda7af1f94f07a4e51))
+- **limits:** limit repeated attempts ([`36b0c12`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/36b0c1240a8f3c652a0540a573c69c36541e90ac))
+- **auth:** add login, signup and sessions ([`c9d1bc2`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/c9d1bc2384bf48251521cbfe3122bbbd1acb6133))
+- **auth:** reset a forgotten password by link ([`fb4eca7`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/fb4eca7e85ab85122dd18568b11bf26e7c3e1fcb))
+- **account:** change or delete one's own account ([`a1b4401`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/a1b44019e608e90b14b532abaab3942db0052960))
+- **users:** make an existing account an administrator from the terminal ([`f0adeb1`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/f0adeb15d2a0f7b0d673309286b407840b26af93))
+- **http:** read the query of a list ([`2116d81`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/2116d81bb893fc20b764b0e78990524cc5c67fa1))
+- **db:** find one page of a collection ([`8aa6d3d`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/8aa6d3d8edd549f75ee9895cef6cb2b4a3b4e2b6))
+- **subjects:** list and show subjects ([`b676be9`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/b676be95e64acf97fafa8dfa473a40e732e968f0))
+- **subjects:** let administrators add and change subjects ([`a363893`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/a363893e95360619e31da0d1a5b6e33ff56b8892))
+- **subjects:** let administrators delete unused subjects ([`ca88d5c`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/ca88d5c6363913e0e0efa62a945ae865689215af))
+- **school-years:** list and show school years ([`8c237db`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/8c237dbf4e623cb77ebb9cafb38bef4af1992ba5))
+- **school-years:** let administrators add and change school years ([`b09eb0c`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/b09eb0c2ae8c6788c640490e934db6ca7a073444))
+- **school-years:** let administrators delete unused school years ([`83de6e0`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/83de6e0b3d5a44390fa233305ceab63a62cde256))
+- **users:** list and open the users that the reader may see ([`5b03985`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/5b039852aeb39803014dc85aa89bc67c048e7d13))
+- **users:** let administrators change users and their roles ([`55718a9`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/55718a9e8e5bb815c50a6dd55c8e0577a2de8258))
+- **users:** list the syllabi of a user ([`668157e`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/668157ecdf5d5a530ed73a5bfae89057d7ab1d2e))
+- **docs:** show every address of the API with Swagger ([`9ff0891`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/9ff089101def3fd481e29acf99858afb1fa540a2))
+
+### Changed
+
+- Initial commit ([`862acc9`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/862acc947f4de2a069c4889efe1d3905ee745e60))
+- remove the unfinished server and its old Firebase code ([`8e22818`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/8e2281886063c9b3d868217a6ac99fd316c0dde7))
+- set up TypeScript, ESLint, Prettier, Vitest and Git hooks ([`5aa1c57`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/5aa1c575fa427fb91371ef21d87813d61825f8ac))
+- check responses against the API contract ([`b4b6df6`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/b4b6df6520e5a5d2fc9b0355a432846f6002ef42))
+- check pull requests ([`6033fac`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/6033facaf0e52372d31ffb9aa07ca763d163b6db))
+- describe the new server and add the project memory ([`29b6ad7`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/29b6ad795b180f1c825bea0d88bd2e9356eaa150))
+- describe login, accounts and the first administrator ([`198bcec`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/198bcec3a978a1faa866c76e95d126850650cf04))
+- review pull requests and answer mentions with Claude ([`c6f9d5c`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/c6f9d5c64b62f369950f3d0eb946ed5c72c388cb))
+- record that merges to master need CI to pass ([`4f0624b`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/4f0624bcde9d4e31aca79865a85553146a96c13e))
+- **db:** take locks in one place ([`02f3eba`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/02f3eba0be928e0ac87eab33972b745aadf197a4))
+- **db:** share saving a unique value ([`5e48395`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/5e48395a9d938086eb5e307f4a7e40ef59185c40))
+- describe subjects, school years and users ([`ef84935`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/ef849358ec90632531589f29d464d19d39643544))
+- declare types and interfaces in files of their own ([`e365c96`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/e365c9628dfa668e0adfe8b436e18f544786ac48))
+- move utility functions into files of their own ([`29d4e86`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/29d4e86c30a11d6fb8496ea23ab2f606e6635673))
+- **testing:** move the helpers of the specs into files of their own ([`6374899`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/6374899a064e014f5c9609e5791651ddcfb08486))
+- require files of their own for types and utility functions ([`b584ede`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/b584edebb763564921cdd9f6efcf50293d85c1ae))
+- tag every merge into master with a version ([`a1dcc15`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/a1dcc1565dd06b09349f7f4bb8a59634ae33e950))
