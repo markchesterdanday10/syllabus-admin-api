@@ -14,3 +14,9 @@ export type SyllabusStatus = (typeof SYLLABUS_STATUSES)[number];
 
 export const NOTIFICATION_TYPES = ['syllabus-status-changed'] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+export const SYLLABUS_STATUS_LABELS: Record<SyllabusStatus, string> = {
+  'needs-review': 'Needs review',
+  'needs-revisions': 'Needs revisions',
+  approved: 'Approved',
+};
