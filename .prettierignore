@@ -1,5 +1,7 @@
 dist/
 coverage/
 pnpm-lock.yaml
+# Written by the release workflow
+CHANGELOG.md
 # Copied from the frontend, which formats it
 docs/openapi.yaml
