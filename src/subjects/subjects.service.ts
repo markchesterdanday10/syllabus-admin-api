@@ -25,6 +25,16 @@ export function subjectService(subjects: SubjectsRepository) {
       const changes = { ...values, updatedAt: new Date() };
       return existing(await saveUniqueCourseCode(() => subjects.update(id, changes)));
     },
+
+    async remove(id: string): Promise<void> {
+      const result = await subjects.remove(id);
+      if (result === 'missing') {
+        throw notFound('Subject');
+      }
+      if (result === 'in-use') {
+        throw conflict('This subject is still used by a syllabus.');
+      }
+    },
   };
 }
 
