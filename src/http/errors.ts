@@ -1,12 +1,14 @@
-/** Must match `ApiErrorCode` in the contract. */
-export type ApiErrorCode =
-  | 'validation-failed'
-  | 'invalid-credentials'
-  | 'unauthenticated'
-  | 'forbidden'
-  | 'not-found'
-  | 'conflict'
-  | 'internal-error';
+/** `contract.spec.ts` checks that these match the contract. */
+export const API_ERROR_CODES = [
+  'validation-failed',
+  'invalid-credentials',
+  'unauthenticated',
+  'forbidden',
+  'not-found',
+  'conflict',
+  'internal-error',
+] as const;
+export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
 export interface ApiErrorBody {
   code: ApiErrorCode;
