@@ -15,6 +15,9 @@ import type { Database } from './db/database.ts';
 import { attemptLimiter } from './limits/attempt-limiter.ts';
 import { attemptsRepository } from './limits/attempts.repository.ts';
 import type { Mailer } from './mail/mailer.ts';
+import { schoolYearRoutes } from './school-years/school-years.routes.ts';
+import { schoolYearService } from './school-years/school-years.service.ts';
+import { schoolYearsRepository } from './school-years/school-years.repository.ts';
 import { subjectRoutes } from './subjects/subjects.routes.ts';
 import { subjectService } from './subjects/subjects.service.ts';
 import { subjectsRepository } from './subjects/subjects.repository.ts';
@@ -45,5 +48,6 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   api.use('/auth', sessionRoutes(guard));
   api.use('/account', accountRoutes(accountService({ users, resets, sessions, limiter }), guard));
   api.use('/subjects', subjectRoutes(subjectService(subjectsRepository(database))));
+  api.use('/school-years', schoolYearRoutes(schoolYearService(schoolYearsRepository(database))));
   return api;
 }
