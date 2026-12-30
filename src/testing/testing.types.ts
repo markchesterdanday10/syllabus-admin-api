@@ -1,8 +1,9 @@
-import type { RequestHandler, Router } from 'express';
+import type { Router } from 'express';
 import type { Collections, Database } from '../shared/database.types.ts';
 import type { Department, Role, SyllabusStatus } from '../shared/models.types.ts';
+import type { SyllabusFile } from '../shared/records.types.ts';
 import type { ApiClient } from './api-client.ts';
-import type { SEED_IDS } from './seed-data.ts';
+import type { SEED_IDS } from './seed.ts';
 
 export interface Answer<T> {
   status: number;
@@ -10,21 +11,11 @@ export interface Answer<T> {
   body: T;
 }
 
-export interface Mail {
-  to: string;
-  link: string;
-}
-
-export interface TestAppOptions {
-  mails?: Mail[];
-  docs?: RequestHandler;
-}
-
 export interface TestApi {
   readonly database: Database;
   readonly collections: Collections;
   /** What was sent since the test began. */
-  readonly mails: Mail[];
+  readonly mails: { to: string; link: string }[];
   /** A browser that is not logged in. */
   visitor: () => ApiClient;
   /** A browser that is logged in as one of the seeded people. */
@@ -73,7 +64,7 @@ export type SyllabusRow = [
   label: string,
   status: SyllabusStatus,
   pastVersions: number,
-  pdf?: [name: string, sizeBytes: number],
+  file?: SyllabusFile,
 ];
 
 export type CommentRow = [syllabus: number, author: number, body: string];

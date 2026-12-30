@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { SessionBody } from '../shared/auth.types.ts';
-import { useApi } from '../testing/api.utils.ts';
-import { expectError } from '../testing/errors.utils.ts';
-import { SEED_PASSWORD } from '../testing/seed-data.ts';
-import { getSession } from '../testing/session.utils.ts';
-import { logIn } from './auth.spec.utils.ts';
+import { type ApiClient, expectError } from '../testing/api-client.ts';
+import { useApi } from '../testing/api.ts';
+import { SEED_PASSWORD } from '../testing/seed.ts';
+import type { SessionBody } from './auth.types.ts';
 
 const api = useApi();
 
@@ -16,6 +14,19 @@ const NEW_ACCOUNT = {
   password: ' spaced password ',
 };
 
+const login = (
+  email: string,
+  password = SEED_PASSWORD,
+  { client = api.visitor(), network = '203.0.113.1' } = {},
+) =>
+  client.send<SessionBody>(
+    'POST',
+    '/auth/login',
+    { email, password },
+    { 'X-Forwarded-For': network },
+  );
+const session = (client: ApiClient) => client.send<SessionBody>('GET', '/auth/session');
+
 describe('login', () => {
   it.each([
     ['admin@example.com', 'administrator'],
@@ -23,27 +34,24 @@ describe('login', () => {
     ['faculty@example.com', 'faculty'],
   ])('signs in %s as %s and keeps the session', async (email, role) => {
     const client = api.visitor();
-    const { status, body } = await logIn(client, email.toUpperCase());
+    const { status, body } = await login(email.toUpperCase(), SEED_PASSWORD, { client });
     expect(status).toBe(200);
     expect(body.user).toMatchObject({ email, role });
-    expect((await getSession(client)).body).toEqual(body);
+    expect((await session(client)).body).toEqual(body);
   });
 
   it('answers the same for an unknown email and a wrong password', async () => {
     const [unknown, wrong] = await Promise.all([
-      logIn(api.visitor(), 'nobody@example.com'),
-      logIn(api.visitor(), 'admin@example.com', 'short'),
+      login('nobody@example.com'),
+      login('admin@example.com', 'short'),
     ]);
     expect(unknown.status).toBe(401);
     expect(unknown.body).toEqual(wrong.body);
-    await expectError(logIn(api.visitor(), 'nope', ''), 422, 'validation-failed', [
-      'email',
-      'password',
-    ]);
+    await expectError(login('nope', ''), 422, 'validation-failed', ['email', 'password']);
   });
 
   it('hides the session from scripts and other sites', async () => {
-    const { headers } = await logIn(api.visitor(), 'admin@example.com');
+    const { headers } = await login('admin@example.com');
     const [sid = '', xsrf = ''] = headers.getSetCookie();
     expect(sid).toMatch(/^sid=[\w-]{43}; Path=\/; HttpOnly; SameSite=Lax$/);
     expect(xsrf).toMatch(/^XSRF-TOKEN=[\w-]{43}; Path=\/; SameSite=Lax$/);
@@ -53,16 +61,16 @@ describe('login', () => {
     const client = await api.logIn('faculty');
     const old = api.visitor();
     client.cookies.forEach((value, name) => old.cookies.set(name, value));
-    await logIn(client, 'admin@example.com');
-    expect((await getSession(client)).body.user.role).toBe('administrator');
-    await expectError(getSession(old), 401, 'unauthenticated');
+    await login('admin@example.com', SEED_PASSWORD, { client });
+    expect((await session(client)).body.user.role).toBe('administrator');
+    await expectError(session(old), 401, 'unauthenticated');
   });
 
   it('never accepts a session that the server did not create', async () => {
     const client = api.visitor();
     client.cookies.set('sid', 'chosen-by-someone-else');
-    await expectError(getSession(client), 401, 'unauthenticated');
-    await logIn(client, 'admin@example.com');
+    await expectError(session(client), 401, 'unauthenticated');
+    await login('admin@example.com', SEED_PASSWORD, { client });
     expect(client.cookies.get('sid')).not.toBe('chosen-by-someone-else');
   });
 });
@@ -70,48 +78,38 @@ describe('login', () => {
 describe('login limits', () => {
   it('makes an email wait after five wrong passwords, even with the right one', async () => {
     for (let attempt = 1; attempt <= 5; attempt++) {
-      await expectError(
-        logIn(api.visitor(), 'chair@example.com', 'wrong'),
-        401,
-        'invalid-credentials',
-      );
+      await expectError(login('chair@example.com', 'wrong'), 401, 'invalid-credentials');
     }
-    await expectError(logIn(api.visitor(), 'Chair@example.com'), 429, 'too-many-requests');
-    expect((await logIn(api.visitor(), 'faculty@example.com')).status).toBe(200);
+    await expectError(login('Chair@example.com'), 429, 'too-many-requests');
+    expect((await login('faculty@example.com')).status).toBe(200);
   });
 
   it('counts an unknown email the same way, so the limit does not show who has an account', async () => {
     for (let attempt = 1; attempt <= 5; attempt++) {
-      await expectError(logIn(api.visitor(), 'nobody@example.com'), 401, 'invalid-credentials');
+      await expectError(login('nobody@example.com'), 401, 'invalid-credentials');
     }
-    await expectError(logIn(api.visitor(), 'nobody@example.com'), 429, 'too-many-requests');
+    await expectError(login('nobody@example.com'), 429, 'too-many-requests');
   });
 
   it('starts again after a successful login', async () => {
     for (let round = 1; round <= 2; round++) {
       for (let attempt = 1; attempt <= 4; attempt++) {
-        await expectError(
-          logIn(api.visitor(), 'chair@example.com', 'wrong'),
-          401,
-          'invalid-credentials',
-        );
+        await expectError(login('chair@example.com', 'wrong'), 401, 'invalid-credentials');
       }
-      expect((await logIn(api.visitor(), 'chair@example.com')).status).toBe(200);
+      expect((await login('chair@example.com')).status).toBe(200);
     }
   });
 
   it('makes a network wait after wrong passwords for many emails, but not others', async () => {
-    await logIn(api.visitor(), 'admin@example.com', 'wrong');
+    await login('admin@example.com', 'wrong');
     await api.collections.attempts.updateMany({ _id: /^login:network/ }, { $set: { count: 100 } });
-    await expectError(logIn(api.visitor(), 'faculty@example.com'), 429, 'too-many-requests');
-    const elsewhere = '203.0.113.2';
-    expect(
-      (await logIn(api.visitor(), 'faculty@example.com', SEED_PASSWORD, elsewhere)).status,
-    ).toBe(200);
+    await expectError(login('faculty@example.com'), 429, 'too-many-requests');
+    const elsewhere = { network: '203.0.113.2' };
+    expect((await login('faculty@example.com', SEED_PASSWORD, elsewhere)).status).toBe(200);
   });
 
   it('does not count successful logins against the network', async () => {
-    await logIn(api.visitor(), 'admin@example.com');
+    await login('admin@example.com');
     const [record] = await api.collections.attempts.find({ _id: /^login:network/ }).toArray();
     expect(record?.count).toBe(0);
   });
@@ -124,7 +122,7 @@ describe('session', () => {
     client.cookies.forEach((value, name) => copy.cookies.set(name, value));
     expect((await client.send('POST', '/auth/logout', {})).status).toBe(204);
     expect(client.cookies.size).toBe(0);
-    await expectError(getSession(copy), 401, 'unauthenticated');
+    await expectError(session(copy), 401, 'unauthenticated');
   });
 
   it('refuses changes without the right XSRF token, but still allows reading', async () => {
@@ -135,7 +133,7 @@ describe('session', () => {
       client.cookies.set('XSRF-TOKEN', token);
       await expectError(client.send('POST', '/auth/logout', {}), 403, 'forbidden');
     }
-    expect((await getSession(client)).status).toBe(200);
+    expect((await session(client)).status).toBe(200);
     client.cookies.set('XSRF-TOKEN', right);
     expect((await client.send('POST', '/auth/logout', {})).status).toBe(204);
   });
@@ -146,12 +144,12 @@ describe('session', () => {
     const inMinutes = (minutes: number) => new Date(Date.now() + minutes * 60_000);
 
     await sessions.updateMany({}, { $set: { expiresAt: inMinutes(1) } });
-    expect((await getSession(client)).status).toBe(200);
+    expect((await session(client)).status).toBe(200);
     const [extended] = await sessions.find().toArray();
     expect(extended?.expiresAt.getTime()).toBeGreaterThan(inMinutes(119).getTime());
 
     await sessions.updateMany({}, { $set: { expiresAt: inMinutes(-0.01) } });
-    await expectError(getSession(client), 401, 'unauthenticated');
+    await expectError(session(client), 401, 'unauthenticated');
   });
 
   it('ends after 12 hours, however busy it is', async () => {
@@ -162,7 +160,7 @@ describe('session', () => {
       {},
       { $set: { createdAt: new Date(started), expiresAt: new Date(Date.now() + 60_000) } },
     );
-    await getSession(client);
+    await session(client);
     const [record] = await sessions.find().toArray();
     expect(record?.expiresAt.getTime()).toBe(started + 12 * 60 * 60_000);
   });
@@ -171,9 +169,9 @@ describe('session', () => {
     const client = await api.logIn('faculty');
     const { users } = api.collections;
     await users.updateOne({ _id: 'user-03' }, { $set: { role: 'area-chair' } });
-    expect((await getSession(client)).body.user.role).toBe('area-chair');
+    expect((await session(client)).body.user.role).toBe('area-chair');
     await users.deleteOne({ _id: 'user-03' });
-    await expectError(getSession(client), 401, 'unauthenticated');
+    await expectError(session(client), 401, 'unauthenticated');
   });
 
   it('is not readable from the database', async () => {
@@ -197,13 +195,11 @@ describe('signup', () => {
       email: 'new.person@example.com',
       role: 'faculty',
     });
-    expect((await getSession(client)).body).toEqual(body);
+    expect((await session(client)).body).toEqual(body);
     // Passwords are not trimmed.
-    expect(
-      (await logIn(api.visitor(), 'new.person@example.com', NEW_ACCOUNT.password)).status,
-    ).toBe(200);
+    expect((await login('new.person@example.com', NEW_ACCOUNT.password)).status).toBe(200);
     await expectError(
-      logIn(api.visitor(), 'new.person@example.com', NEW_ACCOUNT.password.trim()),
+      login('new.person@example.com', NEW_ACCOUNT.password.trim()),
       401,
       'invalid-credentials',
     );
@@ -247,6 +243,6 @@ describe('signup', () => {
 describe('every other address', () => {
   it('needs a session', async () => {
     await expectError(api.visitor().send('POST', '/auth/logout', {}), 401, 'unauthenticated');
-    await expectError(getSession(api.visitor()), 401, 'unauthenticated');
+    await expectError(session(api.visitor()), 401, 'unauthenticated');
   });
 });
