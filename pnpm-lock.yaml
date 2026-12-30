@@ -191,6 +191,9 @@ importers:
       helmet:
         specifier: ^9.0.0
         version: 9.0.0
+      mongodb:
+        specifier: ^7.10.1
+        version: 7.10.1
       pino:
         specifier: ^10.4.0
         version: 10.4.0

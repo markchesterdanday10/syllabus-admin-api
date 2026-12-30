@@ -13,7 +13,10 @@ export function createLogger(
   return pino({
     ...options,
     ...(!production && {
-      transport: { target: 'pino-pretty', options: { translateTime: 'SYS:HH:MM:ss' } },
+      transport: {
+        target: 'pino-pretty',
+        options: { singleLine: true, translateTime: 'SYS:HH:MM:ss' },
+      },
     }),
   });
 }

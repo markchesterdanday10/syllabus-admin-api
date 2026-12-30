@@ -7,9 +7,11 @@ import { serve } from './testing/serve.ts';
 
 let log: string;
 let url: string;
+let checkHealth: () => Promise<void>;
 
 beforeEach(async () => {
   log = '';
+  checkHealth = () => Promise.resolve();
   const logger = createLogger(
     { production: true, logLevel: 'info' },
     { write: (line) => (log += line) },
@@ -23,7 +25,7 @@ beforeEach(async () => {
   api.get('/bug', async () => {
     await Promise.reject(new Error('secret detail'));
   });
-  url = await serve(createApp({ logger, api }));
+  url = await serve(createApp({ logger, api, checkHealth: () => checkHealth() }));
 });
 
 const post = (body: string, type = 'application/json') =>
@@ -73,6 +75,16 @@ describe('request bodies', () => {
     const response = await post(JSON.stringify('a'.repeat(200_000)));
     expect(response.status).toBe(413);
     expect(await response.json()).toMatchObject({ code: 'validation-failed' });
+  });
+});
+
+describe('/health', () => {
+  it('reports whether the server can do its work', async () => {
+    expect((await fetch(`${url}/health`)).status).toBe(200);
+    checkHealth = () => Promise.reject(new Error('No database'));
+    const response = await fetch(`${url}/health`);
+    expect(response.status).toBe(500);
+    expect(await response.text()).not.toContain('No database');
   });
 });
 
