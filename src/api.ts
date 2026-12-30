@@ -15,6 +15,9 @@ import type { Database } from './db/database.ts';
 import { attemptLimiter } from './limits/attempt-limiter.ts';
 import { attemptsRepository } from './limits/attempts.repository.ts';
 import type { Mailer } from './mail/mailer.ts';
+import { subjectRoutes } from './subjects/subjects.routes.ts';
+import { subjectService } from './subjects/subjects.service.ts';
+import { subjectsRepository } from './subjects/subjects.repository.ts';
 import { usersRepository } from './users/users.repository.ts';
 
 interface ApiParts {
@@ -41,5 +44,6 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   api.use(guard.requireSession);
   api.use('/auth', sessionRoutes(guard));
   api.use('/account', accountRoutes(accountService({ users, resets, sessions, limiter }), guard));
+  api.use('/subjects', subjectRoutes(subjectService(subjectsRepository(database))));
   return api;
 }
