@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loggedBy } from './testing/logged.utils.ts';
+import { loggedBy } from '../../testing/logged.utils.ts';
 
 describe('createLogger', () => {
   const logged = (error: unknown) =>
