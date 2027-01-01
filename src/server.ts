@@ -11,7 +11,6 @@ export function startServer(config: Config, logger: Logger, database: Database):
     logger,
     trustedProxies: config.trustedProxies,
     api: createApi({ config, database, logger, mailer: logMailer(logger, config) }),
-    checkHealth: database.ping,
     // Strangers do not need a map of the server, or a page to try it from.
     docs: config.production ? undefined : docsRoutes(),
   });

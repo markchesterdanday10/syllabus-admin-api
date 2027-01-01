@@ -12,7 +12,7 @@ const documented = Object.entries(readDocument().paths).flatMap(([path, item]) =
   Object.entries(item)
     .filter(([method]) => ['get', 'post', 'put', 'patch', 'delete'].includes(method))
     .map(([method, operation]) => ({
-      address: `${method.toUpperCase()} ${path === '/health' ? '' : '/api'}${path}`,
+      address: `${method.toUpperCase()} /api${path}`,
       tag: (operation as { tags: string[] }).tags[0] ?? '',
     })),
 );

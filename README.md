@@ -20,7 +20,7 @@ pnpm dev
 The database keeps running until `docker compose stop`, which keeps its data. `docker-compose.yml` holds
 its settings.
 
-The server listens on http://127.0.0.1:3000. http://127.0.0.1:3000/health shows whether it works.
+The server listens on http://127.0.0.1:3000.
 
 | Role          | Email                 | Password      |
 | ------------- | --------------------- | ------------- |

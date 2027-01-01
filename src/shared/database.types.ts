@@ -42,8 +42,6 @@ export interface Database {
    * reading, or what was read can change before the transaction saves.
    */
   lock: (name: LockName, session: ClientSession) => Promise<void>;
-  /** Fails when the database cannot answer. */
-  ping: () => Promise<void>;
   close: () => Promise<void>;
 }
 

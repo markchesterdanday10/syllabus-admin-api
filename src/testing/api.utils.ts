@@ -34,7 +34,6 @@ export function createTestApp(
         },
       },
     }),
-    checkHealth: database.ping,
     docs,
   });
 }
