@@ -34,7 +34,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - The frontend repo owns the contract. `docs/openapi.yaml` is a copy: change it there first, together with its models and mock, then copy it here.
 - The mock in the frontend (`src/mocks/handlers/`) is the example for every rule and message. Its specs show the cases to cover.
 - `src/testing/seed-data.ts` holds the same records and IDs as the mock's seed, so the browser tests can run against this server.
-- `/docs` shows the contract with Swagger, except in production. `src/docs/docs.utils.ts` adds what only this server has, such as `/health`.
+- `/docs` shows the contract with Swagger, except in production. `src/docs/docs.utils.ts` adds the login example and marks what is not built yet.
 - The old Firebase data is in `firebase_*` collections of the local database, which `pnpm seed` leaves alone. `_id` is the Firebase key, and `parentKey` is the post of a comment or history record.
 - IDs are UUIDs stored as text in `_id`, so records can move to another kind of database.
 - Deleted accounts move to `formerUsers` with only ID, name and department, because syllabi and comments still name them.

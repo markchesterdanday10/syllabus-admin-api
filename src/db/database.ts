@@ -43,9 +43,6 @@ export async function connectDatabase(uri: string): Promise<Database> {
     lock: async (_id, session) => {
       await collections.locks.updateOne({ _id }, { $inc: { uses: 1 } }, { session });
     },
-    ping: async () => {
-      await db.command({ ping: 1 });
-    },
     close: () => client.close(),
   };
 }

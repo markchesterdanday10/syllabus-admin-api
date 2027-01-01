@@ -9,8 +9,6 @@ export interface AppParts {
   trustedProxies: number;
   /** Everything under `/api`. */
   api: RequestHandler;
-  /** Fails when the server cannot do its work. */
-  checkHealth: () => Promise<void>;
   /** The page at `/docs`. Left out in production. */
   docs?: RequestHandler | undefined;
 }

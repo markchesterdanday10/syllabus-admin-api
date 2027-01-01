@@ -6,10 +6,6 @@ import { connectDatabase } from './database.ts';
 const database = useDatabase();
 
 describe('connectDatabase', () => {
-  it('answers a ping', async () => {
-    await expect(database().ping()).resolves.toBeUndefined();
-  });
-
   it('gives up within seconds when there is no database', async () => {
     await expect(connectDatabase('mongodb://127.0.0.1:1/none')).rejects.toThrow('ECONNREFUSED');
   }, 10_000);
