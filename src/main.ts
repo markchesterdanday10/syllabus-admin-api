@@ -1,9 +1,10 @@
+import settings from 'config';
 import { readConfig } from './config.ts';
 import { connectDatabase } from './db/database.ts';
 import { createLogger } from './shared/utils/logger.ts';
 import { startServer } from './server.ts';
 
-const config = readConfig(process.env);
+const config = readConfig(settings, process.env.NODE_ENV);
 const logger = createLogger(config);
 
 try {

@@ -19,6 +19,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - Sessions end after 2 hours without activity and after 12 hours at most. Changing a password logs out the person's other devices.
 - Reset links are printed in the terminal until a mail service is chosen. In production they are not, because anyone who reads the log could use them.
 - Signup is open to anyone and always creates a faculty account. The first administrator signs up and then gets the role with `pnpm make-admin`.
+- Settings come from the `config` package, not from `.env` files. Secrets go in `config/local.json`, which Git ignores, never in `config/default.json`.
 - The old data is for testing. It is first copied as it is and fitted to the schema later. The export never enters Git.
 - Every merge into `master` gets a version tag and an entry in `CHANGELOG.md`, see `RELEASE.md`. Only the deploy key of the release workflow may push to `master` directly.
 - Types, interfaces and utility functions are never declared in services, specs or similar files. "Types and utility functions" in `CLAUDE.md` says where they go, and ESLint checks it.
@@ -52,7 +53,6 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - **Who is signed in:** `currentUser(res)`.
 - **Unique values:** `saveUnique()`, or `saveUniqueUser()` for an email or employee ID.
 - **Rules about other records:** a transaction that calls `lock()` first, as in `SubjectsRepository.remove()`.
-- **Errors:** the helpers in `src/shared/errors.utils.ts`.
 
 ## Traps
 
