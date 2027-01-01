@@ -4,11 +4,11 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 
 **Before editing:** follow "Project Memory" in `CLAUDE.md`, which says when to update this file and in what format. This repo is public: no secrets, real names, real emails or private URLs.
 
-## Status (2026-12-30)
+## Status (2027-01-02)
 
 - Backend of the `syllabus-admin-ui` repo, whose finished screens run on a mock API until this server replaces it.
 - Done: 1 foundation, 2 login and account (`/auth`, `/account`), 3 subjects, school years and faculty (`/subjects`, `/school-years`, `/users`).
-- Next: 4 syllabi, notifications and dashboard, 5 connect the frontend, 6 import the old data.
+- Next: 4 syllabi, notifications and dashboard, 5 connect the frontend, 6 fit the old data to the schema. It is already in the local database as it is.
 - Later, in their own sessions: status criteria, file upload, a second database, hosting and real emails.
 
 ## Decisions
@@ -19,9 +19,8 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - Sessions end after 2 hours without activity and after 12 hours at most. Changing a password logs out the person's other devices.
 - Reset links are printed in the terminal until a mail service is chosen. In production they are not, because anyone who reads the log could use them.
 - Signup is open to anyone and always creates a faculty account. The first administrator signs up and then gets the role with `pnpm make-admin`.
-- The old data is imported in step 6 for testing. The backup never enters Git.
+- The old data is for testing. It is first copied as it is and fitted to the schema later. The export never enters Git.
 - Every merge into `master` gets a version tag and an entry in `CHANGELOG.md`, see `RELEASE.md`. Only the deploy key of the release workflow may push to `master` directly.
-
 - Types, interfaces and utility functions are never declared in services, specs or similar files. "Types and utility functions" in `CLAUDE.md` says where they go, and ESLint checks it.
 
 ## Open questions (ask the owner, do not assume)
@@ -35,6 +34,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - The mock in the frontend (`src/mocks/handlers/`) is the example for every rule and message. Its specs show the cases to cover.
 - `src/testing/seed-data.ts` holds the same records and IDs as the mock's seed, so the browser tests can run against this server.
 - `/docs` shows the contract with Swagger, except in production. `src/docs/docs.utils.ts` adds what only this server has, such as `/health`.
+- The old Firebase data is in `firebase_*` collections of the local database, which `pnpm seed` leaves alone. `_id` is the Firebase key, and `parentKey` is the post of a comment or history record.
 - IDs are UUIDs stored as text in `_id`, so records can move to another kind of database.
 - Deleted accounts move to `formerUsers` with only ID, name and department, because syllabi and comments still name them.
 - `src/api.ts` puts all routes together. Everything after `requireSession` needs a session and, for changes, the XSRF token.
@@ -67,6 +67,8 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - `req.body` is undefined when a body is not JSON. Report it as 422 after the 401, 404 and 403 checks.
 - MongoDB error messages contain the rejected value, such as an email. `describeError` in `src/logger.utils.ts` hides it.
 - `typescript` stays on 6 until `typescript-eslint` supports 7, and `mongodb` on 7 until `mongodb-memory-server-core` moves to 8.
+- Never run `docker compose down -v`. It deletes the old Firebase data too, and the script that copied it is gone.
+- Some old Firebase comments and posts name a post or user that no longer exists. Uploaded files are not in the export, only their paths.
 - Git Bash on Windows cannot send Ctrl+C to Node, so `timeout` leaves servers running.
 
 ## Working agreements
