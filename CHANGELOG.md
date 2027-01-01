@@ -3,6 +3,16 @@
 Every merge into `master`, newest first. The release workflow writes this file, and `RELEASE.md`
 explains how. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.3](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.1.2...v0.1.3) - 2027-01-01
+
+**Merged [#10](https://github.com/markchesterdanday10/syllabus-admin-api/pull/10):** build: run the local database in Docker\
+Branch `build/docker-database` · Commit [`3502963`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/3502963bf968be446074a4054023533ff891037d) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+### Changed
+
+- run the local database in Docker ([`049c8d6`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/049c8d67fa8582fd3d49ce4fff6ed8641ddecc36))
+- record where the old Firebase data is ([`3502963`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/3502963bf968be446074a4054023533ff891037d))
+
 ## [0.1.2](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.1.1...v0.1.2) - 2026-12-30
 
 **Merged [#9](https://github.com/markchesterdanday10/syllabus-admin-api/pull/9):** ci: only run the tests and the build\
