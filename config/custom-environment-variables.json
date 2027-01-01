@@ -1,0 +1,12 @@
+{
+  "server": {
+    "host": "HOST",
+    "port": "PORT",
+    "trustedProxies": "TRUSTED_PROXIES"
+  },
+  "appUrl": "APP_URL",
+  "mongodb": {
+    "uri": "MONGODB_URI"
+  },
+  "logLevel": "LOG_LEVEL"
+}

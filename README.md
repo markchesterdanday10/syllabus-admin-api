@@ -64,16 +64,35 @@ then run `pnpm make-admin name@example.com`. Administrators can give others a ro
 
 ## Settings
 
-Development needs none. To change one, copy `.env.example` to `.env`; that file explains each
-setting. In production, `MONGODB_URI` and `APP_URL` are required, and `TRUSTED_PROXIES` has to fit the
-hosting platform.
+The [`config`](https://github.com/node-config/node-config) package reads them from `config/`. Later
+ones win:
+
+1. `default.json`: the defaults, which are committed. Never put a secret here.
+2. `local.json`: your own settings and secrets, which Git ignores. Copy `local.example.json` to start.
+3. Environment variables, for hosting. `custom-environment-variables.json` lists their names.
+
+Development needs no changes. An empty setting counts as not set.
+
+| Setting                 | Variable          | What it does                                                         |
+| ----------------------- | ----------------- | -------------------------------------------------------------------- |
+| `server.host`           | `HOST`            | `0.0.0.0` accepts connections from other computers                   |
+| `server.port`           | `PORT`            | Port of the server                                                   |
+| `server.trustedProxies` | `TRUSTED_PROXIES` | How many proxies stand in front of the server, usually 1 when hosted |
+| `appUrl`                | `APP_URL`         | Address of the panel, for links in emails                            |
+| `mongodb.uri`           | `MONGODB_URI`     | Database address with its login. Empty means the one of `pnpm db`    |
+| `logLevel`              | `LOG_LEVEL`       | `debug`, `info`, `warn`, `error` or `silent`                         |
+
+In production, set `NODE_ENV=production`. `mongodb.uri` and `appUrl` are then required. With
+`trustedProxies` too low, everyone shares one limit for login attempts. Too high, and people can get
+around the limits.
 
 ## Layout
 
 - `src/main.ts`, `src/server.ts`: connect to the database and start the server
 - `src/app.ts`: what every request goes through
 - `src/api.ts`: all routes under `/api`
-- `src/config.ts`: reads and checks the settings
+- `config/`: the settings
+- `src/config.ts`: checks the settings
 - `src/shared/`: types and utility functions that several folders use
 - `src/db/`: connection, locks and indexes
 - `src/http/`: what happens to every request, such as error answers and the request log

@@ -1,10 +1,11 @@
+import settings from 'config';
 import { readConfig } from '../src/config.ts';
 import { connectDatabase } from '../src/db/database.ts';
 import { SEED_PASSWORD } from '../src/testing/seed-data.ts';
 import { seedDatabase } from '../src/testing/seed.utils.ts';
 
 /** Replaces the data of the local database with made-up records. */
-const { databaseUri, production } = readConfig(process.env);
+const { databaseUri, production } = readConfig(settings, process.env.NODE_ENV);
 
 // This deletes everything and adds an administrator whose password is public.
 if (production || !/^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(databaseUri)) {

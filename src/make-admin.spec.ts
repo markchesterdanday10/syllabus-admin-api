@@ -9,6 +9,7 @@ beforeEach(() => seedDatabase(database()));
 
 it('gives the administrator role to an existing account only', async () => {
   const script = fileURLToPath(new URL('make-admin.ts', import.meta.url));
+  // Without this address, the script would use the database in `config/local.json`.
   const env = { ...process.env, MONGODB_URI: database().uri };
   const run = (...args: string[]) =>
     spawnSync(process.execPath, [script, ...args], { env, encoding: 'utf8' });

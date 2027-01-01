@@ -1,0 +1,10 @@
+{
+  "mongodb": {
+    "uri": "",
+    "username": "",
+    "password": ""
+  },
+  "server": {
+    "port": 3000
+  }
+}

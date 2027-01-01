@@ -12,11 +12,11 @@
   },
   "scripts": {
     "db": "docker compose up -d --wait",
-    "seed": "node --env-file-if-exists=.env scripts/seed.ts",
-    "make-admin": "node --env-file-if-exists=.env src/make-admin.ts",
-    "dev": "node --watch --env-file-if-exists=.env src/main.ts",
+    "seed": "node scripts/seed.ts",
+    "make-admin": "node src/make-admin.ts",
+    "dev": "node --watch src/main.ts",
     "build": "tsc -p tsconfig.build.json",
-    "start": "node --enable-source-maps --env-file-if-exists=.env dist/main.js",
+    "start": "node --enable-source-maps dist/main.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
@@ -47,6 +47,7 @@
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
+    "config": "^5.0.1",
     "express": "^5.3.0",
     "helmet": "^9.0.0",
     "mongodb": "^7.10.1",

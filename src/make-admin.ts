@@ -1,3 +1,4 @@
+import settings from 'config';
 import { readConfig } from './config.ts';
 import { connectDatabase } from './db/database.ts';
 import { usersRepository } from './users/users.repository.ts';
@@ -12,7 +13,7 @@ if (!email) {
   process.exit(1);
 }
 
-const database = await connectDatabase(readConfig(process.env).databaseUri);
+const database = await connectDatabase(readConfig(settings, process.env.NODE_ENV).databaseUri);
 try {
   const users = usersRepository(database);
   const user = await users.findByEmail(email);
