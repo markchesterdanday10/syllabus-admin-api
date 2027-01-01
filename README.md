@@ -7,15 +7,18 @@ the panel runs on its own mock API.
 
 ## Run it
 
-You need Node.js 24.12 or later and pnpm. MongoDB does not have to be installed: `pnpm db` downloads
-it the first time.
+You need Node.js 24.12 or later, pnpm and Docker, which has to be running. MongoDB does not have to be
+installed: `pnpm db` downloads it the first time.
 
 ```bash
 pnpm install
-pnpm db      # keep this running, and use a second terminal for the rest
+pnpm db      # starts the database in the background
 pnpm seed    # fills the database with made-up data
 pnpm dev
 ```
+
+The database keeps running until `docker compose stop`, which keeps its data. `docker-compose.yml` holds
+its settings.
 
 The server listens on http://127.0.0.1:3000. http://127.0.0.1:3000/health shows whether it works.
 
@@ -36,19 +39,19 @@ yet. It does not exist in production.
 
 ## Commands
 
-| Command             | What it does                                           |
-| ------------------- | ------------------------------------------------------ |
-| `pnpm db`           | Local MongoDB on port 27017, with its data in `.data/` |
-| `pnpm seed`         | Replaces the local data with made-up records           |
-| `pnpm make-admin`   | Makes an existing account an administrator             |
-| `pnpm dev`          | Server that restarts when the code changes             |
-| `pnpm build`        | Compiles the server to `dist/`                         |
-| `pnpm start`        | Runs the compiled server                               |
-| `pnpm test`         | Tests, on a temporary MongoDB of their own             |
-| `pnpm lint`         | ESLint                                                 |
-| `pnpm type-check`   | Type check without building                            |
-| `pnpm format`       | Formats the code with Prettier                         |
-| `pnpm format:check` | Checks formatting without changing files               |
+| Command             | What it does                                      |
+| ------------------- | ------------------------------------------------- |
+| `pnpm db`           | Starts the local MongoDB in Docker, on port 27017 |
+| `pnpm seed`         | Replaces the local data with made-up records      |
+| `pnpm make-admin`   | Makes an existing account an administrator        |
+| `pnpm dev`          | Server that restarts when the code changes        |
+| `pnpm build`        | Compiles the server to `dist/`                    |
+| `pnpm start`        | Runs the compiled server                          |
+| `pnpm test`         | Tests, on a temporary MongoDB of their own        |
+| `pnpm lint`         | ESLint                                            |
+| `pnpm type-check`   | Type check without building                       |
+| `pnpm format`       | Formats the code with Prettier                    |
+| `pnpm format:check` | Checks formatting without changing files          |
 
 A commit formats and lints the changed files. A push first runs `format:check`, `lint` and `type-check`,
 and stops when one fails. CI runs the tests and the build on every pull request, and both must pass

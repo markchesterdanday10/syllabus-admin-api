@@ -13,7 +13,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 
 ## Decisions
 
-- MongoDB for now. The owner plans a mix of databases, so only `src/db/` and `*.repository.ts` may import `mongodb` (ESLint checks this).
+- MongoDB for now, which `pnpm db` runs in Docker for development. The owner plans a mix of databases, so only `src/db/` and `*.repository.ts` may import `mongodb` (ESLint checks this).
 - Syllabus status will later follow from criteria instead of being set by hand. Until then, copy the current manual status as it is and keep it in one place.
 - Login: 5 wrong passwords for one email within 15 minutes means a 15 minute wait. Forgot password: 3 requests per email an hour. Limits per network are looser, because a whole campus can share one address. All are in `src/limits/attempt-rules.ts`.
 - Sessions end after 2 hours without activity and after 12 hours at most. Changing a password logs out the person's other devices.
@@ -67,7 +67,6 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - `req.body` is undefined when a body is not JSON. Report it as 422 after the 401, 404 and 403 checks.
 - MongoDB error messages contain the rejected value, such as an email. `describeError` in `src/logger.utils.ts` hides it.
 - `typescript` stays on 6 until `typescript-eslint` supports 7, and `mongodb` on 7 until `mongodb-memory-server-core` moves to 8.
-- MongoDB's version is pinned in `package.json` under `config`. Changing it can make the files in `.data/` unreadable: delete that folder and run `pnpm seed` again.
 - Git Bash on Windows cannot send Ctrl+C to Node, so `timeout` leaves servers running.
 
 ## Working agreements

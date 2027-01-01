@@ -11,7 +11,7 @@
     "node": ">=24.12"
   },
   "scripts": {
-    "db": "node scripts/local-db.ts",
+    "db": "docker compose up -d --wait",
     "seed": "node --env-file-if-exists=.env scripts/seed.ts",
     "make-admin": "node --env-file-if-exists=.env src/make-admin.ts",
     "dev": "node --watch --env-file-if-exists=.env src/main.ts",
