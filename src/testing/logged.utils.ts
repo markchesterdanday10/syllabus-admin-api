@@ -1,5 +1,5 @@
 import type { Logger } from 'pino';
-import { createLogger } from '../logger.ts';
+import { createLogger } from '../shared/utils/logger.ts';
 
 /** Everything that `work` writes to the log. */
 export async function loggedBy(work: (logger: Logger) => unknown): Promise<string> {

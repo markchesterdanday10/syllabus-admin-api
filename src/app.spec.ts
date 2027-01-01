@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
-import { createLogger } from './logger.ts';
+import { createLogger } from './shared/utils/logger.ts';
 import { conflict, tooManyRequests } from './shared/errors.utils.ts';
 import { serve } from './testing/serve.utils.ts';
 

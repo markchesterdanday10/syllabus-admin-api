@@ -5,7 +5,7 @@ import type { Express } from 'express';
 import { afterAll, beforeAll, beforeEach, expect } from 'vitest';
 import { createApi } from '../api.ts';
 import { createApp } from '../app.ts';
-import { createLogger } from '../logger.ts';
+import { createLogger } from '../shared/utils/logger.ts';
 import type { Database } from '../shared/database.types.ts';
 import { ApiClient } from './api-client.ts';
 import { useDatabase } from './database.utils.ts';
