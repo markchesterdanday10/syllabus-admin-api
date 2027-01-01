@@ -43,7 +43,6 @@ yet. It does not exist in production.
 | ------------------- | ------------------------------------------------- |
 | `pnpm db`           | Starts the local MongoDB in Docker, on port 27017 |
 | `pnpm seed`         | Replaces the local data with made-up records      |
-| `pnpm make-admin`   | Makes an existing account an administrator        |
 | `pnpm dev`          | Server that restarts when the code changes        |
 | `pnpm build`        | Compiles the server to `dist/`                    |
 | `pnpm start`        | Runs the compiled server                          |
@@ -56,11 +55,6 @@ yet. It does not exist in production.
 A commit formats and lints the changed files. A push first runs `format:check`, `lint` and `type-check`,
 and stops when one fails. CI runs the tests and the build on every pull request, and both must pass
 before it can be merged.
-
-## First administrator
-
-Signing up always creates a faculty account. To get the first administrator, sign up in the panel and
-then run `pnpm make-admin name@example.com`. Administrators can give others a role in the panel.
 
 ## Settings
 
