@@ -18,8 +18,8 @@ import { schoolYearService } from './pages/school-years/school-years.service.ts'
 import { subjectsRepository } from './pages/subjects/subjects.repository.ts';
 import { subjectRoutes } from './pages/subjects/subjects.routes.ts';
 import { subjectService } from './pages/subjects/subjects.service.ts';
-import { syllabiRepository } from './pages/syllabi/syllabi.repository.ts';
-import { syllabusService } from './pages/syllabi/syllabi.service.ts';
+import { SyllabiRepository } from './pages/syllabi/syllabi.repository.ts';
+import { SyllabusService } from './pages/syllabi/syllabi.service.ts';
 import { UniqueUsers } from './pages/users/unique-users.ts';
 import { UsersRepository } from './pages/users/users.repository.ts';
 import { userRoutes } from './pages/users/users.routes.ts';
@@ -32,7 +32,7 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   const limiter = new AttemptLimiter(new AttemptsRepository(database));
   const sessions = sessionService(sessionsRepository(database));
   const resets = passwordResetsRepository(database);
-  const syllabi = syllabusService(syllabiRepository(database));
+  const syllabi = new SyllabusService(new SyllabiRepository(database));
   const guard = sessionGuard(sessions, users, config.production);
 
   const api = Router();
