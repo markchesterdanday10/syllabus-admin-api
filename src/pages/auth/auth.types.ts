@@ -4,7 +4,6 @@ import type { Mailer } from '../../shared/mail.types.ts';
 import type { Department } from '../../shared/models.types.ts';
 import type { SessionRecord } from '../../shared/records.types.ts';
 import type { UsersStore } from '../../shared/users.types.ts';
-import type { authService } from './auth.service.ts';
 import type { Sessions } from './sessions.ts';
 
 export interface Credentials {
@@ -17,8 +16,6 @@ export interface NewAccount extends Credentials {
   name: string;
   department: Department;
 }
-
-export type AuthService = ReturnType<typeof authService>;
 
 export interface PasswordResetParts {
   users: UsersStore;
