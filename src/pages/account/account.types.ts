@@ -1,5 +1,5 @@
+import type { AttemptLimiter } from '../../limits/attempt-limiter.ts';
 import type { PasswordResetsRepository, Sessions } from '../../shared/auth.types.ts';
-import type { AttemptLimiter } from '../../shared/limits.types.ts';
 import type { Department } from '../../shared/models.types.ts';
 import type { UsersRepository } from '../../shared/users.types.ts';
 import type { accountService } from './account.service.ts';

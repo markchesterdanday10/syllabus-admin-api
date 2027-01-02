@@ -1,18 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { AttemptLimiter } from '../shared/limits.types.ts';
 import { useDatabase } from '../testing/database.utils.ts';
-import { attemptLimiter } from './attempt-limiter.ts';
-import { attemptsRepository } from './attempts.repository.ts';
+import { AttemptLimiter } from './attempt-limiter.ts';
+import { AttemptsRepository } from './attempts.repository.ts';
 import { attempt, attempts, passTime } from './limits.spec.utils.ts';
 
 const database = useDatabase();
 let limiter: AttemptLimiter;
 
 beforeEach(() => {
-  limiter = attemptLimiter(attemptsRepository(database()));
+  limiter = new AttemptLimiter(new AttemptsRepository(database()));
 });
 
-describe('attemptLimiter', () => {
+describe('AttemptLimiter', () => {
   it('refuses the attempt after the last allowed one, and says how long to wait', async () => {
     await attempts(limiter, 5);
     await expect(attempt(limiter)).rejects.toMatchObject({

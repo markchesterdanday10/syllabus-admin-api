@@ -1,5 +1,5 @@
 import type { Database } from '../shared/database.types.ts';
-import type { AttemptLimiter } from '../shared/limits.types.ts';
+import type { AttemptLimiter } from './attempt-limiter.ts';
 
 /** One failed login. */
 export const attempt = (limiter: AttemptLimiter, who = 'a@example.com') =>
