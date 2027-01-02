@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
 import { loggedBy } from '../testing/logged.utils.ts';
-import { logMailer } from './mailer.ts';
+import { LogMailer } from './mailer.ts';
 
 it('shows the link in development only, and never the email', async () => {
   const logged = (production: boolean) =>
     loggedBy((logger) =>
-      logMailer(logger, { production }).sendPasswordReset(
+      new LogMailer(logger, { production }).sendPasswordReset(
         'rowan@example.com',
         'http://localhost:4200/reset-password?token=abc',
       ),
