@@ -1,7 +1,15 @@
-import type { SyllabiRepository, SyllabusListQuery } from './syllabi.types.ts';
+import type { FoundPage } from '../../shared/database.types.ts';
+import type { JoinedSyllabus } from '../../shared/syllabi.types.ts';
+import type { SyllabiStore, SyllabusListQuery } from './syllabi.types.ts';
 
-export function syllabusService(syllabi: SyllabiRepository) {
-  return {
-    pageOf: (authorId: string, query: SyllabusListQuery) => syllabi.pageOf(authorId, query),
-  };
+export class SyllabusService {
+  readonly #syllabi: SyllabiStore;
+
+  constructor(syllabi: SyllabiStore) {
+    this.#syllabi = syllabi;
+  }
+
+  pageOf(authorId: string, query: SyllabusListQuery): Promise<FoundPage<JoinedSyllabus>> {
+    return this.#syllabi.pageOf(authorId, query);
+  }
 }

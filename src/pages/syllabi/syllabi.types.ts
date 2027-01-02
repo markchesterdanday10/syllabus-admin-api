@@ -1,7 +1,11 @@
 import type { z } from 'zod';
-import type { syllabiRepository } from './syllabi.repository.ts';
+import type { FoundPage } from '../../shared/database.types.ts';
+import type { JoinedSyllabus } from '../../shared/syllabi.types.ts';
 import type { syllabusList } from './syllabus-list.ts';
 
 export type SyllabusListQuery = z.infer<typeof syllabusList>;
 
-export type SyllabiRepository = ReturnType<typeof syllabiRepository>;
+export interface SyllabiStore {
+  /** The syllabi of one author. */
+  pageOf(authorId: string, query: SyllabusListQuery): Promise<FoundPage<JoinedSyllabus>>;
+}

@@ -1,4 +1,3 @@
-import type { syllabusService } from '../pages/syllabi/syllabi.service.ts';
 import type { Department, SyllabusStatus } from './models.types.ts';
 import type {
   SchoolYearRecord,
@@ -28,5 +27,3 @@ export interface Syllabus {
   createdAt: string;
   updatedAt: string;
 }
-
-export type SyllabusService = ReturnType<typeof syllabusService>;
