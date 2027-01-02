@@ -15,9 +15,9 @@ import { Sessions } from './pages/auth/sessions.ts';
 import { schoolYearsRepository } from './pages/school-years/school-years.repository.ts';
 import { schoolYearRoutes } from './pages/school-years/school-years.routes.ts';
 import { schoolYearService } from './pages/school-years/school-years.service.ts';
-import { subjectsRepository } from './pages/subjects/subjects.repository.ts';
-import { subjectRoutes } from './pages/subjects/subjects.routes.ts';
-import { subjectService } from './pages/subjects/subjects.service.ts';
+import { SubjectsRepository } from './pages/subjects/subjects.repository.ts';
+import { SubjectRoutes } from './pages/subjects/subjects.routes.ts';
+import { SubjectService } from './pages/subjects/subjects.service.ts';
 import { SyllabiRepository } from './pages/syllabi/syllabi.repository.ts';
 import { SyllabusService } from './pages/syllabi/syllabi.service.ts';
 import { UniqueUsers } from './pages/users/unique-users.ts';
@@ -54,7 +54,8 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
     accountRoutes(accountService({ users, uniqueUsers, resets, sessions, limiter }), guard),
   );
   api.use('/users', userRoutes(userService(users, uniqueUsers), syllabi, guard));
-  api.use('/subjects', subjectRoutes(subjectService(subjectsRepository(database)), guard));
+  const subjects = new SubjectService(new SubjectsRepository(database));
+  api.use('/subjects', new SubjectRoutes(subjects, guard).router);
   api.use(
     '/school-years',
     schoolYearRoutes(schoolYearService(schoolYearsRepository(database)), guard),

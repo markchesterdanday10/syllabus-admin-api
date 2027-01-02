@@ -1,9 +1,9 @@
-import { Router } from 'express';
+import { type RequestHandler, Router } from 'express';
 import { z } from 'zod';
 import { listQuery, parseListQuery, toPage } from '../../shared/list-query.utils.ts';
 import { parseBody, text } from '../../shared/request-values.utils.ts';
 import type { SessionGuard } from '../auth/session-guard.ts';
-import type { SubjectService } from './subjects.types.ts';
+import type { SubjectService } from './subjects.service.ts';
 import { toSubject } from './subjects.utils.ts';
 
 const subjectList = listQuery({
@@ -23,33 +23,42 @@ const subjectBody = z.object({
     .refine((units) => units > 0 && units <= 12 && Number.isInteger(units * 2), BAD_CREDIT_UNITS),
 });
 
-export function subjectRoutes(subjects: SubjectService, guard: SessionGuard): Router {
-  const router = Router();
-  const administrator = guard.requireRole('administrator');
+export class SubjectRoutes {
+  readonly router = Router();
+  readonly #subjects: SubjectService;
 
-  router.get('/', async (req, res) => {
+  constructor(subjects: SubjectService, guard: SessionGuard) {
+    this.#subjects = subjects;
+    const administrator = guard.requireRole('administrator');
+    this.router.get('/', this.#list);
+    this.router.get('/:id', this.#read);
+    this.router.post('/', administrator, this.#create);
+    this.router.put('/:id', administrator, this.#replace);
+    this.router.delete('/:id', administrator, this.#remove);
+  }
+
+  readonly #list: RequestHandler = async (req, res) => {
     const query = parseListQuery(subjectList, req.query);
-    res.json(toPage(query, await subjects.page(query), toSubject));
-  });
+    res.json(toPage(query, await this.#subjects.page(query), toSubject));
+  };
 
-  router.get('/:id', async (req, res) => {
-    res.json(toSubject(await subjects.get(req.params.id)));
-  });
+  readonly #read: RequestHandler<{ id: string }> = async (req, res) => {
+    res.json(toSubject(await this.#subjects.get(req.params.id)));
+  };
 
-  router.post('/', administrator, async (req, res) => {
-    const subject = await subjects.create(parseBody(subjectBody, req.body));
+  readonly #create: RequestHandler = async (req, res) => {
+    const subject = await this.#subjects.create(parseBody(subjectBody, req.body));
     res.status(201).json(toSubject(subject));
-  });
+  };
 
-  router.put('/:id', administrator, async (req, res) => {
-    const { _id } = await subjects.get(req.params.id);
-    res.json(toSubject(await subjects.replace(_id, parseBody(subjectBody, req.body))));
-  });
+  readonly #replace: RequestHandler<{ id: string }> = async (req, res) => {
+    const { _id } = await this.#subjects.get(req.params.id);
+    const values = parseBody(subjectBody, req.body);
+    res.json(toSubject(await this.#subjects.replace(_id, values)));
+  };
 
-  router.delete('/:id', administrator, async (req, res) => {
-    await subjects.remove(req.params.id);
+  readonly #remove: RequestHandler<{ id: string }> = async (req, res) => {
+    await this.#subjects.remove(req.params.id);
     res.status(204).end();
-  });
-
-  return router;
+  };
 }
