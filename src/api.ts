@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { ApiParts } from './app.types.ts';
-import { attemptLimiter } from './limits/attempt-limiter.ts';
-import { attemptsRepository } from './limits/attempts.repository.ts';
+import { AttemptLimiter } from './limits/attempt-limiter.ts';
+import { AttemptsRepository } from './limits/attempts.repository.ts';
 import { accountRoutes } from './pages/account/account.routes.ts';
 import { accountService } from './pages/account/account.service.ts';
 import { publicAuthRoutes, sessionRoutes } from './pages/auth/auth.routes.ts';
@@ -28,7 +28,7 @@ import { userService } from './pages/users/users.service.ts';
 export function createApi({ config, database, logger, mailer }: ApiParts): Router {
   const { appUrl, superAdmins } = config;
   const users = usersRepository(database);
-  const limiter = attemptLimiter(attemptsRepository(database));
+  const limiter = new AttemptLimiter(new AttemptsRepository(database));
   const sessions = sessionService(sessionsRepository(database));
   const resets = passwordResetsRepository(database);
   const syllabi = syllabusService(syllabiRepository(database));

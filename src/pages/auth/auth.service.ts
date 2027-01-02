@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import type { AttemptLimiter } from '../../limits/attempt-limiter.ts';
 import { invalidCredentials } from '../../shared/errors.utils.ts';
-import type { AttemptLimiter } from '../../shared/limits.types.ts';
 import { hashPassword, isCorrectPassword } from '../../shared/password.utils.ts';
 import type { StoredUser, UsersRepository } from '../../shared/users.types.ts';
 import { requireNotSuperAdmin, saveUniqueUser } from '../../shared/users.utils.ts';
