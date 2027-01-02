@@ -47,7 +47,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 
 - **Example to copy:** `src/pages/subjects/` for a list with editing, from routes to spec.
 - **Lists:** `listQuery()`, `parseListQuery()` and `toPage()` in `src/shared/list-query.utils.ts`, with `findPage()` in `database.utils.ts` there. They sort, search and page exactly like the mock.
-- **Roles:** `requireRole()` before the handler, so 403 comes before 404.
+- **Roles:** `requireRole()` of the injected `SessionGuard` before the handler, so 403 comes before 404.
 - **Specs:** `useApi()` runs the whole server with one account per role, the `ACCOUNTS` in `src/testing/accounts.ts`. Its `logIn('chair')` acts like a browser and compares every answer with the contract, and `addUser()` adds people who can log in. `expectError()` checks failures, and `newUser()`, `newSubject()`, `newSchoolYear()` and `newSyllabus()` make records.
 - **Request bodies:** `parseBody` and `parseChanges` with the fields in `src/shared/request-values.utils.ts`, which give the same messages as the mock.
 - **Who is signed in:** `currentUser(res)`.

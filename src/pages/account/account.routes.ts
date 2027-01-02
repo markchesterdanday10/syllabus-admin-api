@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { SessionGuard } from '../../shared/auth.types.ts';
 import {
   email,
   newPassword,
@@ -10,6 +9,7 @@ import {
 } from '../../shared/request-values.utils.ts';
 import { currentSession, currentUser } from '../../shared/session.utils.ts';
 import { toUser } from '../../shared/users.utils.ts';
+import type { SessionGuard } from '../auth/session-guard.ts';
 import { profileFields } from '../users/user-fields.ts';
 import type { AccountService } from './account.types.ts';
 
