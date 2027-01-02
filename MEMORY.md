@@ -25,6 +25,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - No seed data: the owner had `pnpm seed` and its made-up records removed. Specs add the few records they need.
 - The old data is for testing. It is first copied as it is and fitted to the schema later. The export never enters Git.
 - Every merge into `master` gets a version tag and an entry in `CHANGELOG.md`, see `RELEASE.md`. Only the deploy key of the release workflow may push to `master` directly.
+- The code is object-oriented with constructor injection, and without an injection package. "Classes and dependency injection" in `CLAUDE.md` has the rules. Pure helpers stay functions.
 - Types, interfaces and utility functions are never declared in services, specs or similar files. "Types and utility functions" in `CLAUDE.md` says where they go, and ESLint checks it.
 
 ## Open questions (ask the owner, do not assume)
