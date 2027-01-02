@@ -1,37 +1,47 @@
 import { randomUUID } from 'node:crypto';
+import type { FoundPage } from '../../shared/database.types.ts';
 import { saveUnique } from '../../shared/database.utils.ts';
 import { conflict, notFound } from '../../shared/errors.utils.ts';
 import type { ListQuery } from '../../shared/list-query.types.ts';
 import type { SubjectRecord } from '../../shared/records.types.ts';
-import type { SubjectsRepository, SubjectValues } from './subjects.types.ts';
+import type { SubjectsStore, SubjectValues } from './subjects.types.ts';
 import { courseCodeInUse, existingSubject } from './subjects.utils.ts';
 
-export function subjectService(subjects: SubjectsRepository) {
-  return {
-    page: (query: ListQuery) => subjects.page(query),
+export class SubjectService {
+  readonly #subjects: SubjectsStore;
 
-    get: async (id: string): Promise<SubjectRecord> => existingSubject(await subjects.find(id)),
+  constructor(subjects: SubjectsStore) {
+    this.#subjects = subjects;
+  }
 
-    async create(values: SubjectValues): Promise<SubjectRecord> {
-      const now = new Date();
-      const subject = { _id: randomUUID(), ...values, createdAt: now, updatedAt: now };
-      await saveUnique(() => subjects.insert(subject), courseCodeInUse);
-      return subject;
-    },
+  page(query: ListQuery): Promise<FoundPage<SubjectRecord>> {
+    return this.#subjects.page(query);
+  }
 
-    async replace(id: string, values: SubjectValues): Promise<SubjectRecord> {
-      const changes = { ...values, updatedAt: new Date() };
-      return existingSubject(await saveUnique(() => subjects.update(id, changes), courseCodeInUse));
-    },
+  async get(id: string): Promise<SubjectRecord> {
+    return existingSubject(await this.#subjects.find(id));
+  }
 
-    async remove(id: string): Promise<void> {
-      const result = await subjects.remove(id);
-      if (result === 'missing') {
-        throw notFound('Subject');
-      }
-      if (result === 'in-use') {
-        throw conflict('This subject is still used by a syllabus.');
-      }
-    },
-  };
+  async create(values: SubjectValues): Promise<SubjectRecord> {
+    const now = new Date();
+    const subject = { _id: randomUUID(), ...values, createdAt: now, updatedAt: now };
+    await saveUnique(() => this.#subjects.insert(subject), courseCodeInUse);
+    return subject;
+  }
+
+  async replace(id: string, values: SubjectValues): Promise<SubjectRecord> {
+    const changes = { ...values, updatedAt: new Date() };
+    const save = () => this.#subjects.update(id, changes);
+    return existingSubject(await saveUnique(save, courseCodeInUse));
+  }
+
+  async remove(id: string): Promise<void> {
+    const result = await this.#subjects.remove(id);
+    if (result === 'missing') {
+      throw notFound('Subject');
+    }
+    if (result === 'in-use') {
+      throw conflict('This subject is still used by a syllabus.');
+    }
+  }
 }
