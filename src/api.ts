@@ -10,8 +10,6 @@ import { sessionsRepository } from './auth/sessions.repository.ts';
 import { sessionService } from './auth/sessions.ts';
 import { attemptLimiter } from './limits/attempt-limiter.ts';
 import { attemptsRepository } from './limits/attempts.repository.ts';
-import { syllabiRepository } from './syllabi/syllabi.repository.ts';
-import { syllabusService } from './syllabi/syllabi.service.ts';
 import { accountRoutes } from './pages/account/account.routes.ts';
 import { accountService } from './pages/account/account.service.ts';
 import { schoolYearsRepository } from './pages/school-years/school-years.repository.ts';
@@ -20,6 +18,8 @@ import { schoolYearService } from './pages/school-years/school-years.service.ts'
 import { subjectsRepository } from './pages/subjects/subjects.repository.ts';
 import { subjectRoutes } from './pages/subjects/subjects.routes.ts';
 import { subjectService } from './pages/subjects/subjects.service.ts';
+import { syllabiRepository } from './pages/syllabi/syllabi.repository.ts';
+import { syllabusService } from './pages/syllabi/syllabi.service.ts';
 import { usersRepository } from './pages/users/users.repository.ts';
 import { userRoutes } from './pages/users/users.routes.ts';
 import { userService } from './pages/users/users.service.ts';

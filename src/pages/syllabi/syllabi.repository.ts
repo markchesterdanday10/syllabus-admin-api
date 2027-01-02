@@ -1,8 +1,8 @@
 import type { Document } from 'mongodb';
-import type { Database } from '../shared/database.types.ts';
-import { findPage, lookUp } from '../shared/database.utils.ts';
-import type { SyllabusRecord } from '../shared/records.types.ts';
-import type { JoinedSyllabus } from '../shared/syllabi.types.ts';
+import type { Database } from '../../shared/database.types.ts';
+import { findPage, lookUp } from '../../shared/database.utils.ts';
+import type { SyllabusRecord } from '../../shared/records.types.ts';
+import type { JoinedSyllabus } from '../../shared/syllabi.types.ts';
 import type { SyllabusListQuery } from './syllabi.types.ts';
 
 export function syllabiRepository({ collections }: Database) {
