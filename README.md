@@ -93,11 +93,12 @@ around the limits.
 - `src/shared/`: types and utility functions that several folders use
 - `src/db/`: connection, locks and indexes
 - `src/http/`: what happens to every request, such as error answers and the request log
-- `src/auth/`: login, signup, sessions and password reset
-- `src/account/`: what people can do with their own account
-- `src/users/`: stored accounts, and what administrators and area chairs can do with them
-- `src/subjects/`, `src/school-years/`: lists that administrators can edit
-- `src/syllabi/`: syllabi, for now only the list of one author
+- `src/pages/`: one folder for each major page
+  - `auth/`: login, signup, sessions and password reset
+  - `account/`: what people can do with their own account
+  - `users/`: stored accounts, and what administrators and area chairs can do with them
+  - `subjects/`, `school-years/`: lists that administrators can edit
+  - `syllabi/`: syllabi, for now only the list of one author
 - `src/limits/`: limits on repeated attempts
 - `src/mail/`: emails, for now only printed in the terminal
 - `src/testing/`: test helpers and the made-up data
