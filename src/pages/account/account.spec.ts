@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { User } from '../shared/users.types.ts';
-import type { ApiClient } from '../testing/api-client.ts';
-import { useApi } from '../testing/api.utils.ts';
-import { expectError } from '../testing/errors.utils.ts';
-import { SEED_IDS, SEED_PASSWORD } from '../testing/seed-data.ts';
-import { getSession } from '../testing/session.utils.ts';
+import type { User } from '../../shared/users.types.ts';
+import type { ApiClient } from '../../testing/api-client.ts';
+import { useApi } from '../../testing/api.utils.ts';
+import { expectError } from '../../testing/errors.utils.ts';
+import { SEED_IDS, SEED_PASSWORD } from '../../testing/seed-data.ts';
+import { getSession } from '../../testing/session.utils.ts';
 
 const api = useApi();
 

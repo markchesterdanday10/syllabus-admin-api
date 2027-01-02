@@ -1,7 +1,7 @@
-import { conflict, forbidden, validationFailed } from '../shared/errors.utils.ts';
-import { hashPassword, isCorrectPassword } from '../shared/password.utils.ts';
-import type { StoredUser } from '../shared/users.types.ts';
-import { requireNotSuperAdmin, saveUniqueUser } from '../shared/users.utils.ts';
+import { conflict, forbidden, validationFailed } from '../../shared/errors.utils.ts';
+import { hashPassword, isCorrectPassword } from '../../shared/password.utils.ts';
+import type { StoredUser } from '../../shared/users.types.ts';
+import { requireNotSuperAdmin, saveUniqueUser } from '../../shared/users.utils.ts';
 import type { AccountParts, ProfileChanges } from './account.types.ts';
 import { existingAccount } from './account.utils.ts';
 
