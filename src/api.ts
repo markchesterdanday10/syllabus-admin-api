@@ -12,9 +12,9 @@ import { passwordResetsRepository } from './pages/auth/password-resets.repositor
 import { SessionGuard } from './pages/auth/session-guard.ts';
 import { SessionsRepository } from './pages/auth/sessions.repository.ts';
 import { Sessions } from './pages/auth/sessions.ts';
-import { schoolYearsRepository } from './pages/school-years/school-years.repository.ts';
-import { schoolYearRoutes } from './pages/school-years/school-years.routes.ts';
-import { schoolYearService } from './pages/school-years/school-years.service.ts';
+import { SchoolYearsRepository } from './pages/school-years/school-years.repository.ts';
+import { SchoolYearRoutes } from './pages/school-years/school-years.routes.ts';
+import { SchoolYearService } from './pages/school-years/school-years.service.ts';
 import { SubjectsRepository } from './pages/subjects/subjects.repository.ts';
 import { SubjectRoutes } from './pages/subjects/subjects.routes.ts';
 import { SubjectService } from './pages/subjects/subjects.service.ts';
@@ -56,9 +56,7 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   api.use('/users', userRoutes(userService(users, uniqueUsers), syllabi, guard));
   const subjects = new SubjectService(new SubjectsRepository(database));
   api.use('/subjects', new SubjectRoutes(subjects, guard).router);
-  api.use(
-    '/school-years',
-    schoolYearRoutes(schoolYearService(schoolYearsRepository(database)), guard),
-  );
+  const schoolYears = new SchoolYearService(new SchoolYearsRepository(database));
+  api.use('/school-years', new SchoolYearRoutes(schoolYears, guard).router);
   return api;
 }
