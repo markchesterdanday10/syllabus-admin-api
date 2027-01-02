@@ -7,15 +7,21 @@ export const unknownRoute: RequestHandler = () => {
 };
 
 /** Answers every failed request with an `ApiErrorBody`, and logs the ones nobody expected. */
-export function errorHandler(logger: Logger): ErrorRequestHandler {
-  return (error: unknown, req, res, next) => {
+export class ErrorHandler {
+  readonly #logger: Logger;
+
+  constructor(logger: Logger) {
+    this.#logger = logger;
+  }
+
+  readonly handle: ErrorRequestHandler = (error: unknown, req, res, next) => {
     let answer = error;
     if (error instanceof URIError) {
       // An address such as `/users/%zz`, which cannot be decoded.
       answer = notFound('Page');
     }
     if (!(answer instanceof ApiError)) {
-      logger.error({ err: error, method: req.method, path: req.path }, 'Request failed');
+      this.#logger.error({ err: error, method: req.method, path: req.path }, 'Request failed');
       answer = internalError();
     }
     if (res.headersSent) {
