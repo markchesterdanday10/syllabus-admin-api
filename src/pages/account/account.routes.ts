@@ -10,7 +10,7 @@ import {
 } from '../../shared/request-values.utils.ts';
 import { currentSession, currentUser } from '../../shared/session.utils.ts';
 import { toUser } from '../../shared/users.utils.ts';
-import { profileFields } from '../../users/user-fields.ts';
+import { profileFields } from '../users/user-fields.ts';
 import type { AccountService } from './account.types.ts';
 
 const profileBody = z.object(profileFields);

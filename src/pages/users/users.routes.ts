@@ -1,14 +1,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireRole } from '../auth/session-guard.ts';
-import { DEPARTMENTS, ROLES } from '../models.ts';
-import { listQuery, parseListQuery, toPage } from '../shared/list-query.utils.ts';
-import { oneOf, parseChanges } from '../shared/request-values.utils.ts';
-import { currentUser } from '../shared/session.utils.ts';
-import type { SyllabusService } from '../shared/syllabi.types.ts';
-import { toSyllabus } from '../shared/syllabi.utils.ts';
-import { toUser } from '../shared/users.utils.ts';
-import { syllabusList } from '../syllabi/syllabus-list.ts';
+import { requireRole } from '../../auth/session-guard.ts';
+import { DEPARTMENTS, ROLES } from '../../models.ts';
+import { listQuery, parseListQuery, toPage } from '../../shared/list-query.utils.ts';
+import { oneOf, parseChanges } from '../../shared/request-values.utils.ts';
+import { currentUser } from '../../shared/session.utils.ts';
+import type { SyllabusService } from '../../shared/syllabi.types.ts';
+import { toSyllabus } from '../../shared/syllabi.utils.ts';
+import { toUser } from '../../shared/users.utils.ts';
+import { syllabusList } from '../../syllabi/syllabus-list.ts';
 import { profileFields } from './user-fields.ts';
 import type { UserService } from './users.types.ts';
 

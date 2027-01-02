@@ -12,9 +12,6 @@ import { attemptLimiter } from './limits/attempt-limiter.ts';
 import { attemptsRepository } from './limits/attempts.repository.ts';
 import { syllabiRepository } from './syllabi/syllabi.repository.ts';
 import { syllabusService } from './syllabi/syllabi.service.ts';
-import { usersRepository } from './users/users.repository.ts';
-import { userRoutes } from './users/users.routes.ts';
-import { userService } from './users/users.service.ts';
 import { accountRoutes } from './pages/account/account.routes.ts';
 import { accountService } from './pages/account/account.service.ts';
 import { schoolYearsRepository } from './pages/school-years/school-years.repository.ts';
@@ -23,6 +20,9 @@ import { schoolYearService } from './pages/school-years/school-years.service.ts'
 import { subjectsRepository } from './pages/subjects/subjects.repository.ts';
 import { subjectRoutes } from './pages/subjects/subjects.routes.ts';
 import { subjectService } from './pages/subjects/subjects.service.ts';
+import { usersRepository } from './pages/users/users.repository.ts';
+import { userRoutes } from './pages/users/users.routes.ts';
+import { userService } from './pages/users/users.service.ts';
 
 /** Everything under `/api`, put together. */
 export function createApi({ config, database, logger, mailer }: ApiParts): Router {

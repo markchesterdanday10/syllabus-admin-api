@@ -1,6 +1,6 @@
-import type { ListQuery } from '../shared/list-query.types.ts';
-import type { Department, Role } from '../shared/models.types.ts';
-import type { UserRecord } from '../shared/records.types.ts';
+import type { ListQuery } from '../../shared/list-query.types.ts';
+import type { Department, Role } from '../../shared/models.types.ts';
+import type { UserRecord } from '../../shared/records.types.ts';
 import type { userService } from './users.service.ts';
 
 /** What administrators can change about anyone. */

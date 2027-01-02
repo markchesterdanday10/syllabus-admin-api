@@ -1,4 +1,4 @@
-import type { usersRepository } from '../users/users.repository.ts';
+import type { usersRepository } from '../pages/users/users.repository.ts';
 import type { Department, Role } from './models.types.ts';
 import type { UserRecord } from './records.types.ts';
 

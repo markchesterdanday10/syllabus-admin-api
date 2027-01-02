@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Page } from '../shared/list-query.types.ts';
-import type { Syllabus } from '../shared/syllabi.types.ts';
-import type { User } from '../shared/users.types.ts';
-import type { ApiClient } from '../testing/api-client.ts';
-import { useApi } from '../testing/api.utils.ts';
-import { expectError } from '../testing/errors.utils.ts';
+import type { Page } from '../../shared/list-query.types.ts';
+import type { Syllabus } from '../../shared/syllabi.types.ts';
+import type { User } from '../../shared/users.types.ts';
+import type { ApiClient } from '../../testing/api-client.ts';
+import { useApi } from '../../testing/api.utils.ts';
+import { expectError } from '../../testing/errors.utils.ts';
 import { listUserNames, listUsers } from './users.spec.utils.ts';
 
 const api = useApi();

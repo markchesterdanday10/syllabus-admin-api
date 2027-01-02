@@ -1,9 +1,9 @@
 import type { ClientSession } from 'mongodb';
-import type { Database } from '../shared/database.types.ts';
-import { findPage } from '../shared/database.utils.ts';
-import type { Department } from '../shared/models.types.ts';
-import type { UserRecord } from '../shared/records.types.ts';
-import type { StoredUser, UniqueValues } from '../shared/users.types.ts';
+import type { Database } from '../../shared/database.types.ts';
+import { findPage } from '../../shared/database.utils.ts';
+import type { Department } from '../../shared/models.types.ts';
+import type { UserRecord } from '../../shared/records.types.ts';
+import type { StoredUser, UniqueValues } from '../../shared/users.types.ts';
 import type { UserChanges, UserListQuery } from './users.types.ts';
 
 const WITHOUT_HASH = { projection: { passwordHash: 0 } } as const;
