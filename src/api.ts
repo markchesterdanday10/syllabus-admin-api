@@ -6,9 +6,9 @@ import { accountRoutes } from './pages/account/account.routes.ts';
 import { accountService } from './pages/account/account.service.ts';
 import { publicAuthRoutes, sessionRoutes } from './pages/auth/auth.routes.ts';
 import { authService } from './pages/auth/auth.service.ts';
-import { passwordResetRoutes } from './pages/auth/password-reset.routes.ts';
-import { passwordResetService } from './pages/auth/password-reset.service.ts';
-import { passwordResetsRepository } from './pages/auth/password-resets.repository.ts';
+import { PasswordResetRoutes } from './pages/auth/password-reset.routes.ts';
+import { PasswordResetService } from './pages/auth/password-reset.service.ts';
+import { PasswordResetsRepository } from './pages/auth/password-resets.repository.ts';
 import { SessionGuard } from './pages/auth/session-guard.ts';
 import { SessionsRepository } from './pages/auth/sessions.repository.ts';
 import { Sessions } from './pages/auth/sessions.ts';
@@ -31,13 +31,13 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   const uniqueUsers = new UniqueUsers(users, config.superAdmins);
   const limiter = new AttemptLimiter(new AttemptsRepository(database));
   const sessions = new Sessions(new SessionsRepository(database));
-  const resets = passwordResetsRepository(database);
+  const resets = new PasswordResetsRepository(database);
   const syllabi = new SyllabusService(new SyllabiRepository(database));
   const guard = new SessionGuard(sessions, users, config);
 
   const api = Router();
   api.use('/auth', publicAuthRoutes(authService(users, uniqueUsers, limiter), guard));
-  const passwordReset = passwordResetService({
+  const passwordReset = new PasswordResetService({
     users,
     resets,
     sessions,
@@ -45,7 +45,7 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
     mailer,
     appUrl: config.appUrl,
   });
-  api.use('/auth', passwordResetRoutes(passwordReset, logger));
+  api.use('/auth', new PasswordResetRoutes(passwordReset, logger).router);
   // Everything below needs a signed-in user, so a new route is protected unless it is moved up.
   api.use(guard.requireSession);
   api.use('/auth', sessionRoutes(guard));

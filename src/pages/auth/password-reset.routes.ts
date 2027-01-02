@@ -1,31 +1,39 @@
-import { Router } from 'express';
+import { type RequestHandler, Router } from 'express';
 import type { Logger } from 'pino';
 import { z } from 'zod';
 import { networkOf } from '../../shared/network.utils.ts';
 import { email, newPassword, parseBody, secret } from '../../shared/request-values.utils.ts';
-import type { PasswordResetService } from './auth.types.ts';
+import type { PasswordResetService } from './password-reset.service.ts';
 
 const forgotBody = z.object({ email });
 const resetBody = z.object({ token: secret, password: newPassword });
 
-export function passwordResetRoutes(resets: PasswordResetService, logger: Logger): Router {
-  const router = Router();
+/** For everyone, also without a session. */
+export class PasswordResetRoutes {
+  readonly router = Router();
+  readonly #resets: PasswordResetService;
+  readonly #logger: Logger;
 
-  router.post('/forgot-password', async (req, res) => {
+  constructor(resets: PasswordResetService, logger: Logger) {
+    this.#resets = resets;
+    this.#logger = logger;
+    this.router.post('/forgot-password', this.#sendLink);
+    this.router.post('/reset-password', this.#setPassword);
+  }
+
+  readonly #sendLink: RequestHandler = async (req, res) => {
     const { email } = parseBody(forgotBody, req.body);
-    await resets.allowRequest(email, networkOf(req.ip));
+    await this.#resets.allowRequest(email, networkOf(req.ip));
     // Not awaited: the time it takes, or a failure, would show whether the email has an account.
-    resets.sendLink(email).catch((error: unknown) => {
-      logger.error({ err: error }, 'Could not send a password reset link');
+    this.#resets.sendLink(email).catch((error: unknown) => {
+      this.#logger.error({ err: error }, 'Could not send a password reset link');
     });
     res.status(204).end();
-  });
+  };
 
-  router.post('/reset-password', async (req, res) => {
+  readonly #setPassword: RequestHandler = async (req, res) => {
     const { token, password } = parseBody(resetBody, req.body);
-    await resets.setPassword(token, password);
+    await this.#resets.setPassword(token, password);
     res.status(204).end();
-  });
-
-  return router;
+  };
 }
