@@ -12,7 +12,7 @@ export const API_ERROR_CODES = [
   'internal-error',
 ] as const;
 
-/** Thrown anywhere while handling a request; `errorHandler` turns it into the response. */
+/** Thrown anywhere while handling a request; `ErrorHandler` turns it into the response. */
 export class ApiError extends Error {
   readonly status: number;
   readonly body: ApiErrorBody;
