@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { saveUnique } from '../shared/database.utils.ts';
-import { conflict, notFound } from '../shared/errors.utils.ts';
-import type { ListQuery } from '../shared/list-query.types.ts';
-import type { SubjectRecord } from '../shared/records.types.ts';
+import { saveUnique } from '../../shared/database.utils.ts';
+import { conflict, notFound } from '../../shared/errors.utils.ts';
+import type { ListQuery } from '../../shared/list-query.types.ts';
+import type { SubjectRecord } from '../../shared/records.types.ts';
 import type { SubjectsRepository, SubjectValues } from './subjects.types.ts';
 import { courseCodeInUse, existingSubject } from './subjects.utils.ts';
 

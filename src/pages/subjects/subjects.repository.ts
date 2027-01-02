@@ -1,7 +1,7 @@
-import type { Database } from '../shared/database.types.ts';
-import { findPage } from '../shared/database.utils.ts';
-import type { ListQuery } from '../shared/list-query.types.ts';
-import type { SubjectRecord } from '../shared/records.types.ts';
+import type { Database } from '../../shared/database.types.ts';
+import { findPage } from '../../shared/database.utils.ts';
+import type { ListQuery } from '../../shared/list-query.types.ts';
+import type { SubjectRecord } from '../../shared/records.types.ts';
 
 export function subjectsRepository({ collections, transaction, lock }: Database) {
   const { subjects, syllabi } = collections;
