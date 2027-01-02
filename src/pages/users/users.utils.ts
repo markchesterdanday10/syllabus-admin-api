@@ -1,6 +1,6 @@
-import { notFound } from '../shared/errors.utils.ts';
-import type { Department } from '../shared/models.types.ts';
-import type { StoredUser } from '../shared/users.types.ts';
+import { notFound } from '../../shared/errors.utils.ts';
+import type { Department } from '../../shared/models.types.ts';
+import type { StoredUser } from '../../shared/users.types.ts';
 
 export function existingUser(user: StoredUser | null): StoredUser {
   if (!user) {

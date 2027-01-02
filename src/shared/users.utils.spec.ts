@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { usersRepository } from '../pages/users/users.repository.ts';
 import { useDatabase } from '../testing/database.utils.ts';
 import { newUser } from '../testing/records.utils.ts';
 import { seedDatabase } from '../testing/seed.utils.ts';
-import { usersRepository } from '../users/users.repository.ts';
 import type { UserRecord } from './records.types.ts';
 import type { UsersRepository } from './users.types.ts';
 import { saveUniqueUser } from './users.utils.ts';
