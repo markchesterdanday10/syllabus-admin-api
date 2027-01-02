@@ -31,18 +31,18 @@ export interface Collections {
 }
 
 export interface Database {
-  collections: Collections;
+  readonly collections: Collections;
   /**
    * Saves everything that `work` does, or nothing if it throws. Pass `session` to every call in it,
    * one at a time. It runs again after a conflict with another transaction.
    */
-  transaction: <T>(work: (session: ClientSession) => Promise<T>) => Promise<T>;
+  transaction<T>(work: (session: ClientSession) => Promise<T>): Promise<T>;
   /**
    * Makes other transactions that take the same lock wait until this one ends. Take it before
    * reading, or what was read can change before the transaction saves.
    */
-  lock: (name: LockName, session: ClientSession) => Promise<void>;
-  close: () => Promise<void>;
+  lock(name: LockName, session: ClientSession): Promise<void>;
+  close(): Promise<void>;
 }
 
 export interface PageSource<T> {
