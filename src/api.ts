@@ -26,6 +26,7 @@ import { userService } from './users/users.service.ts';
 
 /** Everything under `/api`, put together. */
 export function createApi({ config, database, logger, mailer }: ApiParts): Router {
+  const { appUrl, superAdmins } = config;
   const users = usersRepository(database);
   const limiter = attemptLimiter(attemptsRepository(database));
   const sessions = sessionService(sessionsRepository(database));
@@ -34,14 +35,16 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   const guard = sessionGuard(sessions, users, config.production);
 
   const api = Router();
-  api.use('/auth', publicAuthRoutes(authService(users, limiter), guard));
-  const { appUrl } = config;
+  api.use('/auth', publicAuthRoutes(authService(users, limiter, superAdmins), guard));
   const passwordReset = passwordResetService({ users, resets, sessions, limiter, mailer, appUrl });
   api.use('/auth', passwordResetRoutes(passwordReset, logger));
   // Everything below needs a signed-in user, so a new route is protected unless it is moved up.
   api.use(guard.requireSession);
   api.use('/auth', sessionRoutes(guard));
-  api.use('/account', accountRoutes(accountService({ users, resets, sessions, limiter }), guard));
+  api.use(
+    '/account',
+    accountRoutes(accountService({ users, resets, sessions, limiter, superAdmins }), guard),
+  );
   api.use('/users', userRoutes(userService(users), syllabi));
   api.use('/subjects', subjectRoutes(subjectService(subjectsRepository(database))));
   api.use('/school-years', schoolYearRoutes(schoolYearService(schoolYearsRepository(database))));

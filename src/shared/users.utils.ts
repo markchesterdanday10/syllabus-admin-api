@@ -26,6 +26,16 @@ export async function saveUniqueUser<T>(
   }
 }
 
+/**
+ * A super admin is known only by their email, so taking it would make someone else one. This also
+ * protects the email while that person has no account yet.
+ */
+export function requireNotSuperAdmin(email: string, superAdmins: string[]): void {
+  if (superAdmins.includes(email)) {
+    throw conflict('Another account already uses these details.', { email: MESSAGES.email });
+  }
+}
+
 async function requireUnused(
   users: UsersRepository,
   values: UniqueValues,

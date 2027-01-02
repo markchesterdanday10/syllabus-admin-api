@@ -76,6 +76,17 @@ describe('email', () => {
     expect((await api.logIn({ email: 'sam@example.com' })).cookies.size).toBe(2);
   });
 
+  it("refuses a super admin's email, except to that super admin", async () => {
+    const client = await api.logIn('faculty');
+    const change = { email: 'Super@Example.com', currentPassword: SEED_PASSWORD };
+    await expectError(client.send('PUT', '/account/email', change), 409, 'conflict', ['email']);
+    await api.collections.users.updateOne(
+      { _id: SEED_IDS.faculty },
+      { $set: { email: 'super@example.com' } },
+    );
+    expect((await client.send('PUT', '/account/email', change)).status).toBe(200);
+  });
+
   it('makes reset links that went to the old address useless', async () => {
     const client = await api.logIn('faculty');
     await client.send('POST', '/auth/forgot-password', { email: 'faculty@example.com' });

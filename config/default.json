@@ -8,5 +8,6 @@
   "mongodb": {
     "uri": ""
   },
-  "logLevel": "info"
+  "logLevel": "info",
+  "superAdmins": []
 }

@@ -24,7 +24,11 @@ export function createTestApp(
     // Lets a test choose its network with the X-Forwarded-For header.
     trustedProxies: 1,
     api: createApi({
-      config: { production: false, appUrl: 'https://panel.example.com' },
+      config: {
+        production: false,
+        appUrl: 'https://panel.example.com',
+        superAdmins: ['super@example.com'],
+      },
       database,
       logger,
       mailer: {

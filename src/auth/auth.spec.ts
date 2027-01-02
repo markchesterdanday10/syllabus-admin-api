@@ -237,6 +237,10 @@ describe('signup', () => {
     await expectError(signup(taken), 409, 'conflict', ['email', 'employeeId']);
   });
 
+  it("refuses a super admin's email, also when it has no account", async () => {
+    await expectError(signup({ email: 'Super@Example.com' }), 409, 'conflict', ['email']);
+  });
+
   it('limits how many accounts one network can try to create', async () => {
     await signup({ email: 'admin@example.com' });
     await api.collections.attempts.updateMany({ _id: /^signup:network/ }, { $set: { count: 50 } });

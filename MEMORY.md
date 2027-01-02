@@ -18,7 +18,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - Login: 5 wrong passwords for one email within 15 minutes means a 15 minute wait. Forgot password: 3 requests per email an hour. Limits per network are looser, because a whole campus can share one address. All are in `src/limits/attempt-rules.ts`.
 - Sessions end after 2 hours without activity and after 12 hours at most. Changing a password logs out the person's other devices.
 - Reset links are printed in the terminal until a mail service is chosen. In production they are not, because anyone who reads the log could use them.
-- Only the super admin will create accounts, and signup will be removed. Until then, signup is open to anyone and always creates a faculty account.
+- Super admins are the emails in the `superAdmins` setting, not a stored role. Only they will create accounts, and signup, which always creates a faculty account, will be removed.
 - Settings come from the `config` package, not from `.env` files. Secrets go in `config/local.json`, which Git ignores, never in `config/default.json`.
 - The old data is for testing. It is first copied as it is and fitted to the schema later. The export never enters Git.
 - Every merge into `master` gets a version tag and an entry in `CHANGELOG.md`, see `RELEASE.md`. Only the deploy key of the release workflow may push to `master` directly.
@@ -26,7 +26,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 
 ## Open questions (ask the owner, do not assume)
 
-- How the first super admin account is created, and whether super admin is a new role or today's administrator.
+- How the first super admin gets an account with a real password on a hosted database. `pnpm seed` only creates the local one.
 - Which mail service sends the reset links, where the server is hosted, and "Open points" in `docs/openapi.yaml`.
 
 ## How the pieces fit
