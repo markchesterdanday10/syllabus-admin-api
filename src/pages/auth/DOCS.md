@@ -67,7 +67,7 @@ The limits per network are high, because a whole campus can share one address.
 - `auth.service.ts`: rules of login and signup
 - `password-reset.routes.ts`, `password-reset.service.ts`: both steps of a password reset
 - `password-resets.repository.ts`: reads and writes `passwordResets`
-- `session-guard.ts`: `requireSession`, `requireRole()` and the cookies
+- `session-guard.ts`: the `SessionGuard` with `requireSession`, `requireRole()` and the cookies, which the routes of other pages get too
 - `sessions.ts`: starts, extends and ends sessions
 - `sessions.repository.ts`: reads and writes `sessions`
 - `tokens.utils.ts`: makes, hashes and compares tokens

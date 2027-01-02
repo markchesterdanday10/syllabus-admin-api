@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { SCHOOL_YEAR_STATUSES } from '../../models.ts';
 import { listQuery, parseListQuery, toPage } from '../../shared/list-query.utils.ts';
 import { calendarDate, oneOf, parseBody } from '../../shared/request-values.utils.ts';
-import { requireRole } from '../auth/session-guard.ts';
+import type { SessionGuard } from '../auth/session-guard.ts';
 import type { SchoolYearService } from './school-years.types.ts';
 import { toSchoolYear } from './school-years.utils.ts';
 
@@ -19,9 +19,9 @@ const schoolYearBody = z.object({
   status: oneOf(SCHOOL_YEAR_STATUSES),
 });
 
-export function schoolYearRoutes(schoolYears: SchoolYearService): Router {
+export function schoolYearRoutes(schoolYears: SchoolYearService, guard: SessionGuard): Router {
   const router = Router();
-  const administrator = requireRole('administrator');
+  const administrator = guard.requireRole('administrator');
 
   router.get('/', async (req, res) => {
     const query = parseListQuery(schoolYearList, req.query);

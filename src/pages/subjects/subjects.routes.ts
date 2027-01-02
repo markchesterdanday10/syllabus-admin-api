@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { listQuery, parseListQuery, toPage } from '../../shared/list-query.utils.ts';
 import { parseBody, text } from '../../shared/request-values.utils.ts';
-import { requireRole } from '../auth/session-guard.ts';
+import type { SessionGuard } from '../auth/session-guard.ts';
 import type { SubjectService } from './subjects.types.ts';
 import { toSubject } from './subjects.utils.ts';
 
@@ -23,9 +23,9 @@ const subjectBody = z.object({
     .refine((units) => units > 0 && units <= 12 && Number.isInteger(units * 2), BAD_CREDIT_UNITS),
 });
 
-export function subjectRoutes(subjects: SubjectService): Router {
+export function subjectRoutes(subjects: SubjectService, guard: SessionGuard): Router {
   const router = Router();
-  const administrator = requireRole('administrator');
+  const administrator = guard.requireRole('administrator');
 
   router.get('/', async (req, res) => {
     const query = parseListQuery(subjectList, req.query);

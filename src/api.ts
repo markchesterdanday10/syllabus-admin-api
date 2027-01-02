@@ -9,7 +9,7 @@ import { authService } from './pages/auth/auth.service.ts';
 import { passwordResetRoutes } from './pages/auth/password-reset.routes.ts';
 import { passwordResetService } from './pages/auth/password-reset.service.ts';
 import { passwordResetsRepository } from './pages/auth/password-resets.repository.ts';
-import { sessionGuard } from './pages/auth/session-guard.ts';
+import { SessionGuard } from './pages/auth/session-guard.ts';
 import { SessionsRepository } from './pages/auth/sessions.repository.ts';
 import { Sessions } from './pages/auth/sessions.ts';
 import { schoolYearsRepository } from './pages/school-years/school-years.repository.ts';
@@ -33,7 +33,7 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   const sessions = new Sessions(new SessionsRepository(database));
   const resets = passwordResetsRepository(database);
   const syllabi = new SyllabusService(new SyllabiRepository(database));
-  const guard = sessionGuard(sessions, users, config.production);
+  const guard = new SessionGuard(sessions, users, config);
 
   const api = Router();
   api.use('/auth', publicAuthRoutes(authService(users, uniqueUsers, limiter), guard));
@@ -53,8 +53,11 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
     '/account',
     accountRoutes(accountService({ users, uniqueUsers, resets, sessions, limiter }), guard),
   );
-  api.use('/users', userRoutes(userService(users, uniqueUsers), syllabi));
-  api.use('/subjects', subjectRoutes(subjectService(subjectsRepository(database))));
-  api.use('/school-years', schoolYearRoutes(schoolYearService(schoolYearsRepository(database))));
+  api.use('/users', userRoutes(userService(users, uniqueUsers), syllabi, guard));
+  api.use('/subjects', subjectRoutes(subjectService(subjectsRepository(database)), guard));
+  api.use(
+    '/school-years',
+    schoolYearRoutes(schoolYearService(schoolYearsRepository(database)), guard),
+  );
   return api;
 }
