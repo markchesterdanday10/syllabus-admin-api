@@ -7,10 +7,11 @@ import { createApi } from '../api.ts';
 import { createApp } from '../app.ts';
 import { createLogger } from '../shared/utils/logger.ts';
 import type { Database } from '../shared/database.types.ts';
+import { hashPassword } from '../shared/password.utils.ts';
+import { ACCOUNTS, PASSWORD } from './accounts.ts';
 import { ApiClient } from './api-client.ts';
 import { useDatabase } from './database.utils.ts';
-import { SEED_PASSWORD } from './seed-data.ts';
-import { seedDatabase } from './seed.utils.ts';
+import { newUser } from './records.utils.ts';
 import type { TestApi, TestAppOptions } from './testing.types.ts';
 
 /** The whole server on a test database. Emails are added to `mails` instead of being sent. */
@@ -42,12 +43,21 @@ export function createTestApp(
   });
 }
 
-/** Runs the whole server for the current spec file, with the seed's data before each test. */
+/** Runs the whole server for the current spec file, with only `ACCOUNTS` before each test. */
 export function useApi(): TestApi {
   const database = useDatabase();
   let server: Server;
   let origin: string;
   const mails: TestApi['mails'] = [];
+  // Hashing is slow on purpose, and every test adds accounts.
+  let passwordHash: Promise<string> | undefined;
+
+  const addUser: TestApi['addUser'] = async (values) => {
+    passwordHash ??= hashPassword(PASSWORD);
+    const user = newUser({ passwordHash: await passwordHash, ...values });
+    await database().collections.users.insertOne(user);
+    return user;
+  };
 
   beforeAll(async () => {
     server = createTestApp(database(), { mails }).listen(0, '127.0.0.1');
@@ -56,7 +66,7 @@ export function useApi(): TestApi {
   });
   beforeEach(async () => {
     mails.length = 0;
-    await seedDatabase(database());
+    await Promise.all(Object.values(ACCOUNTS).map(addUser));
   });
   afterAll(() => {
     server.closeAllConnections();
@@ -72,14 +82,12 @@ export function useApi(): TestApi {
       return database().collections;
     },
     mails,
+    addUser,
     visitor,
     async logIn(who) {
       const client = visitor();
-      const email = typeof who === 'string' ? `${who}@example.com` : who.email;
-      const { status } = await client.send('POST', '/auth/login', {
-        email,
-        password: SEED_PASSWORD,
-      });
+      const { email } = typeof who === 'string' ? ACCOUNTS[who] : who;
+      const { status } = await client.send('POST', '/auth/login', { email, password: PASSWORD });
       expect(status).toBe(200);
       return client;
     },

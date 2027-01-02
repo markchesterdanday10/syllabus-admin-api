@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { User } from '../../shared/users.types.ts';
+import { ACCOUNTS, PASSWORD } from '../../testing/accounts.ts';
 import type { ApiClient } from '../../testing/api-client.ts';
 import { useApi } from '../../testing/api.utils.ts';
 import { expectError } from '../../testing/errors.utils.ts';
-import { SEED_IDS, SEED_PASSWORD } from '../../testing/seed-data.ts';
+import { newSyllabus } from '../../testing/records.utils.ts';
 import { getSession } from '../../testing/session.utils.ts';
 
 const api = useApi();
@@ -69,8 +70,8 @@ describe('email', () => {
       'currentPassword',
     ]);
     await expectError(change('nope', ''), 422, 'validation-failed', ['email', 'currentPassword']);
-    await expectError(change('Admin@example.com', SEED_PASSWORD), 409, 'conflict', ['email']);
-    const { status, body } = await change('Sam@Example.com', SEED_PASSWORD);
+    await expectError(change('Admin@example.com', PASSWORD), 409, 'conflict', ['email']);
+    const { status, body } = await change('Sam@Example.com', PASSWORD);
     expect(status).toBe(200);
     expect(body.email).toBe('sam@example.com');
     expect((await api.logIn({ email: 'sam@example.com' })).cookies.size).toBe(2);
@@ -78,10 +79,10 @@ describe('email', () => {
 
   it("refuses a super admin's email, except to that super admin", async () => {
     const client = await api.logIn('faculty');
-    const change = { email: 'Super@Example.com', currentPassword: SEED_PASSWORD };
+    const change = { email: 'Super@Example.com', currentPassword: PASSWORD };
     await expectError(client.send('PUT', '/account/email', change), 409, 'conflict', ['email']);
     await api.collections.users.updateOne(
-      { _id: SEED_IDS.faculty },
+      { _id: ACCOUNTS.faculty._id },
       { $set: { email: 'super@example.com' } },
     );
     expect((await client.send('PUT', '/account/email', change)).status).toBe(200);
@@ -92,7 +93,7 @@ describe('email', () => {
     await client.send('POST', '/auth/forgot-password', { email: 'faculty@example.com' });
     await expect.poll(() => api.mails.length).toBe(1);
     const token = new URL(api.mails[0]?.link ?? '').searchParams.get('token');
-    const change = { email: 'sam@example.com', currentPassword: SEED_PASSWORD };
+    const change = { email: 'sam@example.com', currentPassword: PASSWORD };
     expect((await client.send('PUT', '/account/email', change)).status).toBe(200);
     const reset = client.send('POST', '/auth/reset-password', { token, password: 'new-password' });
     await expectError(reset, 422, 'validation-failed', ['token']);
@@ -109,14 +110,14 @@ describe('password', () => {
     await expectError(change('wrong', 'new-password'), 422, 'validation-failed', [
       'currentPassword',
     ]);
-    await expectError(change(SEED_PASSWORD, 'short'), 422, 'validation-failed', ['newPassword']);
+    await expectError(change(PASSWORD, 'short'), 422, 'validation-failed', ['newPassword']);
     expect((await getSession(elsewhere)).status).toBe(200);
 
-    expect((await change(SEED_PASSWORD, 'new-password')).status).toBe(204);
+    expect((await change(PASSWORD, 'new-password')).status).toBe(204);
     expect((await getSession(here)).status).toBe(200);
     expect((await getSession(admin)).status).toBe(200);
     await expectError(getSession(elsewhere), 401, 'unauthenticated');
-    await expectError(change(SEED_PASSWORD, 'other-password'), 422, 'validation-failed', [
+    await expectError(change(PASSWORD, 'other-password'), 422, 'validation-failed', [
       'currentPassword',
     ]);
   });
@@ -128,8 +129,8 @@ describe('password', () => {
     for (let attempt = 1; attempt <= 5; attempt++) {
       await expectError(guess('wrong'), 422, 'validation-failed', ['currentPassword']);
     }
-    await expectError(guess(SEED_PASSWORD), 429, 'too-many-requests');
-    const change = { email: 'thief@example.com', currentPassword: SEED_PASSWORD };
+    await expectError(guess(PASSWORD), 429, 'too-many-requests');
+    const change = { email: 'thief@example.com', currentPassword: PASSWORD };
     await expectError(client.send('PUT', '/account/email', change), 429, 'too-many-requests');
     // The owner can still log in elsewhere.
     expect((await getSession(await api.logIn('faculty'))).status).toBe(200);
@@ -137,35 +138,47 @@ describe('password', () => {
 });
 
 describe('deleting an account', () => {
-  const remove = (client: ApiClient, currentPassword = SEED_PASSWORD) =>
+  const remove = (client: ApiClient, currentPassword = PASSWORD) =>
     client.send('DELETE', '/account', { currentPassword });
 
   it('ends every session but keeps the syllabi, comments and name', async () => {
+    const { users, formerUsers, syllabi, comments, notifications, sessions } = api.collections;
+    const id = ACCOUNTS.faculty._id;
+    const [authorId, userId, syllabusId, createdAt] = [id, id, 'syllabus', new Date()];
+    await syllabi.insertOne(newSyllabus({ _id: syllabusId, authorId }));
+    await comments.insertOne({ _id: 'comment', syllabusId, authorId, body: 'Done.', createdAt });
+    await notifications.insertOne({
+      _id: 'notification',
+      userId,
+      type: 'syllabus-status-changed',
+      title: 'Syllabus status: Approved',
+      message: 'The status changed to Approved.',
+      syllabusId,
+      read: false,
+      createdAt,
+    });
+
     const [client, elsewhere] = [await api.logIn('faculty'), await api.logIn('faculty')];
     await expectError(remove(client, 'wrong'), 422, 'validation-failed', ['currentPassword']);
     expect((await remove(client)).status).toBe(204);
     expect(client.cookies.size).toBe(0);
     await expectError(getSession(elsewhere), 401, 'unauthenticated');
-    const login = { email: 'faculty@example.com', password: SEED_PASSWORD };
+    const login = { email: 'faculty@example.com', password: PASSWORD };
     await expectError(client.send('POST', '/auth/login', login), 401, 'invalid-credentials');
 
-    const { users, formerUsers, syllabi, comments, notifications, sessions } = api.collections;
-    const [id, authorId, userId] = [SEED_IDS.faculty, SEED_IDS.faculty, SEED_IDS.faculty];
     expect(await users.findOne({ _id: id })).toBeNull();
     expect(await formerUsers.find().toArray()).toEqual([
       { _id: id, name: 'Sam Torres', department: 'wmad' },
     ]);
-    expect(await syllabi.countDocuments({ authorId })).toBe(11);
-    expect(await comments.countDocuments({ authorId })).toBe(2);
+    expect(await syllabi.countDocuments({ authorId })).toBe(1);
+    expect(await comments.countDocuments({ authorId })).toBe(1);
     expect(await notifications.countDocuments({ userId })).toBe(0);
     expect(await sessions.countDocuments({ userId })).toBe(0);
   });
 
   it('is refused for the last administrator', async () => {
-    const [first, last] = [
-      await api.logIn({ email: 'priya.nair@example.com' }),
-      await api.logIn('admin'),
-    ];
+    const other = await api.addUser({ role: 'administrator' });
+    const [first, last] = [await api.logIn(other), await api.logIn('admin')];
     expect((await remove(first)).status).toBe(204);
     await expectError(remove(last, 'wrong'), 422, 'validation-failed', ['currentPassword']);
     await expectError(remove(last), 409, 'conflict');
@@ -174,9 +187,9 @@ describe('deleting an account', () => {
 
   it('keeps one administrator when all of them delete their account at the same moment', async () => {
     const { users, formerUsers } = api.collections;
-    await users.updateMany({ department: 'wmad' }, { $set: { role: 'administrator' } });
+    await Promise.all(Array.from({ length: 5 }, () => api.addUser({ role: 'administrator' })));
     const administrators = await users.find({ role: 'administrator' }).toArray();
-    expect(administrators.length).toBeGreaterThan(4);
+    expect(administrators).toHaveLength(6);
     const clients = await Promise.all(administrators.map((user) => api.logIn(user)));
     const answers = await Promise.all(clients.map((client) => remove(client)));
     expect(answers.filter(({ status }) => status === 409)).toHaveLength(1);

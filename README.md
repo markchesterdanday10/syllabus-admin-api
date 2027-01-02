@@ -13,7 +13,6 @@ installed: `pnpm db` downloads it the first time.
 ```bash
 pnpm install
 pnpm db      # starts the database in the background
-pnpm seed    # fills the database with made-up data
 pnpm dev
 ```
 
@@ -22,29 +21,20 @@ its settings.
 
 The server listens on http://127.0.0.1:3000.
 
-| Role          | Email                 | Password      |
-| ------------- | --------------------- | ------------- |
-| Administrator | `admin@example.com`   | `password123` |
-| Area chair    | `chair@example.com`   | `password123` |
-| Faculty       | `faculty@example.com` | `password123` |
-
-It also adds an administrator with the same password for each email in the `superAdmins` setting.
-
-These accounts only exist after `pnpm seed`, which replaces everything in the local database. It
-refuses to run on any other database.
+A new database has no accounts. `POST /auth/signup` creates a faculty account, but nothing creates an
+administrator yet.
 
 ## API documentation
 
 http://127.0.0.1:3000/docs shows every address of the API with Swagger, and can try them: run
-`POST /auth/login` there first. The page is made from `docs/openapi.yaml` and marks what is not built
-yet. It does not exist in production.
+`POST /auth/login` or `POST /auth/signup` there first. The page is made from `docs/openapi.yaml` and
+marks what is not built yet. It does not exist in production.
 
 ## Commands
 
 | Command             | What it does                                      |
 | ------------------- | ------------------------------------------------- |
 | `pnpm db`           | Starts the local MongoDB in Docker, on port 27017 |
-| `pnpm seed`         | Replaces the local data with made-up records      |
 | `pnpm dev`          | Server that restarts when the code changes        |
 | `pnpm build`        | Compiles the server to `dist/`                    |
 | `pnpm start`        | Runs the compiled server                          |
@@ -101,7 +91,7 @@ around the limits.
   - `syllabi/`: syllabi, for now only the list of one author
 - `src/limits/`: limits on repeated attempts
 - `src/mail/`: emails, for now only printed in the terminal
-- `src/testing/`: test helpers and the made-up data
-- `scripts/`: commands for development, and what writes `CHANGELOG.md` after a merge
+- `src/testing/`: test helpers
+- `scripts/`: what writes `CHANGELOG.md` after a merge
 - `src/docs/`: the documentation page
 - `docs/openapi.yaml`: the API contract, copied from the panel's repository

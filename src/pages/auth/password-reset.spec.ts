@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { PASSWORD } from '../../testing/accounts.ts';
 import { useApi } from '../../testing/api.utils.ts';
 import { expectError } from '../../testing/errors.utils.ts';
-import { SEED_PASSWORD } from '../../testing/seed-data.ts';
 import { forgotPassword, logIn, requestResetToken, resetPassword } from './auth.spec.utils.ts';
 
 const api = useApi();
@@ -37,7 +37,7 @@ describe('reset password', () => {
     expect((await resetPassword(api, token, 'new-password')).status).toBe(204);
     expect((await logIn(api.visitor(), 'chair@example.com', 'new-password')).status).toBe(200);
     await expectError(
-      logIn(api.visitor(), 'chair@example.com', SEED_PASSWORD),
+      logIn(api.visitor(), 'chair@example.com', PASSWORD),
       401,
       'invalid-credentials',
     );
@@ -63,7 +63,7 @@ describe('reset password', () => {
       await logIn(api.visitor(), 'chair@example.com', 'wrong');
     }
     await expectError(
-      logIn(api.visitor(), 'chair@example.com', SEED_PASSWORD),
+      logIn(api.visitor(), 'chair@example.com', PASSWORD),
       429,
       'too-many-requests',
     );

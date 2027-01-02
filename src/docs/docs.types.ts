@@ -12,5 +12,4 @@ export interface ApiDocument {
   tags: Tag[];
   /** Operations by method, next to fields such as `parameters`. */
   paths: Record<string, Record<string, unknown> & { get?: Operation }>;
-  components: { schemas: Record<string, { examples?: unknown[] }> };
 }
