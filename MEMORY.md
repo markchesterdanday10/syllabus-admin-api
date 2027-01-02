@@ -1,6 +1,8 @@
 # Project memory: syllabus-admin-api
 
-For AI assistants. Holds only what the code does not make obvious. Not repeated here: coding rules (`CLAUDE.md`), setup, commands and folders (`README.md`), API details (`docs/openapi.yaml`).
+For AI assistants. Holds only what the code does not make obvious. Not repeated here: coding rules (`CLAUDE.md`), setup, commands and folders (`README.md`), what each page does (its `DOCS.md`), API details (`docs/openapi.yaml`).
+
+**Before working on a page:** read its `DOCS.md`, such as `src/pages/subjects/DOCS.md`. It is the main reference for that page: `account`, `auth`, `school-years`, `subjects`, `syllabi` or `users`.
 
 **Before editing:** follow "Project Memory" in `CLAUDE.md`, which says when to update this file and in what format. This repo is public: no secrets, real names, real emails or private URLs.
 
@@ -39,9 +41,6 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - IDs are UUIDs stored as text in `_id`, so records can move to another kind of database.
 - Deleted accounts move to `formerUsers` with only ID, name and department, because syllabi and comments still name them.
 - `src/api.ts` puts all routes together. Everything after `requireSession` needs a session and, for changes, the XSRF token.
-- The database holds only hashes of session and reset tokens. The XSRF token is worked out from the session token, so it is not stored.
-- Area chairs only see users of their own department, which `readableDepartment()` in `src/pages/users/` decides. This does not apply to syllabi.
-- `syllabiRepository` reads the author, subject and school year together with each syllabus, so a new name shows everywhere.
 
 ## Reuse before writing
 
@@ -57,12 +56,8 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 ## Traps
 
 - Counting records before a change is not safe on its own: two requests can both see the old count. Use a unique index, or a transaction that calls `lock()` first.
-- Saving a syllabus must take the `syllabus-references` lock before it looks up the subject and school year. Otherwise either can be deleted at the same moment.
 - A new route must be in `docs/openapi.yaml`, and its tag must leave `NOT_BUILT` in `src/docs/docs.utils.ts`. `docs.spec.ts` fails otherwise.
 - A filter field that is `undefined` does not limit a query. Never pass a rule about access that way.
-- Taking the administrator role away needs `updateWithRole()`. `update()` does not protect the last administrator.
-- `users.find()` leaves out the password hash. Only `findWithHash()` returns it.
-- Never let the time or the answer show whether an email has an account: see `login` and `/forgot-password`.
 - Zod runs every check even after one fails. Put `abort: true` on a length limit before a slow pattern.
 - `req.body` is undefined when a body is not JSON. Report it as 422 after the 401, 404 and 403 checks.
 - MongoDB error messages contain the rejected value, such as an email. `describeError` in `src/shared/utils/logger.utils.ts` hides it.

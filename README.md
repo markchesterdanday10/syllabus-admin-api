@@ -93,7 +93,7 @@ around the limits.
 - `src/shared/`: types and utility functions that several folders use
 - `src/db/`: connection, locks and indexes
 - `src/http/`: what happens to every request, such as error answers and the request log
-- `src/pages/`: one folder for each major page
+- `src/pages/`: one folder for each major page, described in its `DOCS.md`
   - `auth/`: login, signup, sessions and password reset
   - `account/`: what people can do with their own account
   - `users/`: stored accounts, and what administrators and area chairs can do with them

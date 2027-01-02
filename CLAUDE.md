@@ -6,6 +6,8 @@ You are an expert in TypeScript, Node.js, Express and MongoDB. You write functio
 
 `MEMORY.md` holds the project's status, decisions, open questions and known traps. Read it before starting work.
 
+What concerns only one page is not there but in the `DOCS.md` of that page, see "Page docs" below.
+
 ### When to update it
 
 Update `MEMORY.md` in the same change, without being asked, when you:
@@ -16,7 +18,7 @@ Update `MEMORY.md` in the same change, without being asked, when you:
 - Hit a trap that cost time and that the code does not make obvious
 - Change a working agreement or a required check
 
-Do NOT update it for refactors, small fixes, or anything already clear from the code, Git history, `README.md` or `docs/openapi.yaml`.
+Do NOT update it for refactors, small fixes, or anything already clear from the code, Git history, `README.md`, a page's `DOCS.md` or `docs/openapi.yaml`.
 
 ### Format
 
@@ -38,6 +40,18 @@ Put each fact in the section it belongs to, and add a new section only when none
 - **Traps:** mistakes that are easy to repeat, each with its fix
 - **Working agreements:** how changes are planned, checked and committed
 
+## Page docs
+
+Every page has a `DOCS.md` in its folder, such as `src/pages/subjects/DOCS.md`. It is the main reference for that page: its endpoints, who may use them, its rules, stored data, files and connections.
+
+- Read the `DOCS.md` of a page before you answer a question about it or change it, and those of the pages under its "Connections" when the change reaches them
+- Update it in the same change, without being asked, when you change anything it describes
+- Give every new page its own, with the sections of `src/pages/subjects/DOCS.md`
+- Describe what the code does now. Put planned work under "Not built yet"
+- Keep each fact in one place: what concerns one page goes in its `DOCS.md`, and the owner's decisions and what concerns several pages go in `MEMORY.md`
+- `docs/openapi.yaml` stays the contract for requests and responses. When a `DOCS.md` says something else, correct the `DOCS.md`
+- Use plain English and short bullets. The repo is public: no secrets, real names, real emails or private URLs
+
 ## TypeScript
 
 - Use strict type checking. Avoid `any`; use `unknown` when a type is uncertain
@@ -47,7 +61,7 @@ Put each fact in the section it belongs to, and add a new section only when none
 
 ## Structure
 
-- One folder per page in `src/pages/`, such as `src/pages/subjects/`, with its routes, service, repository, types and utils
+- One folder per page in `src/pages/`, such as `src/pages/subjects/`, with its `DOCS.md`, routes, service, repository, types and utils
 - **Routes** read the request and send the answer. **Services** hold the rules. **Repositories** (`*.repository.ts`) are the only feature files that use the database
 - Pass dependencies as arguments. No global state and no dependency injection package
 
