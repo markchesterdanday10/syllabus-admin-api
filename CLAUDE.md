@@ -66,7 +66,7 @@ Every page has a `DOCS.md` in its folder, such as `src/pages/subjects/DOCS.md`. 
 
 ## Classes and dependency injection
 
-- Write routes, services, repositories and everything else with dependencies or state as a class. Pure helpers, such as `toSubject()`, stay functions in `*.utils.ts` files
+- Write routes, services, repositories and everything else with dependencies or state as a class. Pure helpers, such as `toSubject()`, stay functions in `*.utils.ts` files. ESLint refuses anything but a class as an export of a service, routes or repository file
 - A class gets all it needs through its constructor, and never creates or looks up another part itself. No global state
 - The container in `src/container/` creates every part once. List a new part in `container.types.ts` and say how to create it in `recipes.ts`
 - Only recipes, `src/main.ts` and specs may call `get()` of the container. A class that asks it for a part hides what it needs
@@ -84,7 +84,7 @@ Every page has a `DOCS.md` in its folder, such as `src/pages/subjects/DOCS.md`. 
 - Keep them in the folder that uses them, such as `src/pages/subjects/subjects.types.ts` and `src/pages/subjects/subjects.utils.ts`
 - Move one to `src/shared/` only once another folder uses it too, and never copy it
 - Helpers for specs follow the same rule: `*.spec.utils.ts` next to the spec, or `src/testing/` when several folders use them
-- A function may stay inside a service or `describe` only when it needs what that service or `describe` holds, such as its repository
+- A function may stay inside a `describe` only when it needs what that `describe` holds. In a class it becomes a `#private` method
 - ESLint reports what breaks this rule. Fix the code, never the check
 
 ## API

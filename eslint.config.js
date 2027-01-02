@@ -4,7 +4,7 @@ import prettier from 'eslint-config-prettier/flat';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-// "Types and utility functions" in CLAUDE.md explains these.
+// "Classes and dependency injection" and "Types and utility functions" in CLAUDE.md explain these.
 const TYPES_APART = {
   selector: 'TSInterfaceDeclaration, TSTypeAliasDeclaration',
   message: 'Declare types and interfaces in a *.types.ts file.',
@@ -14,10 +14,10 @@ const UTILITIES_APART = {
     'Program > FunctionDeclaration, Program > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression',
   message: 'Declare utility functions in a *.utils.ts file.',
 };
-const ONLY_FACTORIES = {
+const ONLY_CLASSES = {
   selector:
-    'ExportNamedDeclaration > FunctionDeclaration[id.name!=/(Service|Routes|Repository)$/], ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression',
-  message: 'Only export the function that creates the service, routes or repository.',
+    'ExportNamedDeclaration > FunctionDeclaration, ExportNamedDeclaration > VariableDeclaration',
+  message: 'Only export the class of the service, routes or repository.',
 };
 const ONLY_TYPES = {
   selector: 'FunctionDeclaration, VariableDeclaration, ClassDeclaration',
@@ -45,7 +45,7 @@ export default defineConfig([
   },
   {
     files: ['**/*.service.ts', '**/*.routes.ts', '**/*.repository.ts'],
-    rules: { 'no-restricted-syntax': ['error', TYPES_APART, UTILITIES_APART, ONLY_FACTORIES] },
+    rules: { 'no-restricted-syntax': ['error', TYPES_APART, UTILITIES_APART, ONLY_CLASSES] },
   },
   {
     files: ['**/*.utils.ts'],
