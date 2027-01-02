@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { useApi } from '../testing/api.utils.ts';
-import { expectError } from '../testing/errors.utils.ts';
-import { SEED_PASSWORD } from '../testing/seed-data.ts';
+import { useApi } from '../../testing/api.utils.ts';
+import { expectError } from '../../testing/errors.utils.ts';
+import { SEED_PASSWORD } from '../../testing/seed-data.ts';
 import { forgotPassword, logIn, requestResetToken, resetPassword } from './auth.spec.utils.ts';
 
 const api = useApi();

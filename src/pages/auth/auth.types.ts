@@ -1,8 +1,8 @@
-import type { PasswordResetsRepository, Sessions } from '../shared/auth.types.ts';
-import type { AttemptLimiter } from '../shared/limits.types.ts';
-import type { Mailer } from '../shared/mail.types.ts';
-import type { Department } from '../shared/models.types.ts';
-import type { UsersRepository } from '../shared/users.types.ts';
+import type { PasswordResetsRepository, Sessions } from '../../shared/auth.types.ts';
+import type { AttemptLimiter } from '../../shared/limits.types.ts';
+import type { Mailer } from '../../shared/mail.types.ts';
+import type { Department } from '../../shared/models.types.ts';
+import type { UsersRepository } from '../../shared/users.types.ts';
 import type { authService } from './auth.service.ts';
 import type { passwordResetService } from './password-reset.service.ts';
 import type { sessionsRepository } from './sessions.repository.ts';

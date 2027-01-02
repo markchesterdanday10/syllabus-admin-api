@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireRole } from '../../auth/session-guard.ts';
 import { listQuery, parseListQuery, toPage } from '../../shared/list-query.utils.ts';
 import { parseBody, text } from '../../shared/request-values.utils.ts';
+import { requireRole } from '../auth/session-guard.ts';
 import type { SubjectService } from './subjects.types.ts';
 import { toSubject } from './subjects.utils.ts';
 
