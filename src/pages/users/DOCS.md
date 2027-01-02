@@ -27,7 +27,7 @@ The list sorts by `name`, `employeeId`, `department`, `role` or `createdAt`, fil
 ## Stored data
 
 - Collection `users`, described by `UserRecord` in `src/shared/records.types.ts`. Emails are stored in lowercase.
-- The unique indexes on `email` and `employeeId` in `src/db/db.utils.ts` prevent duplicates. `saveUniqueUser()` turns their refusal into the 409.
+- The unique indexes on `email` and `employeeId` in `src/db/db.utils.ts` prevent duplicates. `UniqueUsers.save()` turns their refusal into the 409.
 - A deleted account moves to `formerUsers` with only its ID, name and department. Its notifications, sessions and reset links are deleted, and its syllabi and comments stay.
 
 Keep to this when changing the code:
@@ -41,10 +41,11 @@ Keep to this when changing the code:
 - `users.routes.ts`: endpoints, list options and checks of the values
 - `users.service.ts`: rules and errors
 - `users.repository.ts`: everything that reads or writes accounts, also for `auth` and `account`
+- `unique-users.ts`: refuses an email or employee ID that is taken, or the email of a super admin, also for `auth` and `account`
 - `user-fields.ts`: checks of the employee ID, name and department, shared with signup and the account page
 - `users.utils.ts`: who an area chair may see
 - `users.types.ts`: types of this page
-- `users.spec.ts`, `users.spec.utils.ts`: tests and their helpers
+- `users.spec.ts`, `users.repository.spec.ts`, `unique-users.spec.ts`, `users.spec.utils.ts`: tests and their helpers
 
 The response shape is `toUser()` in `src/shared/users.utils.ts`, because `auth` and `account` send it too.
 

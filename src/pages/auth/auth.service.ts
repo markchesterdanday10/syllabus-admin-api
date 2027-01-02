@@ -3,11 +3,11 @@ import type { AttemptLimiter } from '../../limits/attempt-limiter.ts';
 import { invalidCredentials } from '../../shared/errors.utils.ts';
 import { hashPassword, isCorrectPassword } from '../../shared/password.utils.ts';
 import type { StoredUser, UsersStore } from '../../shared/users.types.ts';
-import { requireNotSuperAdmin, saveUniqueUser } from '../../shared/users.utils.ts';
+import type { UniqueUsers } from '../users/unique-users.ts';
 import type { Credentials, NewAccount } from './auth.types.ts';
 import { newToken } from './tokens.utils.ts';
 
-export function authService(users: UsersStore, limiter: AttemptLimiter, superAdmins: string[]) {
+export function authService(users: UsersStore, uniqueUsers: UniqueUsers, limiter: AttemptLimiter) {
   // Compared when the email is unknown, so that takes as long as a wrong password. Otherwise the
   // time would show which emails have an account.
   const nobodysHash = hashPassword(newToken());
@@ -37,7 +37,7 @@ export function authService(users: UsersStore, limiter: AttemptLimiter, superAdm
     ): Promise<StoredUser> {
       // Also counts refused signups, because those tell which emails have an account.
       await limiter.count('signup:network', network);
-      requireNotSuperAdmin(email, superAdmins);
+      uniqueUsers.requireNotSuperAdmin(email);
       const user = {
         _id: randomUUID(),
         employeeId,
@@ -47,7 +47,7 @@ export function authService(users: UsersStore, limiter: AttemptLimiter, superAdm
         role: 'faculty' as const,
         createdAt: new Date(),
       };
-      await saveUniqueUser(users, { email, employeeId }, async () => {
+      await uniqueUsers.save({ email, employeeId }, async () => {
         await users.insert({ ...user, passwordHash: await hashPassword(password) });
       });
       return user;
