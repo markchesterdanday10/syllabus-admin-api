@@ -3,6 +3,15 @@
 Every merge into `master`, newest first. The release workflow writes this file, and `RELEASE.md`
 explains how. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.3](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.2.2...v0.2.3) - 2027-01-02
+
+**Merged [#14](https://github.com/markchesterdanday10/syllabus-admin-api/pull/14):** Agent/mongodb agent skills\
+Branch `agent/mongodb-agent-skills` · Commit [`302dcde`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/302dcde1e1511f5952f305b5834f8c68a79310b1) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+### Changed
+
+- **mongodb:** installed mongodb agent skills ([`302dcde`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/302dcde1e1511f5952f305b5834f8c68a79310b1))
+
 ## [0.2.2](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.2.1...v0.2.2) - 2027-01-02
 
 **Merged [#13](https://github.com/markchesterdanday10/syllabus-admin-api/pull/13):** refactor: remove the seed data\
