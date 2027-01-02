@@ -4,7 +4,9 @@ import type { AddressInfo } from 'node:net';
 import type { Express } from 'express';
 import { afterAll, beforeAll, beforeEach, expect } from 'vitest';
 import { createApi } from '../api.ts';
-import { createApp } from '../app.ts';
+import { App } from '../app.ts';
+import { ErrorHandler } from '../http/error-handler.ts';
+import { RequestLog } from '../http/request-log.ts';
 import { createLogger } from '../shared/utils/logger.ts';
 import type { Database } from '../shared/database.types.ts';
 import { hashPassword } from '../shared/password.utils.ts';
@@ -20,8 +22,9 @@ export function createTestApp(
   { mails = [], docs }: TestAppOptions = {},
 ): Express {
   const logger = createLogger({ production: true, logLevel: 'error' });
-  return createApp({
-    logger,
+  return new App({
+    requestLog: new RequestLog(logger),
+    errorHandler: new ErrorHandler(logger),
     // Lets a test choose its network with the X-Forwarded-For header.
     trustedProxies: 1,
     api: createApi({
@@ -40,7 +43,7 @@ export function createTestApp(
       },
     }),
     docs,
-  });
+  }).express;
 }
 
 /** Runs the whole server for the current spec file, with only `ACCOUNTS` before each test. */

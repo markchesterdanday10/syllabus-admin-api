@@ -1,20 +1,23 @@
 import type { Logger } from 'pino';
 import { createApi } from './api.ts';
-import { createApp } from './app.ts';
+import { App } from './app.ts';
 import { DocsRoutes } from './docs/docs.routes.ts';
+import { ErrorHandler } from './http/error-handler.ts';
+import { RequestLog } from './http/request-log.ts';
 import { LogMailer } from './mail/mailer.ts';
 import type { Config } from './shared/config.types.ts';
 import type { Database } from './shared/database.types.ts';
 
 export function startServer(config: Config, logger: Logger, database: Database): void {
-  const app = createApp({
-    logger,
+  const app = new App({
+    requestLog: new RequestLog(logger),
+    errorHandler: new ErrorHandler(logger),
     trustedProxies: config.trustedProxies,
     api: createApi({ config, database, logger, mailer: new LogMailer(logger, config) }),
     // Strangers do not need a map of the server, or a page to try it from.
     docs: config.production ? undefined : new DocsRoutes().router,
   });
-  const server = app.listen(config.port, config.host, (error) => {
+  const server = app.express.listen(config.port, config.host, (error) => {
     if (error) {
       logger.fatal({ err: error }, `Could not listen on port ${config.port}`);
       process.exitCode = 1;

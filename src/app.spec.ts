@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createApp } from './app.ts';
+import { App } from './app.ts';
+import { ErrorHandler } from './http/error-handler.ts';
+import { RequestLog } from './http/request-log.ts';
 import { createLogger } from './shared/utils/logger.ts';
 import { conflict, tooManyRequests } from './shared/errors.utils.ts';
 import { serve } from './testing/serve.utils.ts';
@@ -26,7 +28,9 @@ beforeEach(async () => {
   api.get('/bug', async () => {
     await Promise.reject(new Error('secret detail'));
   });
-  url = await serve(createApp({ logger, trustedProxies: 0, api }));
+  const requestLog = new RequestLog(logger);
+  const errorHandler = new ErrorHandler(logger);
+  url = await serve(new App({ requestLog, errorHandler, trustedProxies: 0, api }).express);
 });
 
 describe('errors', () => {
