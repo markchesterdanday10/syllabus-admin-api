@@ -51,7 +51,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - **Specs:** `useApi()` runs the whole server with one account per role, the `ACCOUNTS` in `src/testing/accounts.ts`. Its `logIn('chair')` acts like a browser and compares every answer with the contract, and `addUser()` adds people who can log in. `expectError()` checks failures, and `newUser()`, `newSubject()`, `newSchoolYear()` and `newSyllabus()` make records.
 - **Request bodies:** `parseBody` and `parseChanges` with the fields in `src/shared/request-values.utils.ts`, which give the same messages as the mock.
 - **Who is signed in:** `currentUser(res)`.
-- **Unique values:** `saveUnique()`, or `saveUniqueUser()` for an email or employee ID.
+- **Unique values:** `saveUnique()`, or `UniqueUsers.save()` for an email or employee ID.
 - **Rules about other records:** a transaction that calls `lock()` first, as in `SubjectsRepository.remove()`.
 
 ## Traps

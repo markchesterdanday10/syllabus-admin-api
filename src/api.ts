@@ -20,14 +20,15 @@ import { subjectRoutes } from './pages/subjects/subjects.routes.ts';
 import { subjectService } from './pages/subjects/subjects.service.ts';
 import { syllabiRepository } from './pages/syllabi/syllabi.repository.ts';
 import { syllabusService } from './pages/syllabi/syllabi.service.ts';
+import { UniqueUsers } from './pages/users/unique-users.ts';
 import { UsersRepository } from './pages/users/users.repository.ts';
 import { userRoutes } from './pages/users/users.routes.ts';
 import { userService } from './pages/users/users.service.ts';
 
 /** Everything under `/api`, put together. */
 export function createApi({ config, database, logger, mailer }: ApiParts): Router {
-  const { appUrl, superAdmins } = config;
   const users = new UsersRepository(database);
+  const uniqueUsers = new UniqueUsers(users, config.superAdmins);
   const limiter = new AttemptLimiter(new AttemptsRepository(database));
   const sessions = sessionService(sessionsRepository(database));
   const resets = passwordResetsRepository(database);
@@ -35,17 +36,24 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   const guard = sessionGuard(sessions, users, config.production);
 
   const api = Router();
-  api.use('/auth', publicAuthRoutes(authService(users, limiter, superAdmins), guard));
-  const passwordReset = passwordResetService({ users, resets, sessions, limiter, mailer, appUrl });
+  api.use('/auth', publicAuthRoutes(authService(users, uniqueUsers, limiter), guard));
+  const passwordReset = passwordResetService({
+    users,
+    resets,
+    sessions,
+    limiter,
+    mailer,
+    appUrl: config.appUrl,
+  });
   api.use('/auth', passwordResetRoutes(passwordReset, logger));
   // Everything below needs a signed-in user, so a new route is protected unless it is moved up.
   api.use(guard.requireSession);
   api.use('/auth', sessionRoutes(guard));
   api.use(
     '/account',
-    accountRoutes(accountService({ users, resets, sessions, limiter, superAdmins }), guard),
+    accountRoutes(accountService({ users, uniqueUsers, resets, sessions, limiter }), guard),
   );
-  api.use('/users', userRoutes(userService(users), syllabi));
+  api.use('/users', userRoutes(userService(users, uniqueUsers), syllabi));
   api.use('/subjects', subjectRoutes(subjectService(subjectsRepository(database))));
   api.use('/school-years', schoolYearRoutes(schoolYearService(schoolYearsRepository(database))));
   return api;
