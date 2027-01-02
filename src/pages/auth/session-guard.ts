@@ -1,10 +1,11 @@
 import type { CookieOptions, NextFunction, Request, RequestHandler, Response } from 'express';
-import type { CurrentSession, Sessions } from '../../shared/auth.types.ts';
+import type { CurrentSession } from '../../shared/auth.types.ts';
 import { forbidden, unauthenticated } from '../../shared/errors.utils.ts';
 import type { Role } from '../../shared/models.types.ts';
 import { currentUser } from '../../shared/session.utils.ts';
 import type { UsersStore } from '../../shared/users.types.ts';
 import { readCookie } from './cookies.utils.ts';
+import type { Sessions } from './sessions.ts';
 import { isSameToken, xsrfTokenFor } from './tokens.utils.ts';
 
 /** Both names are part of the contract. Angular looks for the second one by default. */

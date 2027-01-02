@@ -1,29 +1,35 @@
-import type { Database } from '../../shared/database.types.ts';
+import type { Collections, Database } from '../../shared/database.types.ts';
 import type { SessionRecord } from '../../shared/records.types.ts';
+import type { SessionsStore } from './auth.types.ts';
 
-export function sessionsRepository({ collections: { sessions } }: Database) {
-  return {
-    async insert(session: SessionRecord): Promise<void> {
-      await sessions.insertOne(session);
-    },
+export class SessionsRepository implements SessionsStore {
+  readonly #sessions: Collections['sessions'];
 
-    /** Checks the time as well, because expired records are not deleted at once. */
-    findCurrent: (id: string): Promise<SessionRecord | null> =>
-      sessions.findOne({ _id: id, expiresAt: { $gt: new Date() } }),
+  constructor({ collections }: Database) {
+    this.#sessions = collections.sessions;
+  }
 
-    async extend(id: string, expiresAt: Date): Promise<void> {
-      await sessions.updateOne({ _id: id }, { $max: { expiresAt } });
-    },
+  async insert(session: SessionRecord): Promise<void> {
+    await this.#sessions.insertOne(session);
+  }
 
-    async remove(id: string): Promise<void> {
-      await sessions.deleteOne({ _id: id });
-    },
+  /** Checks the time as well, because expired records are not deleted at once. */
+  findCurrent(id: string): Promise<SessionRecord | null> {
+    return this.#sessions.findOne({ _id: id, expiresAt: { $gt: new Date() } });
+  }
 
-    async removeAllOf(userId: string, exceptId?: string): Promise<void> {
-      await sessions.deleteMany({
-        userId,
-        ...(exceptId !== undefined && { _id: { $ne: exceptId } }),
-      });
-    },
-  };
+  async extend(id: string, expiresAt: Date): Promise<void> {
+    await this.#sessions.updateOne({ _id: id }, { $max: { expiresAt } });
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.#sessions.deleteOne({ _id: id });
+  }
+
+  async removeAllOf(userId: string, exceptId?: string): Promise<void> {
+    await this.#sessions.deleteMany({
+      userId,
+      ...(exceptId !== undefined && { _id: { $ne: exceptId } }),
+    });
+  }
 }
