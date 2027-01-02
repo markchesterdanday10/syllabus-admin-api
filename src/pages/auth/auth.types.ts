@@ -2,7 +2,7 @@ import type { AttemptLimiter } from '../../limits/attempt-limiter.ts';
 import type { PasswordResetsRepository, Sessions } from '../../shared/auth.types.ts';
 import type { Mailer } from '../../shared/mail.types.ts';
 import type { Department } from '../../shared/models.types.ts';
-import type { UsersRepository } from '../../shared/users.types.ts';
+import type { UsersStore } from '../../shared/users.types.ts';
 import type { authService } from './auth.service.ts';
 import type { passwordResetService } from './password-reset.service.ts';
 import type { sessionsRepository } from './sessions.repository.ts';
@@ -21,7 +21,7 @@ export interface NewAccount extends Credentials {
 export type AuthService = ReturnType<typeof authService>;
 
 export interface PasswordResetParts {
-  users: UsersRepository;
+  users: UsersStore;
   resets: PasswordResetsRepository;
   sessions: Sessions;
   limiter: AttemptLimiter;

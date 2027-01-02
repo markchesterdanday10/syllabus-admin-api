@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { usersRepository } from '../pages/users/users.repository.ts';
+import { UsersRepository } from '../pages/users/users.repository.ts';
 import { ACCOUNTS } from '../testing/accounts.ts';
 import { useDatabase } from '../testing/database.utils.ts';
 import { newUser } from '../testing/records.utils.ts';
 import type { UserRecord } from './records.types.ts';
-import type { UsersRepository } from './users.types.ts';
 import { saveUniqueUser } from './users.utils.ts';
 
 const database = useDatabase();
@@ -12,7 +11,7 @@ let users: UsersRepository;
 
 beforeEach(async () => {
   await database().collections.users.insertMany(Object.values(ACCOUNTS).map(newUser));
-  users = usersRepository(database());
+  users = new UsersRepository(database());
 });
 
 describe('saveUniqueUser', () => {
@@ -57,7 +56,7 @@ describe('saveUniqueUser', () => {
   });
 });
 
-describe('usersRepository', () => {
+describe('UsersRepository', () => {
   it('leaves the password hash out unless it is asked for', async () => {
     expect(await users.find('admin')).not.toHaveProperty('passwordHash');
     expect(await users.findByEmail('admin@example.com')).not.toHaveProperty('passwordHash');

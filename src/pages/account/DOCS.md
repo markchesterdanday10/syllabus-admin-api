@@ -29,7 +29,7 @@ Reading the own account is `GET /auth/session`, see `src/pages/auth/DOCS.md`.
 
 ## Stored data
 
-- This page has no collection of its own. It changes `users` through `usersRepository`, and `src/pages/users/DOCS.md` says what is left of a deleted account.
+- This page has no collection of its own. It changes `users` through `UsersRepository`, and `src/pages/users/DOCS.md` says what is left of a deleted account.
 - An account can be deleted in another tab while a request is handled. `existingAccount()` then answers 401.
 
 ## Files

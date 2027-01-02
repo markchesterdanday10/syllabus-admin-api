@@ -3,7 +3,7 @@ import type { CurrentSession, Sessions } from '../../shared/auth.types.ts';
 import { forbidden, unauthenticated } from '../../shared/errors.utils.ts';
 import type { Role } from '../../shared/models.types.ts';
 import { currentUser } from '../../shared/session.utils.ts';
-import type { UsersRepository } from '../../shared/users.types.ts';
+import type { UsersStore } from '../../shared/users.types.ts';
 import { readCookie } from './cookies.utils.ts';
 import { isSameToken, xsrfTokenFor } from './tokens.utils.ts';
 
@@ -24,7 +24,7 @@ export function requireRole(...allowed: Role[]) {
 }
 
 /** Connects sessions to cookies. */
-export function sessionGuard(sessions: Sessions, users: UsersRepository, production: boolean) {
+export function sessionGuard(sessions: Sessions, users: UsersStore, production: boolean) {
   // No end date, so the cookies also disappear when the browser closes. `lax` keeps other sites
   // from sending them along with a form or script.
   const base: CookieOptions = { path: '/', sameSite: 'lax', secure: production };
