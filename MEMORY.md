@@ -41,6 +41,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - The old Firebase data is in `firebase_*` collections of the local database. `_id` is the Firebase key, and `parentKey` is the post of a comment or history record.
 - IDs are UUIDs stored as text in `_id`, so records can move to another kind of database.
 - Deleted accounts move to `formerUsers` with only ID, name and department, because syllabi and comments still name them.
+- `src/container/recipes.ts` decides which class is used for each part, such as another mailer or store. Specs can replace any part with the second argument of `Container`.
 - `src/api.ts` puts all routes together. Everything after `requireSession` needs a session and, for changes, the XSRF token.
 
 ## Reuse before writing

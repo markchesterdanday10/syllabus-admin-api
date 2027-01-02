@@ -1,10 +1,13 @@
 import type { RequestHandler } from 'express';
-import type { Logger } from 'pino';
 import type { ErrorHandler } from './http/error-handler.ts';
 import type { RequestLog } from './http/request-log.ts';
-import type { Config } from './shared/config.types.ts';
-import type { Database } from './shared/database.types.ts';
-import type { Mailer } from './shared/mail.types.ts';
+import type { AccountRoutes } from './pages/account/account.routes.ts';
+import type { PublicAuthRoutes, SessionRoutes } from './pages/auth/auth.routes.ts';
+import type { PasswordResetRoutes } from './pages/auth/password-reset.routes.ts';
+import type { SessionGuard } from './pages/auth/session-guard.ts';
+import type { SchoolYearRoutes } from './pages/school-years/school-years.routes.ts';
+import type { SubjectRoutes } from './pages/subjects/subjects.routes.ts';
+import type { UserRoutes } from './pages/users/users.routes.ts';
 
 export interface AppParts {
   requestLog: RequestLog;
@@ -17,8 +20,12 @@ export interface AppParts {
 }
 
 export interface ApiParts {
-  config: Pick<Config, 'production' | 'appUrl' | 'superAdmins'>;
-  database: Database;
-  logger: Logger;
-  mailer: Mailer;
+  guard: SessionGuard;
+  publicAuth: PublicAuthRoutes;
+  passwordReset: PasswordResetRoutes;
+  session: SessionRoutes;
+  account: AccountRoutes;
+  users: UserRoutes;
+  subjects: SubjectRoutes;
+  schoolYears: SchoolYearRoutes;
 }
