@@ -1,8 +1,8 @@
 import { expect } from 'vitest';
-import type { SessionBody } from '../shared/auth.types.ts';
-import type { ApiClient } from '../testing/api-client.ts';
-import { SEED_PASSWORD } from '../testing/seed-data.ts';
-import type { TestApi } from '../testing/testing.types.ts';
+import type { SessionBody } from '../../shared/auth.types.ts';
+import type { ApiClient } from '../../testing/api-client.ts';
+import { SEED_PASSWORD } from '../../testing/seed-data.ts';
+import type { TestApi } from '../../testing/testing.types.ts';
 
 /** `network` is the address that the request seems to come from. */
 export const logIn = (

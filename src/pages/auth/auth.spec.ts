@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { SessionBody } from '../shared/auth.types.ts';
-import { useApi } from '../testing/api.utils.ts';
-import { expectError } from '../testing/errors.utils.ts';
-import { SEED_PASSWORD } from '../testing/seed-data.ts';
-import { getSession } from '../testing/session.utils.ts';
+import type { SessionBody } from '../../shared/auth.types.ts';
+import { useApi } from '../../testing/api.utils.ts';
+import { expectError } from '../../testing/errors.utils.ts';
+import { SEED_PASSWORD } from '../../testing/seed-data.ts';
+import { getSession } from '../../testing/session.utils.ts';
 import { logIn } from './auth.spec.utils.ts';
 
 const api = useApi();

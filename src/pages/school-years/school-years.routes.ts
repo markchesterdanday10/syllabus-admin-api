@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireRole } from '../../auth/session-guard.ts';
 import { SCHOOL_YEAR_STATUSES } from '../../models.ts';
 import { listQuery, parseListQuery, toPage } from '../../shared/list-query.utils.ts';
 import { calendarDate, oneOf, parseBody } from '../../shared/request-values.utils.ts';
+import { requireRole } from '../auth/session-guard.ts';
 import type { SchoolYearService } from './school-years.types.ts';
 import { toSchoolYear } from './school-years.utils.ts';
 

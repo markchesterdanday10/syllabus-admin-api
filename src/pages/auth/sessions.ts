@@ -1,4 +1,4 @@
-import type { SessionRecord } from '../shared/records.types.ts';
+import type { SessionRecord } from '../../shared/records.types.ts';
 import type { SessionsRepository } from './auth.types.ts';
 import { hashToken, newToken } from './tokens.utils.ts';
 

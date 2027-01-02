@@ -1,6 +1,6 @@
-import type { passwordResetsRepository } from '../auth/password-resets.repository.ts';
-import type { sessionGuard } from '../auth/session-guard.ts';
-import type { sessionService } from '../auth/sessions.ts';
+import type { passwordResetsRepository } from '../pages/auth/password-resets.repository.ts';
+import type { sessionGuard } from '../pages/auth/session-guard.ts';
+import type { sessionService } from '../pages/auth/sessions.ts';
 import type { StoredUser, User } from './users.types.ts';
 
 export interface CurrentSession {

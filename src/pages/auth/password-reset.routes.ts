@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import type { Logger } from 'pino';
 import { z } from 'zod';
-import { networkOf } from '../shared/network.utils.ts';
-import { email, newPassword, parseBody, secret } from '../shared/request-values.utils.ts';
+import { networkOf } from '../../shared/network.utils.ts';
+import { email, newPassword, parseBody, secret } from '../../shared/request-values.utils.ts';
 import type { PasswordResetService } from './auth.types.ts';
 
 const forgotBody = z.object({ email });

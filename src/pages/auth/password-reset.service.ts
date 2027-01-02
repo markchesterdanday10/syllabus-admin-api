@@ -1,5 +1,5 @@
-import { validationFailed } from '../shared/errors.utils.ts';
-import { hashPassword } from '../shared/password.utils.ts';
+import { validationFailed } from '../../shared/errors.utils.ts';
+import { hashPassword } from '../../shared/password.utils.ts';
 import type { PasswordResetParts } from './auth.types.ts';
 import { hashToken, newToken } from './tokens.utils.ts';
 
