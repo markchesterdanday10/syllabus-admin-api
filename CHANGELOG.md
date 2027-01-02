@@ -3,6 +3,22 @@
 Every merge into `master`, newest first. The release workflow writes this file, and `RELEASE.md`
 explains how. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.0](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.1.3...v0.2.0) - 2027-01-02
+
+**Merged [#11](https://github.com/markchesterdanday10/syllabus-admin-api/pull/11):** feat: move settings to config and recognize super admins by email\
+Branch `refactor/config-package` · Commit [`0ebdb8a`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/0ebdb8a72db45995152bd49a3bdc699efba0de73) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+### Added
+
+- **users:** recognize super admins by email ([`0ebdb8a`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/0ebdb8a72db45995152bd49a3bdc699efba0de73))
+
+### Changed
+
+- moved logger to shared/utils ([`c8c605f`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/c8c605f4d89c658de9fa200b60e648db490b7b04))
+- **config:** read settings with the config package ([`3cee5e6`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/3cee5e68caf726e9d51b44f37b367b7cfed0e0ae))
+- remove the health check ([`af6a005`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/af6a005d4759d37b058e96db7a34d03f1218eea2))
+- remove the make-admin command ([`6ec572f`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/6ec572fbf08ed0239b0fdac2f3e2f9ca74a7bbfa))
+
 ## [0.1.3](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.1.2...v0.1.3) - 2027-01-01
 
 **Merged [#10](https://github.com/markchesterdanday10/syllabus-admin-api/pull/10):** build: run the local database in Docker\
