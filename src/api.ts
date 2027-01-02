@@ -20,14 +20,14 @@ import { subjectRoutes } from './pages/subjects/subjects.routes.ts';
 import { subjectService } from './pages/subjects/subjects.service.ts';
 import { syllabiRepository } from './pages/syllabi/syllabi.repository.ts';
 import { syllabusService } from './pages/syllabi/syllabi.service.ts';
-import { usersRepository } from './pages/users/users.repository.ts';
+import { UsersRepository } from './pages/users/users.repository.ts';
 import { userRoutes } from './pages/users/users.routes.ts';
 import { userService } from './pages/users/users.service.ts';
 
 /** Everything under `/api`, put together. */
 export function createApi({ config, database, logger, mailer }: ApiParts): Router {
   const { appUrl, superAdmins } = config;
-  const users = usersRepository(database);
+  const users = new UsersRepository(database);
   const limiter = new AttemptLimiter(new AttemptsRepository(database));
   const sessions = sessionService(sessionsRepository(database));
   const resets = passwordResetsRepository(database);

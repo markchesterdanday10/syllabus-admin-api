@@ -1,11 +1,11 @@
 import { conflict, forbidden } from '../../shared/errors.utils.ts';
-import type { StoredUser, UsersRepository } from '../../shared/users.types.ts';
+import type { StoredUser, UsersStore } from '../../shared/users.types.ts';
 import { saveUniqueUser } from '../../shared/users.utils.ts';
 import type { UserChanges, UserListQuery } from './users.types.ts';
 import { existingUser, readableDepartment } from './users.utils.ts';
 
 /** For administrators and area chairs. The routes keep faculty out. */
-export function userService(users: UsersRepository) {
+export function userService(users: UsersStore) {
   return {
     page: (reader: StoredUser, query: UserListQuery) =>
       users.page(query, readableDepartment(reader)),

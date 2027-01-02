@@ -1,6 +1,6 @@
 import { isDuplicate } from './database.utils.ts';
 import { conflict } from './errors.utils.ts';
-import type { StoredUser, UniqueValues, User, UsersRepository } from './users.types.ts';
+import type { StoredUser, UniqueValues, User, UsersStore } from './users.types.ts';
 
 const MESSAGES: Record<keyof UniqueValues, string> = {
   email: 'This email is already in use.',
@@ -9,7 +9,7 @@ const MESSAGES: Record<keyof UniqueValues, string> = {
 
 /** Runs `save`, or throws one 409 that names every value another account already uses. */
 export async function saveUniqueUser<T>(
-  users: UsersRepository,
+  users: UsersStore,
   values: UniqueValues,
   save: () => Promise<T>,
   exceptId?: string,
@@ -37,7 +37,7 @@ export function requireNotSuperAdmin(email: string, superAdmins: string[]): void
 }
 
 async function requireUnused(
-  users: UsersRepository,
+  users: UsersStore,
   values: UniqueValues,
   exceptId?: string,
 ): Promise<void> {
