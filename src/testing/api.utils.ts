@@ -3,47 +3,32 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Express } from 'express';
 import { afterAll, beforeAll, beforeEach, expect } from 'vitest';
-import { createApi } from '../api.ts';
-import { App } from '../app.ts';
-import { ErrorHandler } from '../http/error-handler.ts';
-import { RequestLog } from '../http/request-log.ts';
+import { Container } from '../container/container.ts';
 import { createLogger } from '../shared/utils/logger.ts';
 import type { Database } from '../shared/database.types.ts';
+import type { Mailer } from '../shared/mail.types.ts';
 import { hashPassword } from '../shared/password.utils.ts';
 import { ACCOUNTS, PASSWORD } from './accounts.ts';
 import { ApiClient } from './api-client.ts';
 import { useDatabase } from './database.utils.ts';
 import { newUser } from './records.utils.ts';
+import { TEST_CONFIG } from './test-config.ts';
 import type { TestApi, TestAppOptions } from './testing.types.ts';
 
 /** The whole server on a test database. Emails are added to `mails` instead of being sent. */
 export function createTestApp(
   database: Database,
-  { mails = [], docs }: TestAppOptions = {},
+  { mails = [], production = false }: TestAppOptions = {},
 ): Express {
-  const logger = createLogger({ production: true, logLevel: 'error' });
-  return new App({
-    requestLog: new RequestLog(logger),
-    errorHandler: new ErrorHandler(logger),
-    // Lets a test choose its network with the X-Forwarded-For header.
-    trustedProxies: 1,
-    api: createApi({
-      config: {
-        production: false,
-        appUrl: 'https://panel.example.com',
-        superAdmins: ['super@example.com'],
-      },
-      database,
-      logger,
-      mailer: {
-        sendPasswordReset: (to, link) => {
-          mails.push({ to, link });
-          return Promise.resolve();
-        },
-      },
-    }),
-    docs,
-  }).express;
+  const config = { ...TEST_CONFIG, production };
+  const logger = createLogger({ ...config, production: true });
+  const mailer: Mailer = {
+    sendPasswordReset: (to, link) => {
+      mails.push({ to, link });
+      return Promise.resolve();
+    },
+  };
+  return new Container({ config, logger, database }, { mailer: () => mailer }).get('app').express;
 }
 
 /** Runs the whole server for the current spec file, with only `ACCOUNTS` before each test. */

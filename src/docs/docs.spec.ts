@@ -3,7 +3,6 @@ import { createTestApp } from '../testing/api.utils.ts';
 import { useDatabase } from '../testing/database.utils.ts';
 import { routesOf } from '../testing/routes.utils.ts';
 import { serve } from '../testing/serve.utils.ts';
-import { DocsRoutes } from './docs.routes.ts';
 import { NOT_BUILT, readDocument } from './docs.utils.ts';
 
 const database = useDatabase();
@@ -22,7 +21,7 @@ describe('the document', () => {
     const notBuilt = documented.filter(({ tag }) => NOT_BUILT.includes(tag));
     // An address that is built but still marked as not built would be in this list twice.
     const expected = [
-      ...routesOf(() => createTestApp(database())),
+      ...routesOf(() => createTestApp(database(), { production: true })),
       ...notBuilt.map(({ address }) => address),
     ];
     expect(documented.map(({ address }) => address).sort()).toEqual(expected.sort());
@@ -39,7 +38,7 @@ describe('the document', () => {
 describe('/docs', () => {
   let url: string;
   beforeEach(async () => {
-    url = await serve(createTestApp(database(), { docs: new DocsRoutes().router }));
+    url = await serve(createTestApp(database()));
   });
 
   it('shows a page that reads the document of this server', async () => {
@@ -53,8 +52,8 @@ describe('/docs', () => {
     expect(await document.json()).toEqual(JSON.parse(JSON.stringify(readDocument())));
   });
 
-  it('is only there when the server is told to show it', async () => {
-    const hidden = await serve(createTestApp(database()));
+  it('is not there in production', async () => {
+    const hidden = await serve(createTestApp(database(), { production: true }));
     for (const path of ['/docs', '/docs/', '/docs/openapi.json']) {
       expect((await fetch(hidden + path)).status).toBe(404);
     }

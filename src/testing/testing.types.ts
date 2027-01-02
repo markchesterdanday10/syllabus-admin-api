@@ -1,4 +1,4 @@
-import type { RequestHandler, Router } from 'express';
+import type { Router } from 'express';
 import type { Collections, Database } from '../shared/database.types.ts';
 import type { UserRecord } from '../shared/records.types.ts';
 import type { ACCOUNTS } from './accounts.ts';
@@ -17,7 +17,8 @@ export interface Mail {
 
 export interface TestAppOptions {
   mails?: Mail[];
-  docs?: RequestHandler;
+  /** Whether the server behaves as it does in production. Not by default. */
+  production?: boolean;
 }
 
 export interface TestApi {

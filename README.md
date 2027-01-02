@@ -78,6 +78,7 @@ around the limits.
 - `src/main.ts`, `src/server.ts`: connect to the database and start the server
 - `src/app.ts`: what every request goes through
 - `src/api.ts`: all routes under `/api`
+- `src/container/`: creates every part of the server and gives it what it needs
 - `config/`: the settings
 - `src/config.ts`: checks the settings
 - `src/shared/`: types and utility functions that several folders use
