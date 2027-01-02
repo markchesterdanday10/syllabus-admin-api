@@ -1,11 +1,12 @@
 import type { AttemptLimiter } from '../../limits/attempt-limiter.ts';
-import type { PasswordResetsRepository, Sessions } from '../../shared/auth.types.ts';
+import type { PasswordResetsRepository } from '../../shared/auth.types.ts';
 import type { Mailer } from '../../shared/mail.types.ts';
 import type { Department } from '../../shared/models.types.ts';
+import type { SessionRecord } from '../../shared/records.types.ts';
 import type { UsersStore } from '../../shared/users.types.ts';
 import type { authService } from './auth.service.ts';
 import type { passwordResetService } from './password-reset.service.ts';
-import type { sessionsRepository } from './sessions.repository.ts';
+import type { Sessions } from './sessions.ts';
 
 export interface Credentials {
   email: string;
@@ -32,4 +33,12 @@ export interface PasswordResetParts {
 
 export type PasswordResetService = ReturnType<typeof passwordResetService>;
 
-export type SessionsRepository = ReturnType<typeof sessionsRepository>;
+export interface SessionsStore {
+  insert(session: SessionRecord): Promise<void>;
+  /** Returns null for a session that has ended. */
+  findCurrent(id: string): Promise<SessionRecord | null>;
+  /** Never moves the end to an earlier time. */
+  extend(id: string, expiresAt: Date): Promise<void>;
+  remove(id: string): Promise<void>;
+  removeAllOf(userId: string, exceptId?: string): Promise<void>;
+}
