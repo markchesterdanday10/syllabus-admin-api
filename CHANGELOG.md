@@ -3,6 +3,15 @@
 Every merge into `master`, newest first. The release workflow writes this file, and `RELEASE.md`
 explains how. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.2](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.2.1...v0.2.2) - 2027-01-02
+
+**Merged [#13](https://github.com/markchesterdanday10/syllabus-admin-api/pull/13):** refactor: remove the seed data\
+Branch `refactor/remove-seed-data` · Commit [`0d2b551`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/0d2b551f1bb204bb4cc6bf0d3a34eb5b0e95bdbe) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+### Changed
+
+- remove the seed data ([`0d2b551`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/0d2b551f1bb204bb4cc6bf0d3a34eb5b0e95bdbe))
+
 ## [0.2.1](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.2.0...v0.2.1) - 2027-01-02
 
 **Merged [#12](https://github.com/markchesterdanday10/syllabus-admin-api/pull/12):** refactor: move the pages into src/pages and document each one\
