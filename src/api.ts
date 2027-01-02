@@ -15,14 +15,14 @@ import { attemptsRepository } from './limits/attempts.repository.ts';
 import { schoolYearsRepository } from './school-years/school-years.repository.ts';
 import { schoolYearRoutes } from './school-years/school-years.routes.ts';
 import { schoolYearService } from './school-years/school-years.service.ts';
-import { subjectsRepository } from './subjects/subjects.repository.ts';
-import { subjectRoutes } from './subjects/subjects.routes.ts';
-import { subjectService } from './subjects/subjects.service.ts';
 import { syllabiRepository } from './syllabi/syllabi.repository.ts';
 import { syllabusService } from './syllabi/syllabi.service.ts';
 import { usersRepository } from './users/users.repository.ts';
 import { userRoutes } from './users/users.routes.ts';
 import { userService } from './users/users.service.ts';
+import { subjectsRepository } from './pages/subjects/subjects.repository.ts';
+import { subjectRoutes } from './pages/subjects/subjects.routes.ts';
+import { subjectService } from './pages/subjects/subjects.service.ts';
 
 /** Everything under `/api`, put together. */
 export function createApi({ config, database, logger, mailer }: ApiParts): Router {

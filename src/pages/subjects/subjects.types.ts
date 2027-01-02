@@ -1,4 +1,4 @@
-import type { SubjectRecord } from '../shared/records.types.ts';
+import type { SubjectRecord } from '../../shared/records.types.ts';
 import type { subjectsRepository } from './subjects.repository.ts';
 import type { subjectService } from './subjects.service.ts';
 

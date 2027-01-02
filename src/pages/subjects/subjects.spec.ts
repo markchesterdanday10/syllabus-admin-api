@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Page } from '../shared/list-query.types.ts';
-import type { ApiClient } from '../testing/api-client.ts';
-import { useApi } from '../testing/api.utils.ts';
-import { expectError } from '../testing/errors.utils.ts';
+import type { Page } from '../../shared/list-query.types.ts';
+import type { ApiClient } from '../../testing/api-client.ts';
+import { useApi } from '../../testing/api.utils.ts';
+import { expectError } from '../../testing/errors.utils.ts';
 import { createSubject, replaceSubject } from './subjects.spec.utils.ts';
 import type { Subject } from './subjects.types.ts';
 

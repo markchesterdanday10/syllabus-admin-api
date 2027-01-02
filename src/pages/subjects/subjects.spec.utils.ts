@@ -1,4 +1,4 @@
-import type { ApiClient } from '../testing/api-client.ts';
+import type { ApiClient } from '../../testing/api-client.ts';
 import type { Subject } from './subjects.types.ts';
 
 export const NEW_SUBJECT = {

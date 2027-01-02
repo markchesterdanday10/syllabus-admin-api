@@ -1,5 +1,5 @@
-import { conflict, notFound } from '../shared/errors.utils.ts';
-import type { SubjectRecord } from '../shared/records.types.ts';
+import { conflict, notFound } from '../../shared/errors.utils.ts';
+import type { SubjectRecord } from '../../shared/records.types.ts';
 import type { Subject } from './subjects.types.ts';
 
 export function toSubject(record: SubjectRecord): Subject {
