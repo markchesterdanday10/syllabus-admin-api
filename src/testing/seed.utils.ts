@@ -146,16 +146,36 @@ function createSeed(passwordHash: string) {
   return { users, subjects, schoolYears, syllabi, syllabusVersions, comments, notifications };
 }
 
+/** Not in the mock's seed, because these emails come from the settings. */
+function createSuperAdmins(emails: string[], passwordHash: string): UserRecord[] {
+  return emails.map((email, index) => ({
+    _id: id('super-admin', index + 1),
+    employeeId: `SUPER-${String(index + 1).padStart(4, '0')}`,
+    name: 'Super Admin',
+    email,
+    department: 'wmad',
+    role: 'administrator',
+    passwordHash,
+    createdAt: day(-701),
+  }));
+}
+
 // Hashing is slow on purpose, and specs seed before every test.
 let seedPasswordHash: Promise<string> | undefined;
 
-/** Replaces everything in the database with the seed. */
-export async function seedDatabase({ collections }: Pick<Database, 'collections'>): Promise<void> {
+/** Replaces everything in the database with the seed, and adds an account for each super admin. */
+export async function seedDatabase(
+  { collections }: Pick<Database, 'collections'>,
+  superAdmins: string[] = [],
+): Promise<void> {
   seedPasswordHash ??= hashPassword(SEED_PASSWORD);
-  const seed = createSeed(await seedPasswordHash);
+  const passwordHash = await seedPasswordHash;
+  const seed = createSeed(passwordHash);
+  const seeded = new Set(seed.users.map(({ email }) => email));
+  const added = superAdmins.filter((email) => !seeded.has(email));
   await emptyDatabase(collections);
   await Promise.all([
-    collections.users.insertMany(seed.users),
+    collections.users.insertMany([...seed.users, ...createSuperAdmins(added, passwordHash)]),
     collections.subjects.insertMany(seed.subjects),
     collections.schoolYears.insertMany(seed.schoolYears),
     collections.syllabi.insertMany(seed.syllabi),

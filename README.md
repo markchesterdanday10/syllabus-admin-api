@@ -28,6 +28,8 @@ The server listens on http://127.0.0.1:3000.
 | Area chair    | `chair@example.com`   | `password123` |
 | Faculty       | `faculty@example.com` | `password123` |
 
+It also adds an administrator with the same password for each email in the `superAdmins` setting.
+
 These accounts only exist after `pnpm seed`, which replaces everything in the local database. It
 refuses to run on any other database.
 
@@ -74,6 +76,7 @@ Development needs no changes. An empty setting counts as not set.
 | `server.trustedProxies` | `TRUSTED_PROXIES` | How many proxies stand in front of the server, usually 1 when hosted |
 | `appUrl`                | `APP_URL`         | Address of the panel, for links in emails                            |
 | `mongodb.uri`           | `MONGODB_URI`     | Database address with its login. Empty means the one of `pnpm db`    |
+| `superAdmins`           | `SUPER_ADMINS`    | Emails of the super admins. The variable holds a JSON list           |
 | `logLevel`              | `LOG_LEVEL`       | `debug`, `info`, `warn`, `error` or `silent`                         |
 
 In production, set `NODE_ENV=production`. `mongodb.uri` and `appUrl` are then required. With

@@ -8,5 +8,9 @@
   "mongodb": {
     "uri": "MONGODB_URI"
   },
-  "logLevel": "LOG_LEVEL"
+  "logLevel": "LOG_LEVEL",
+  "superAdmins": {
+    "__name": "SUPER_ADMINS",
+    "__format": "json"
+  }
 }

@@ -7,5 +7,7 @@ export interface Config {
   /** The frontend's address, for links in emails. */
   appUrl: string;
   databaseUri: string;
+  /** Emails of the people who are super admins, in lower case. */
+  superAdmins: string[];
   logLevel: 'debug' | 'info' | 'warn' | 'error' | 'silent';
 }

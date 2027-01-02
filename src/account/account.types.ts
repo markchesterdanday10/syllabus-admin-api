@@ -9,6 +9,7 @@ export interface AccountParts {
   resets: PasswordResetsRepository;
   sessions: Sessions;
   limiter: AttemptLimiter;
+  superAdmins: string[];
 }
 
 export interface ProfileChanges {

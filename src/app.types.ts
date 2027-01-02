@@ -14,7 +14,7 @@ export interface AppParts {
 }
 
 export interface ApiParts {
-  config: Pick<Config, 'production' | 'appUrl'>;
+  config: Pick<Config, 'production' | 'appUrl' | 'superAdmins'>;
   database: Database;
   logger: Logger;
   mailer: Mailer;

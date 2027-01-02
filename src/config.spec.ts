@@ -16,6 +16,7 @@ describe('readConfig', () => {
       trustedProxies: 0,
       appUrl: 'http://localhost:4200',
       databaseUri: 'mongodb://127.0.0.1:27017/syllabus-admin?replicaSet=rs0',
+      superAdmins: [],
       logLevel: 'info',
     });
   });
@@ -27,6 +28,7 @@ describe('readConfig', () => {
           server: { host: '0.0.0.0', port: '8080', trustedProxies: '1' },
           appUrl: 'https://panel.example.com',
           mongodb: { uri: 'mongodb+srv://db.example.com/app' },
+          superAdmins: ['Super@Example.com'],
           logLevel: 'warn',
         },
         'production',
@@ -38,6 +40,7 @@ describe('readConfig', () => {
       trustedProxies: 1,
       appUrl: 'https://panel.example.com',
       databaseUri: 'mongodb+srv://db.example.com/app',
+      superAdmins: ['super@example.com'],
       logLevel: 'warn',
     });
   });
@@ -55,12 +58,15 @@ describe('readConfig', () => {
           ...defaults,
           server: { host: '127.0.0.1', port: 'abc', trustedProxies: 0 },
           mongodb: { uri: 'user:hunter2@db.example.com' },
+          superAdmins: ['not-an-email'],
         },
         undefined,
       );
     expect(read).toThrow('server.port');
     expect(read).toThrow('mongodb.uri');
+    expect(read).toThrow('superAdmins.0');
     expect(read).not.toThrow('hunter2');
+    expect(read).not.toThrow('not-an-email');
   });
 
   it('refuses an unknown environment', () => {

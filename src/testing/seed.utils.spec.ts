@@ -31,4 +31,13 @@ describe('seedDatabase', () => {
       expect(await isCorrectPassword(SEED_PASSWORD, user?.passwordHash ?? '')).toBe(true);
     }
   });
+
+  it('adds an administrator with the known password for each super admin', async () => {
+    await seedDatabase(database(), ['super@example.com', 'admin@example.com']);
+    const { users } = database().collections;
+    const user = await users.findOne({ email: 'super@example.com' });
+    expect(user?.role).toBe('administrator');
+    expect(await isCorrectPassword(SEED_PASSWORD, user?.passwordHash ?? '')).toBe(true);
+    expect(await users.countDocuments({ email: 'admin@example.com' })).toBe(1);
+  });
 });

@@ -1,12 +1,12 @@
 import { conflict, forbidden, validationFailed } from '../shared/errors.utils.ts';
 import { hashPassword, isCorrectPassword } from '../shared/password.utils.ts';
 import type { StoredUser } from '../shared/users.types.ts';
-import { saveUniqueUser } from '../shared/users.utils.ts';
+import { requireNotSuperAdmin, saveUniqueUser } from '../shared/users.utils.ts';
 import type { AccountParts, ProfileChanges } from './account.types.ts';
 import { existingAccount } from './account.utils.ts';
 
 /** What people can do with their own account. */
-export function accountService({ users, resets, sessions, limiter }: AccountParts) {
+export function accountService({ users, resets, sessions, limiter, superAdmins }: AccountParts) {
   async function requirePassword(user: StoredUser, password: string): Promise<void> {
     await limiter.count('confirm:user', user._id);
     const stored = await users.findWithHash({ _id: user._id });
@@ -29,6 +29,9 @@ export function accountService({ users, resets, sessions, limiter }: AccountPart
 
     async changeEmail(user: StoredUser, email: string, password: string): Promise<StoredUser> {
       await requirePassword(user, password);
+      if (email !== user.email) {
+        requireNotSuperAdmin(email, superAdmins);
+      }
       const save = () => users.update(user._id, { email });
       const changed = existingAccount(await saveUniqueUser(users, { email }, save, user._id));
       // Links that were sent to the old address.

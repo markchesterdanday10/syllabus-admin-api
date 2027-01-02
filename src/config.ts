@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Config } from './shared/config.types.ts';
+import { email } from './shared/request-values.utils.ts';
 
 const LOCAL_APP = 'http://localhost:4200';
 const LOCAL_DATABASE = 'mongodb://127.0.0.1:27017/syllabus-admin?replicaSet=rs0';
@@ -20,6 +21,7 @@ const schema = z
         .regex(/^mongodb(\+srv)?:\/\//, 'Must start with mongodb:// or mongodb+srv://.')
         .optional(),
     }),
+    superAdmins: z.array(email),
     logLevel: z.enum(['debug', 'info', 'warn', 'error', 'silent']),
   })
   .superRefine(({ NODE_ENV, appUrl, mongodb }, context) => {
@@ -48,7 +50,7 @@ export function readConfig(settings: object, nodeEnv: string | undefined): Confi
     );
     throw new Error(`Some settings are not valid:\n${problems.join('\n')}`);
   }
-  const { NODE_ENV, server, appUrl, mongodb, logLevel } = result.data;
+  const { NODE_ENV, server, appUrl, mongodb, superAdmins, logLevel } = result.data;
   return {
     production: NODE_ENV === 'production',
     host: server.host,
@@ -56,6 +58,7 @@ export function readConfig(settings: object, nodeEnv: string | undefined): Confi
     trustedProxies: server.trustedProxies,
     appUrl: appUrl ?? LOCAL_APP,
     databaseUri: mongodb.uri ?? LOCAL_DATABASE,
+    superAdmins,
     logLevel,
   };
 }
