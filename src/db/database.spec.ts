@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { useDatabase } from '../testing/database.utils.ts';
 import { newSubject, newUser } from '../testing/records.utils.ts';
-import { connectDatabase } from './database.ts';
+import { MongoDatabase } from './database.ts';
 
 const database = useDatabase();
 
-describe('connectDatabase', () => {
+describe('MongoDatabase.connect', () => {
   it('gives up within seconds when there is no database', async () => {
-    await expect(connectDatabase('mongodb://127.0.0.1:1/none')).rejects.toThrow('ECONNREFUSED');
+    await expect(MongoDatabase.connect('mongodb://127.0.0.1:1/none')).rejects.toThrow(
+      'ECONNREFUSED',
+    );
   }, 10_000);
 });
 

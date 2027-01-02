@@ -202,11 +202,11 @@ describe('deleting a subject', () => {
 
   it('waits for a syllabus that is being saved at the same moment', async () => {
     const client = await api.logIn('admin');
-    const { syllabi } = api.collections;
-    const { transaction, lock } = api.database;
+    const { database } = api;
+    const { syllabi } = database.collections;
     let removal: ReturnType<typeof remove> | undefined;
-    await transaction(async (session) => {
-      await lock('syllabus-references', session);
+    await database.transaction(async (session) => {
+      await database.lock('syllabus-references', session);
       removal ??= remove(client, 'unused');
       // Long enough for the removal to finish if it did not wait.
       await new Promise((resolve) => setTimeout(resolve, 200));
