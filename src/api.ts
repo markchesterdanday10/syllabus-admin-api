@@ -1,6 +1,4 @@
 import { Router } from 'express';
-import { accountRoutes } from './account/account.routes.ts';
-import { accountService } from './account/account.service.ts';
 import type { ApiParts } from './app.types.ts';
 import { publicAuthRoutes, sessionRoutes } from './auth/auth.routes.ts';
 import { authService } from './auth/auth.service.ts';
@@ -17,6 +15,8 @@ import { syllabusService } from './syllabi/syllabi.service.ts';
 import { usersRepository } from './users/users.repository.ts';
 import { userRoutes } from './users/users.routes.ts';
 import { userService } from './users/users.service.ts';
+import { accountRoutes } from './pages/account/account.routes.ts';
+import { accountService } from './pages/account/account.service.ts';
 import { schoolYearsRepository } from './pages/school-years/school-years.repository.ts';
 import { schoolYearRoutes } from './pages/school-years/school-years.routes.ts';
 import { schoolYearService } from './pages/school-years/school-years.service.ts';
