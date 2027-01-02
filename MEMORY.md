@@ -22,22 +22,22 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - Reset links are printed in the terminal until a mail service is chosen. In production they are not, because anyone who reads the log could use them.
 - Super admins are the emails in the `superAdmins` setting, not a stored role. Only they will create accounts, and signup, which always creates a faculty account, will be removed.
 - Settings come from the `config` package, not from `.env` files. Secrets go in `config/local.json`, which Git ignores, never in `config/default.json`.
+- No seed data: the owner had `pnpm seed` and its made-up records removed. Specs add the few records they need.
 - The old data is for testing. It is first copied as it is and fitted to the schema later. The export never enters Git.
 - Every merge into `master` gets a version tag and an entry in `CHANGELOG.md`, see `RELEASE.md`. Only the deploy key of the release workflow may push to `master` directly.
 - Types, interfaces and utility functions are never declared in services, specs or similar files. "Types and utility functions" in `CLAUDE.md` says where they go, and ESLint checks it.
 
 ## Open questions (ask the owner, do not assume)
 
-- How the first super admin gets an account with a real password on a hosted database. `pnpm seed` only creates the local one.
+- How the first administrator and super admin get an account, also locally. Signup only creates faculty accounts and refuses the emails in `superAdmins`.
 - Which mail service sends the reset links, where the server is hosted, and "Open points" in `docs/openapi.yaml`.
 
 ## How the pieces fit
 
 - The frontend repo owns the contract. `docs/openapi.yaml` is a copy: change it there first, together with its models and mock, then copy it here.
 - The mock in the frontend (`src/mocks/handlers/`) is the example for every rule and message. Its specs show the cases to cover.
-- `src/testing/seed-data.ts` holds the same records and IDs as the mock's seed, so the browser tests can run against this server.
-- `/docs` shows the contract with Swagger, except in production. `src/docs/docs.utils.ts` adds the login example and marks what is not built yet.
-- The old Firebase data is in `firebase_*` collections of the local database, which `pnpm seed` leaves alone. `_id` is the Firebase key, and `parentKey` is the post of a comment or history record.
+- `/docs` shows the contract with Swagger, except in production. `src/docs/docs.utils.ts` adds how to log in and marks what is not built yet.
+- The old Firebase data is in `firebase_*` collections of the local database. `_id` is the Firebase key, and `parentKey` is the post of a comment or history record.
 - IDs are UUIDs stored as text in `_id`, so records can move to another kind of database.
 - Deleted accounts move to `formerUsers` with only ID, name and department, because syllabi and comments still name them.
 - `src/api.ts` puts all routes together. Everything after `requireSession` needs a session and, for changes, the XSRF token.
@@ -47,7 +47,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - **Example to copy:** `src/pages/subjects/` for a list with editing, from routes to spec.
 - **Lists:** `listQuery()`, `parseListQuery()` and `toPage()` in `src/shared/list-query.utils.ts`, with `findPage()` in `database.utils.ts` there. They sort, search and page exactly like the mock.
 - **Roles:** `requireRole()` before the handler, so 403 comes before 404.
-- **Specs:** `useApi()` runs the whole server on the seed. Its `logIn('chair')` acts like a browser and compares every answer with the contract. `expectError()` checks failures, and `newUser()` and `newSubject()` make records.
+- **Specs:** `useApi()` runs the whole server with one account per role, the `ACCOUNTS` in `src/testing/accounts.ts`. Its `logIn('chair')` acts like a browser and compares every answer with the contract, and `addUser()` adds people who can log in. `expectError()` checks failures, and `newUser()`, `newSubject()`, `newSchoolYear()` and `newSyllabus()` make records.
 - **Request bodies:** `parseBody` and `parseChanges` with the fields in `src/shared/request-values.utils.ts`, which give the same messages as the mock.
 - **Who is signed in:** `currentUser(res)`.
 - **Unique values:** `saveUnique()`, or `saveUniqueUser()` for an email or employee ID.

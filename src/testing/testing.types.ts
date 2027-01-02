@@ -1,8 +1,8 @@
 import type { RequestHandler, Router } from 'express';
 import type { Collections, Database } from '../shared/database.types.ts';
-import type { Department, Role, SyllabusStatus } from '../shared/models.types.ts';
+import type { UserRecord } from '../shared/records.types.ts';
+import type { ACCOUNTS } from './accounts.ts';
 import type { ApiClient } from './api-client.ts';
-import type { SEED_IDS } from './seed-data.ts';
 
 export interface Answer<T> {
   status: number;
@@ -25,10 +25,12 @@ export interface TestApi {
   readonly collections: Collections;
   /** What was sent since the test began. */
   readonly mails: Mail[];
+  /** Adds an account that `logIn` can use. */
+  addUser: (values?: Partial<UserRecord>) => Promise<UserRecord>;
   /** A browser that is not logged in. */
   visitor: () => ApiClient;
-  /** A browser that is logged in as one of the seeded people. */
-  logIn: (who: keyof typeof SEED_IDS | { email: string }) => Promise<ApiClient>;
+  /** A browser that is logged in as one of `ACCOUNTS`, or as someone from `addUser`. */
+  logIn: (who: keyof typeof ACCOUNTS | { email: string }) => Promise<ApiClient>;
 }
 
 export interface ContractSchema {
@@ -56,24 +58,3 @@ export interface Contract {
 }
 
 export type RouteHandler = Partial<Pick<Router, 'stack'>>;
-
-export type UserRow = [name: string, emailName: string, department: Department, role: Role];
-
-export type SubjectRow = [
-  courseCode: string,
-  title: string,
-  creditUnits: number,
-  description: string,
-];
-
-export type SyllabusRow = [
-  author: number,
-  subject: number,
-  schoolYear: number,
-  label: string,
-  status: SyllabusStatus,
-  pastVersions: number,
-  pdf?: [name: string, sizeBytes: number],
-];
-
-export type CommentRow = [syllabus: number, author: number, body: string];

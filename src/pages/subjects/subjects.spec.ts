@@ -1,13 +1,27 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { Page } from '../../shared/list-query.types.ts';
 import type { ApiClient } from '../../testing/api-client.ts';
 import { useApi } from '../../testing/api.utils.ts';
 import { expectError } from '../../testing/errors.utils.ts';
+import { newSubject, newSyllabus } from '../../testing/records.utils.ts';
 import { createSubject, replaceSubject } from './subjects.spec.utils.ts';
 import type { Subject } from './subjects.types.ts';
 
 const api = useApi();
 const ALL_FIELDS = ['courseCode', 'title', 'description', 'creditUnits'];
+
+beforeEach(async () => {
+  const { subjects, syllabi } = api.collections;
+  const createdAt = new Date('2026-06-01T09:00:00Z');
+  await subjects.insertMany([
+    newSubject({ _id: 'used', courseCode: 'WMAD-101', createdAt, updatedAt: createdAt }),
+    newSubject({ _id: 'unused', courseCode: 'WMAD-202', title: 'Servers', creditUnits: 6 }),
+    newSubject({ courseCode: 'WMAD-201', title: 'Mobile Apps', creditUnits: 4 }),
+    newSubject({ courseCode: 'BA-201', title: 'Data Visualization' }),
+    newSubject({ courseCode: 'BA-101', title: 'Analytics', creditUnits: 1.5 }),
+  ]);
+  await syllabi.insertOne(newSyllabus({ _id: 'syllabus', subjectId: 'used' }));
+});
 
 describe('without a session', () => {
   it.each([
@@ -26,17 +40,17 @@ describe('reading subjects', () => {
     const client = await api.logIn(who);
     const { status, body } = await client.send<Page<Subject>>('GET', '/subjects');
     expect(status).toBe(200);
-    expect(body).toMatchObject({ total: 12, page: 1, pageSize: 10 });
-    expect(body.items).toHaveLength(10);
-    const first = await client.send<Subject>('GET', '/subjects/subject-01');
+    expect(body).toMatchObject({ total: 5, page: 1, pageSize: 10 });
+    expect(body.items).toHaveLength(5);
+    const first = await client.send<Subject>('GET', '/subjects/used');
     expect(first.body).toEqual({
-      id: 'subject-01',
+      id: 'used',
       courseCode: 'WMAD-101',
       title: 'Web Fundamentals',
-      description: 'HTML, CSS and JavaScript basics.',
+      description: 'Basics.',
       creditUnits: 3,
-      createdAt: '2024-07-11T09:00:00.000Z',
-      updatedAt: '2024-07-11T09:00:00.000Z',
+      createdAt: '2026-06-01T09:00:00.000Z',
+      updatedAt: '2026-06-01T09:00:00.000Z',
     });
   });
 
@@ -52,11 +66,19 @@ describe('reading subjects', () => {
         ({ courseCode }) => courseCode,
       );
     expect(await codes('pageSize=2')).toEqual(['BA-101', 'BA-201']);
-    expect(await codes('pageSize=5&page=3')).toEqual(['WMAD-202', 'WMAD-301']);
-    expect((await codes('sort=creditUnits&direction=desc'))[0]).toBe('SM-301');
-    expect((await codes('sort=creditUnits'))[0]).toBe('SM-202');
+    expect(await codes('pageSize=2&page=3')).toEqual(['WMAD-202']);
+    expect((await codes('sort=creditUnits&direction=desc'))[0]).toBe('WMAD-202');
+    expect((await codes('sort=creditUnits'))[0]).toBe('BA-101');
     expect(await codes('search=%20wmad-2%20')).toEqual(['WMAD-201', 'WMAD-202']);
     expect(await codes('search=VISUAL')).toEqual(['BA-201']);
+  });
+
+  it('gives 10 on a page when the query does not say how many', async () => {
+    await api.collections.subjects.insertMany(Array.from({ length: 6 }, () => newSubject()));
+    const client = await api.logIn('faculty');
+    const { body } = await client.send<Page<Subject>>('GET', '/subjects');
+    expect(body.total).toBe(11);
+    expect(body.items).toHaveLength(10);
   });
 
   it('refuses a query that the contract does not allow', async () => {
@@ -74,11 +96,11 @@ describe('changing subjects', () => {
       const client = await api.logIn(who);
       await expectError(client.send('POST', '/subjects', {}), 403, 'forbidden');
       await expectError(client.send('PUT', '/subjects/nope', {}), 403, 'forbidden');
-      await expectError(replaceSubject(client, 'subject-01'), 403, 'forbidden');
+      await expectError(replaceSubject(client, 'used'), 403, 'forbidden');
       await expectError(client.send('DELETE', '/subjects/nope'), 403, 'forbidden');
-      await expectError(client.send('DELETE', '/subjects/subject-12'), 403, 'forbidden');
+      await expectError(client.send('DELETE', '/subjects/unused'), 403, 'forbidden');
       const { subjects } = api.collections;
-      expect(await subjects.countDocuments({ title: { $ne: 'New Subject' } })).toBe(12);
+      expect(await subjects.countDocuments({ title: { $ne: 'New Subject' } })).toBe(5);
     },
   );
 
@@ -119,7 +141,7 @@ describe('changing subjects', () => {
       description: 'x'.repeat(5001),
       creditUnits: 12.5,
     };
-    const answer = replaceSubject(client, 'subject-01', tooLong);
+    const answer = replaceSubject(client, 'used', tooLong);
     await expectError(answer, 422, 'validation-failed', ALL_FIELDS);
     for (const body of [undefined, ['a'], 'text']) {
       await expectError(client.send('POST', '/subjects', body), 422, 'validation-failed');
@@ -137,8 +159,8 @@ describe('changing subjects', () => {
     const client = await api.logIn('admin');
     const taken = { courseCode: 'wmad-101' };
     await expectError(createSubject(client, taken), 409, 'conflict', ['courseCode']);
-    await expectError(replaceSubject(client, 'subject-02', taken), 409, 'conflict', ['courseCode']);
-    expect((await replaceSubject(client, 'subject-01', taken)).body.courseCode).toBe('wmad-101');
+    await expectError(replaceSubject(client, 'unused', taken), 409, 'conflict', ['courseCode']);
+    expect((await replaceSubject(client, 'used', taken)).body.courseCode).toBe('wmad-101');
   });
 
   it('gives a course code to only one of several requests at the same moment', async () => {
@@ -154,20 +176,28 @@ describe('deleting a subject', () => {
 
   it('works only when no syllabus uses it', async () => {
     const client = await api.logIn('admin');
-    await expectError(remove(client, 'subject-01'), 409, 'conflict');
-    expect((await client.send('GET', '/subjects/subject-01')).status).toBe(200);
-    expect((await remove(client, 'subject-12')).status).toBe(204);
-    await expectError(client.send('GET', '/subjects/subject-12'), 404, 'not-found');
-    await expectError(remove(client, 'subject-12'), 404, 'not-found');
+    await expectError(remove(client, 'used'), 409, 'conflict');
+    expect((await client.send('GET', '/subjects/used')).status).toBe(200);
+    expect((await remove(client, 'unused')).status).toBe(204);
+    await expectError(client.send('GET', '/subjects/unused'), 404, 'not-found');
+    await expectError(remove(client, 'unused'), 404, 'not-found');
   });
 
   it('is possible when only a past version of a syllabus names it', async () => {
-    const { syllabi, syllabusVersions } = api.collections;
-    await syllabi.updateMany({ subjectId: 'subject-01' }, { $set: { subjectId: 'subject-02' } });
-    expect(await syllabusVersions.countDocuments({ 'subject.id': 'subject-01' })).toBeGreaterThan(
-      0,
-    );
-    expect((await remove(await api.logIn('admin'), 'subject-01')).status).toBe(204);
+    await api.collections.syllabusVersions.insertOne({
+      _id: 'version',
+      syllabusId: 'syllabus',
+      title: 'Servers: Day section',
+      description: 'Weekly topics.',
+      status: 'needs-revisions',
+      subject: { id: 'unused', courseCode: 'WMAD-202', title: 'Servers' },
+      schoolYear: { id: 'school-year', title: 'SY 2026-2027' },
+      file: null,
+      version: 1,
+      replacedById: 'faculty',
+      replacedAt: new Date(),
+    });
+    expect((await remove(await api.logIn('admin'), 'unused')).status).toBe(204);
   });
 
   it('waits for a syllabus that is being saved at the same moment', async () => {
@@ -177,13 +207,13 @@ describe('deleting a subject', () => {
     let removal: ReturnType<typeof remove> | undefined;
     await transaction(async (session) => {
       await lock('syllabus-references', session);
-      removal ??= remove(client, 'subject-12');
+      removal ??= remove(client, 'unused');
       // Long enough for the removal to finish if it did not wait.
       await new Promise((resolve) => setTimeout(resolve, 200));
-      const change = { $set: { subjectId: 'subject-12' } };
-      await syllabi.updateOne({ _id: 'syllabus-01' }, change, { session });
+      const change = { $set: { subjectId: 'unused' } };
+      await syllabi.updateOne({ _id: 'syllabus' }, change, { session });
     });
     await expectError(removal ?? Promise.reject(new Error('Not sent.')), 409, 'conflict');
-    expect((await client.send('GET', '/subjects/subject-12')).status).toBe(200);
+    expect((await client.send('GET', '/subjects/unused')).status).toBe(200);
   });
 });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionBody } from '../../shared/auth.types.ts';
+import { ACCOUNTS, PASSWORD } from '../../testing/accounts.ts';
 import { useApi } from '../../testing/api.utils.ts';
 import { expectError } from '../../testing/errors.utils.ts';
-import { SEED_PASSWORD } from '../../testing/seed-data.ts';
 import { getSession } from '../../testing/session.utils.ts';
 import { logIn } from './auth.spec.utils.ts';
 
@@ -105,9 +105,9 @@ describe('login limits', () => {
     await api.collections.attempts.updateMany({ _id: /^login:network/ }, { $set: { count: 100 } });
     await expectError(logIn(api.visitor(), 'faculty@example.com'), 429, 'too-many-requests');
     const elsewhere = '203.0.113.2';
-    expect(
-      (await logIn(api.visitor(), 'faculty@example.com', SEED_PASSWORD, elsewhere)).status,
-    ).toBe(200);
+    expect((await logIn(api.visitor(), 'faculty@example.com', PASSWORD, elsewhere)).status).toBe(
+      200,
+    );
   });
 
   it('does not count successful logins against the network', async () => {
@@ -170,9 +170,10 @@ describe('session', () => {
   it('follows a new role at once, and ends when the account is gone', async () => {
     const client = await api.logIn('faculty');
     const { users } = api.collections;
-    await users.updateOne({ _id: 'user-03' }, { $set: { role: 'area-chair' } });
+    const { _id } = ACCOUNTS.faculty;
+    await users.updateOne({ _id }, { $set: { role: 'area-chair' } });
     expect((await getSession(client)).body.user.role).toBe('area-chair');
-    await users.deleteOne({ _id: 'user-03' });
+    await users.deleteOne({ _id });
     await expectError(getSession(client), 401, 'unauthenticated');
   });
 
