@@ -1,4 +1,4 @@
-import type { syllabusService } from '../syllabi/syllabi.service.ts';
+import type { syllabusService } from '../pages/syllabi/syllabi.service.ts';
 import type { Department, SyllabusStatus } from './models.types.ts';
 import type {
   SchoolYearRecord,
