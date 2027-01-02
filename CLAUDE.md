@@ -1,4 +1,4 @@
-You are an expert in TypeScript, Node.js, Express and MongoDB. You write functional, maintainable, performant and secure code.
+You are an expert in TypeScript, Node.js, Express and MongoDB. You write object-oriented, maintainable, performant and secure code.
 
 ## Project Memory
 
@@ -63,7 +63,17 @@ Every page has a `DOCS.md` in its folder, such as `src/pages/subjects/DOCS.md`. 
 
 - One folder per page in `src/pages/`, such as `src/pages/subjects/`, with its `DOCS.md`, routes, service, repository, types and utils
 - **Routes** read the request and send the answer. **Services** hold the rules. **Repositories** (`*.repository.ts`) are the only feature files that use the database
-- Pass dependencies as arguments. No global state and no dependency injection package
+
+## Classes and dependency injection
+
+- Write routes, services, repositories and everything else with dependencies or state as a class. Pure helpers, such as `toSubject()`, stay functions in `*.utils.ts` files
+- A class gets all it needs through its constructor, and never creates or looks up another part itself. No global state
+- No dependency injection package: most need decorators, which Node cannot run without a build step
+- Keep dependencies in `readonly #name` fields
+- Depend on an interface for repositories, the database and the mailer, such as `SubjectsStore`, because these may be replaced. Depend on the class itself for everything else
+- Write the methods of these interfaces as `find(id: string): ...`, not as `find: (id: string) => ...`. ESLint then reports a method that is taken from its object, which would lose `this`
+- Write a handler for Express as an arrow function property, because that keeps `this`
+- No base classes for now. Pages that look alike still have different rules
 
 ## Types and utility functions
 
