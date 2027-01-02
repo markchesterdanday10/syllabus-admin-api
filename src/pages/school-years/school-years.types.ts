@@ -1,6 +1,6 @@
-import type { ListQuery } from '../shared/list-query.types.ts';
-import type { SchoolYearStatus } from '../shared/models.types.ts';
-import type { SchoolYearRecord } from '../shared/records.types.ts';
+import type { ListQuery } from '../../shared/list-query.types.ts';
+import type { SchoolYearStatus } from '../../shared/models.types.ts';
+import type { SchoolYearRecord } from '../../shared/records.types.ts';
 import type { schoolYearsRepository } from './school-years.repository.ts';
 import type { schoolYearService } from './school-years.service.ts';
 

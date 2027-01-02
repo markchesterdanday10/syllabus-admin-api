@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { saveUnique } from '../shared/database.utils.ts';
-import { conflict, notFound } from '../shared/errors.utils.ts';
-import type { SchoolYearRecord } from '../shared/records.types.ts';
+import { saveUnique } from '../../shared/database.utils.ts';
+import { conflict, notFound } from '../../shared/errors.utils.ts';
+import type { SchoolYearRecord } from '../../shared/records.types.ts';
 import type {
   SchoolYearListQuery,
   SchoolYearsRepository,

@@ -1,4 +1,4 @@
-import type { ApiClient } from '../testing/api-client.ts';
+import type { ApiClient } from '../../testing/api-client.ts';
 import type { SchoolYear } from './school-years.types.ts';
 
 export const NEW_SCHOOL_YEAR = { startDate: '2030-08-01', endDate: '2031-05-30', status: 'open' };

@@ -1,5 +1,5 @@
-import { conflict, notFound, validationFailed } from '../shared/errors.utils.ts';
-import type { SchoolYearRecord } from '../shared/records.types.ts';
+import { conflict, notFound, validationFailed } from '../../shared/errors.utils.ts';
+import type { SchoolYearRecord } from '../../shared/records.types.ts';
 import type { SchoolYear, SchoolYearValues } from './school-years.types.ts';
 
 export function toSchoolYear(record: SchoolYearRecord): SchoolYear {
