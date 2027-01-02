@@ -3,6 +3,22 @@
 Every merge into `master`, newest first. The release workflow writes this file, and `RELEASE.md`
 explains how. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.1](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.2.0...v0.2.1) - 2027-01-02
+
+**Merged [#12](https://github.com/markchesterdanday10/syllabus-admin-api/pull/12):** refactor: move the pages into src/pages and document each one\
+Branch `refactor/pages-folder` · Commit [`ddc8a86`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/ddc8a86383a9e64bb1657dba57a913690667e117) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+### Changed
+
+- **subjects:** move subjects into src/pages ([`215f9f0`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/215f9f03665be7ceec0a3553a64bfadb89ac1884))
+- **school-years:** move school-years into src/pages ([`fafdcbe`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/fafdcbe3d91db5d89b62d55db2bdcef115ca5e71))
+- **account:** move account into src/pages ([`86157a2`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/86157a22c7dd8aca39c41017f8fee6e6d301c502))
+- **users:** move users into src/pages ([`8c0956c`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/8c0956c1e7194ffff20c4354e4705b8479594d70))
+- **syllabi:** move syllabi into src/pages ([`2cfcd93`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/2cfcd93811b1c40c3c7e519604548999978a6432))
+- **auth:** move auth into src/pages ([`09df35a`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/09df35a4b9be49ce325b760a5d7afa0b163ff889))
+- describe the src/pages folder ([`51ce008`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/51ce00862527121418d895beaa3ad489b2587df9))
+- add a DOCS.md for every page as its main reference ([`ddc8a86`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/ddc8a86383a9e64bb1657dba57a913690667e117))
+
 ## [0.2.0](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.1.3...v0.2.0) - 2027-01-02
 
 **Merged [#11](https://github.com/markchesterdanday10/syllabus-admin-api/pull/11):** feat: move settings to config and recognize super admins by email\
