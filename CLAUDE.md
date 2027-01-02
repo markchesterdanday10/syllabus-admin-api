@@ -69,7 +69,7 @@ Every page has a `DOCS.md` in its folder, such as `src/pages/subjects/DOCS.md`. 
 - Write routes, services, repositories and everything else with dependencies or state as a class. Pure helpers, such as `toSubject()`, stay functions in `*.utils.ts` files
 - A class gets all it needs through its constructor, and never creates or looks up another part itself. No global state
 - The container in `src/container/` creates every part once. List a new part in `container.types.ts` and say how to create it in `recipes.ts`
-- Only recipes, `src/server.ts` and specs may call `get()` of the container. A class that asks it for a part hides what it needs
+- Only recipes, `src/main.ts` and specs may call `get()` of the container. A class that asks it for a part hides what it needs
 - No dependency injection package: most need decorators, which Node cannot run without a build step
 - Keep dependencies in `readonly #name` fields
 - Depend on an interface for repositories, the database and the mailer, such as `SubjectsStore`, because these may be replaced. Depend on the class itself for everything else

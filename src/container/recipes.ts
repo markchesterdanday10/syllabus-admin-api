@@ -28,6 +28,7 @@ import { UniqueUsers } from '../pages/users/unique-users.ts';
 import { UsersRepository } from '../pages/users/users.repository.ts';
 import { UserRoutes } from '../pages/users/users.routes.ts';
 import { UserService } from '../pages/users/users.service.ts';
+import { Server } from '../server.ts';
 import type { GivenParts, Parts, Recipes } from './container.types.ts';
 
 /** The one place that decides which class is used for each part. */
@@ -108,4 +109,6 @@ export const RECIPES: Recipes<Exclude<keyof Parts, keyof GivenParts>> = {
       docs: production ? undefined : parts.get('docsRoutes').router,
     });
   },
+  server: (parts) =>
+    new Server(parts.get('app'), parts.get('config'), parts.get('logger'), parts.get('database')),
 };

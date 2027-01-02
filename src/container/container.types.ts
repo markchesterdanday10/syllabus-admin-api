@@ -26,6 +26,7 @@ import type { SyllabiStore } from '../pages/syllabi/syllabi.types.ts';
 import type { UniqueUsers } from '../pages/users/unique-users.ts';
 import type { UserRoutes } from '../pages/users/users.routes.ts';
 import type { UserService } from '../pages/users/users.service.ts';
+import type { Server } from '../server.ts';
 import type { PasswordResetsStore } from '../shared/auth.types.ts';
 import type { Config } from '../shared/config.types.ts';
 import type { Database } from '../shared/database.types.ts';
@@ -77,6 +78,7 @@ export interface Parts extends GivenParts {
   errorHandler: ErrorHandler;
   api: Api;
   app: App;
+  server: Server;
 }
 
 /** How to create each part from the others. */
