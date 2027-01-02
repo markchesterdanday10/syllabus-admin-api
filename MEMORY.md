@@ -40,12 +40,12 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - Deleted accounts move to `formerUsers` with only ID, name and department, because syllabi and comments still name them.
 - `src/api.ts` puts all routes together. Everything after `requireSession` needs a session and, for changes, the XSRF token.
 - The database holds only hashes of session and reset tokens. The XSRF token is worked out from the session token, so it is not stored.
-- Area chairs only see users of their own department, which `readableDepartment()` in `src/users/` decides. This does not apply to syllabi.
+- Area chairs only see users of their own department, which `readableDepartment()` in `src/pages/users/` decides. This does not apply to syllabi.
 - `syllabiRepository` reads the author, subject and school year together with each syllabus, so a new name shows everywhere.
 
 ## Reuse before writing
 
-- **Example to copy:** `src/subjects/` for a list with editing, from routes to spec.
+- **Example to copy:** `src/pages/subjects/` for a list with editing, from routes to spec.
 - **Lists:** `listQuery()`, `parseListQuery()` and `toPage()` in `src/shared/list-query.utils.ts`, with `findPage()` in `database.utils.ts` there. They sort, search and page exactly like the mock.
 - **Roles:** `requireRole()` before the handler, so 403 comes before 404.
 - **Specs:** `useApi()` runs the whole server on the seed. Its `logIn('chair')` acts like a browser and compares every answer with the contract. `expectError()` checks failures, and `newUser()` and `newSubject()` make records.
@@ -65,7 +65,7 @@ For AI assistants. Holds only what the code does not make obvious. Not repeated 
 - Never let the time or the answer show whether an email has an account: see `login` and `/forgot-password`.
 - Zod runs every check even after one fails. Put `abort: true` on a length limit before a slow pattern.
 - `req.body` is undefined when a body is not JSON. Report it as 422 after the 401, 404 and 403 checks.
-- MongoDB error messages contain the rejected value, such as an email. `describeError` in `src/logger.utils.ts` hides it.
+- MongoDB error messages contain the rejected value, such as an email. `describeError` in `src/shared/utils/logger.utils.ts` hides it.
 - `typescript` stays on 6 until `typescript-eslint` supports 7, and `mongodb` on 7 until `mongodb-memory-server-core` moves to 8.
 - Never run `docker compose down -v`. It deletes the old Firebase data too, and the script that copied it is gone.
 - Some old Firebase comments and posts name a post or user that no longer exists. Uploaded files are not in the export, only their paths.

@@ -47,7 +47,7 @@ Put each fact in the section it belongs to, and add a new section only when none
 
 ## Structure
 
-- One folder per feature, such as `src/subjects/`, with its routes, service, repository, types and utils
+- One folder per page in `src/pages/`, such as `src/pages/subjects/`, with its routes, service, repository, types and utils
 - **Routes** read the request and send the answer. **Services** hold the rules. **Repositories** (`*.repository.ts`) are the only feature files that use the database
 - Pass dependencies as arguments. No global state and no dependency injection package
 
@@ -55,7 +55,7 @@ Put each fact in the section it belongs to, and add a new section only when none
 
 - Declare types and interfaces only in `*.types.ts` files, and utility functions only in `*.utils.ts` files. Keep the two apart: a utils file imports its types too
 - NEVER declare either one in a service, route, repository, spec or any similar file, not even when only that file uses it
-- Keep them in the folder that uses them, such as `src/subjects/subjects.types.ts` and `src/subjects/subjects.utils.ts`
+- Keep them in the folder that uses them, such as `src/pages/subjects/subjects.types.ts` and `src/pages/subjects/subjects.utils.ts`
 - Move one to `src/shared/` only once another folder uses it too, and never copy it
 - Helpers for specs follow the same rule: `*.spec.utils.ts` next to the spec, or `src/testing/` when several folders use them
 - A function may stay inside a service or `describe` only when it needs what that service or `describe` holds, such as its repository
