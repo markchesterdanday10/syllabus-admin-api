@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Page } from '../shared/list-query.types.ts';
-import type { ApiClient } from '../testing/api-client.ts';
-import { useApi } from '../testing/api.utils.ts';
-import { expectError } from '../testing/errors.utils.ts';
+import type { Page } from '../../shared/list-query.types.ts';
+import type { ApiClient } from '../../testing/api-client.ts';
+import { useApi } from '../../testing/api.utils.ts';
+import { expectError } from '../../testing/errors.utils.ts';
 import { createSchoolYear, NEW_SCHOOL_YEAR, replaceSchoolYear } from './school-years.spec.utils.ts';
 import type { SchoolYear } from './school-years.types.ts';
 
