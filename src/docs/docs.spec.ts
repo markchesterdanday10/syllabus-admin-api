@@ -3,7 +3,7 @@ import { createTestApp } from '../testing/api.utils.ts';
 import { useDatabase } from '../testing/database.utils.ts';
 import { routesOf } from '../testing/routes.utils.ts';
 import { serve } from '../testing/serve.utils.ts';
-import { docsRoutes } from './docs.routes.ts';
+import { DocsRoutes } from './docs.routes.ts';
 import { NOT_BUILT, readDocument } from './docs.utils.ts';
 
 const database = useDatabase();
@@ -39,7 +39,7 @@ describe('the document', () => {
 describe('/docs', () => {
   let url: string;
   beforeEach(async () => {
-    url = await serve(createTestApp(database(), { docs: docsRoutes() }));
+    url = await serve(createTestApp(database(), { docs: new DocsRoutes().router }));
   });
 
   it('shows a page that reads the document of this server', async () => {
