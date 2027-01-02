@@ -3,6 +3,35 @@
 Every merge into `master`, newest first. The release workflow writes this file, and `RELEASE.md`
 explains how. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.4](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.2.3...v0.2.4) - 2027-01-02
+
+**Merged [#15](https://github.com/markchesterdanday10/syllabus-admin-api/pull/15):** refactor: move to classes with dependency injection\
+Branch `refactor/oop` · Commit [`2769698`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/276969828664a373eb2012f679a2dea5298344c0) · Author [@markchesterdanday10](https://github.com/markchesterdanday10)
+
+### Changed
+
+- require classes with constructor injection ([`6bc98a3`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/6bc98a3ab6a53d0496c9f624f396f12dfbf6a8a9))
+- **mail:** make the mailer a class ([`caa282f`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/caa282f0da8aa3879edf3c3762a0a4c360961a00))
+- **limits:** make the attempt limiter and its repository classes ([`842598a`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/842598affa4cb66c72d50bcd0bc4cabc066f1aa1))
+- **users:** make the users repository a class behind an interface ([`14140c6`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/14140c6c521ebb56efa635269d0467e07fa16b86))
+- **users:** inject the check for unique emails and employee IDs ([`d1de769`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/d1de769004d97ccd2c4c7c1af0fff2af2326a5e7))
+- **syllabi:** make the service and repository classes ([`823ff6c`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/823ff6cc18e74cee9ad357460cb9acdf4134ac76))
+- **auth:** make the sessions and their repository classes ([`6263871`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/6263871a7330b905684a8120dfaf35ded4010331))
+- **auth:** inject the session guard into the routes that check roles ([`56d9401`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/56d9401af52819be89aaa364bf7f9b073c2ead7d))
+- **subjects:** make the routes, service and repository classes ([`d2e1ddd`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/d2e1dddb0812f8882487e273b981ab4a3f402adf))
+- **school-years:** make the routes, service and repository classes ([`079056c`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/079056c1bd991d719a83ca8a71701fd1bf31a2d5))
+- **users:** make the routes and service classes ([`4d63027`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/4d63027c4d5c1e521c28c244f54cee281d611c51))
+- **auth:** make the password reset classes ([`bc28035`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/bc28035b9d6482fc48be4d6102203e8035a05eea))
+- **auth:** make the login and session routes and their service classes ([`6368ece`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/6368ece7cdb4155be8dec2d3abcd21a2458826dc))
+- **account:** make the routes and service classes ([`37bf99a`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/37bf99a029907f95afcf70e12f596f640a1d4a32))
+- **db:** make the database connection a class ([`2b26b21`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/2b26b210c50b3a1078efa3def87484f5d44a2c02))
+- **docs:** make the documentation routes a class ([`ab7a214`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/ab7a214dabe9586faa21f676911c39b8ccb5dde6))
+- **http:** make the request log and error handler classes ([`c8b145c`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/c8b145cabe79d36e03dbdf12d28813388de50007))
+- make the app a class that gets its middleware ([`445970f`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/445970fe67ae7a36534e39758b91e54c0c1287df))
+- create every part of the server in a container ([`124ebb5`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/124ebb5c12e5ea42cca41e198d4cac52f04dbd66))
+- make the server a class that the container creates ([`b8dd832`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/b8dd832bff48a2e003693eb88f8faf061069589e))
+- **eslint:** only allow classes in services, routes and repositories ([`2769698`](https://github.com/markchesterdanday10/syllabus-admin-api/commit/276969828664a373eb2012f679a2dea5298344c0))
+
 ## [0.2.3](https://github.com/markchesterdanday10/syllabus-admin-api/compare/v0.2.2...v0.2.3) - 2027-01-02
 
 **Merged [#14](https://github.com/markchesterdanday10/syllabus-admin-api/pull/14):** Agent/mongodb agent skills\
