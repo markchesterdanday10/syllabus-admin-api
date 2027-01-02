@@ -2,8 +2,8 @@ import { Router } from 'express';
 import type { ApiParts } from './app.types.ts';
 import { AttemptLimiter } from './limits/attempt-limiter.ts';
 import { AttemptsRepository } from './limits/attempts.repository.ts';
-import { accountRoutes } from './pages/account/account.routes.ts';
-import { accountService } from './pages/account/account.service.ts';
+import { AccountRoutes } from './pages/account/account.routes.ts';
+import { AccountService } from './pages/account/account.service.ts';
 import { PublicAuthRoutes, SessionRoutes } from './pages/auth/auth.routes.ts';
 import { AuthService } from './pages/auth/auth.service.ts';
 import { PasswordResetRoutes } from './pages/auth/password-reset.routes.ts';
@@ -50,10 +50,8 @@ export function createApi({ config, database, logger, mailer }: ApiParts): Route
   // Everything below needs a signed-in user, so a new route is protected unless it is moved up.
   api.use(guard.requireSession);
   api.use('/auth', new SessionRoutes(guard).router);
-  api.use(
-    '/account',
-    accountRoutes(accountService({ users, uniqueUsers, resets, sessions, limiter }), guard),
-  );
+  const account = new AccountService({ users, uniqueUsers, resets, sessions, limiter });
+  api.use('/account', new AccountRoutes(account, guard).router);
   const userService = new UserService(users, uniqueUsers);
   api.use('/users', new UserRoutes(userService, syllabi, guard).router);
   const subjects = new SubjectService(new SubjectsRepository(database));

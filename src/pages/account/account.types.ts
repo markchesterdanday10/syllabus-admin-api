@@ -4,7 +4,6 @@ import type { Department } from '../../shared/models.types.ts';
 import type { UsersStore } from '../../shared/users.types.ts';
 import type { Sessions } from '../auth/sessions.ts';
 import type { UniqueUsers } from '../users/unique-users.ts';
-import type { accountService } from './account.service.ts';
 
 export interface AccountParts {
   users: UsersStore;
@@ -19,5 +18,3 @@ export interface ProfileChanges {
   name?: string | undefined;
   department?: Department | undefined;
 }
-
-export type AccountService = ReturnType<typeof accountService>;
